@@ -24,6 +24,8 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 - A pull request with a deliberately failing test is blocked from merging by GitHub, then closed.
 - Secret and dependency scans run. Exact package versions are pinned.
 
+**Status:** built on `phase-0-foundation`, awaiting approval. Branch protection is not on yet, so the blocked pull request hasn't been shown.
+
 ## Phase 1: Identity
 
 **Build:** phone sign-in with test numbers, the message provider interface, rider and driver profiles, staff roles with MFA, consent.

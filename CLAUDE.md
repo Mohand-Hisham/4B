@@ -1,6 +1,6 @@
 # 4B
 
-Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: design approved on 2026-12-26. Phase 0 has not started; wait for the go-ahead.
+Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 0 (foundation) is built on `phase-0-foundation` and awaits approval. Phase 1 has not started; wait for the go-ahead.
 
 Read before working: [PRD](docs/PRD.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
 
@@ -9,7 +9,7 @@ Read before working: [PRD](docs/PRD.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [
 - Repository: https://github.com/Mohand-Hisham/4B. It is public, so never commit secrets, personal data or real user data.
 - Build one roadmap phase at a time, on its own branch. Stop for approval after each.
 - A phase is done only when its acceptance tests pass and the real output has been shown.
-- Never merge a pull request unless all CI checks pass. Phase 0 also sets up GitHub branch protection to enforce this. Always check the results on the latest commit before every merge. Pending, skipped, cancelled or missing checks do not count as passing.
+- Never merge a pull request unless all CI checks pass. GitHub branch protection must require the `All checks` job; [ROADMAP](docs/ROADMAP.md) records whether it is on. Always check the results on the latest commit before every merge. Pending, skipped, cancelled or missing checks do not count as passing.
 - Never skip, delete or weaken a test to make it pass.
 - Never say something works unless you ran it. State what is mocked, missing or untested.
 - If code must differ from the docs, update the docs in the same pull request and say so.
@@ -42,4 +42,11 @@ Check the current docs before using Supabase, Google Maps or store APIs. Supabas
 
 ## Commands
 
-None yet. Phase 0 adds tested commands here.
+Run from the repository root. Setup and app commands are in [README](README.md).
+
+- Dart: `flutter analyze`, `dart format .`, `dart run tool/check_repo.dart`. Run `flutter test` inside each app or package, and `dart test` in the root, `packages/core` and `packages/domain`.
+- Text: edit the `.arb` files, then run `flutter gen-l10n` in `packages/l10n` and commit the result.
+- Database: `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`, `pnpm db:advisors`, `pnpm db:api-test`.
+- New migration: `pnpm supabase migration new <name> < /dev/null` in Bash. Without the redirect it waits for input.
+- Web: `pnpm web:check`, `pnpm web:test`, `pnpm web:build`, `pnpm web:smoke`.
+- Scans: `sh tool/scan.sh secrets`, `sh tool/scan.sh dependencies`.

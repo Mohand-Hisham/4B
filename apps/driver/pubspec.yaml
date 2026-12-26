@@ -1,0 +1,30 @@
+name: driver
+description: 4B driver app.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ">=3.14.3 <3.15.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+  fourb_core: any
+  fourb_design_system: any
+  fourb_l10n: any
+  go_router: 18.2.1
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  shared_preferences: 2.5.6
+  shared_preferences_platform_interface: 2.4.2
+
+flutter:
+  uses-material-design: true
+  default-flavor: dev

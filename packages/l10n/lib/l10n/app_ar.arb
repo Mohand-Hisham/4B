@@ -1,0 +1,12 @@
+{
+  "@@locale": "ar",
+  "riderAppName": "4B",
+  "driverAppName": "4B كابتن",
+  "riderHomeTitle": "طريقك في القاهرة",
+  "riderHomeBody": "لسه بنجهّز الطريق. حجز مشوارك هيبدأ من هنا.",
+  "driverHomeTitle": "أهلًا بيك يا كابتن",
+  "driverHomeBody": "لسه بنجهّز الطريق. مشاويرك هتظهر هنا.",
+  "switchLanguage": "English",
+  "environmentDev": "نسخة تطوير",
+  "environmentStaging": "نسخة تجريبية"
+}

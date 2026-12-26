@@ -1,0 +1,27 @@
+{
+  "name": "4b",
+  "private": true,
+  "packageManager": "pnpm@10.29.3",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:advisors": "supabase db advisors --level info --fail-on warn",
+    "db:api-test": "node --test tests/data_api.test.mjs",
+    "web:check": "prettier --check . && eslint . --max-warnings 0 && pnpm -r typecheck",
+    "web:test": "pnpm --filter @4b/web-common test",
+    "web:build": "pnpm -r build",
+    "web:smoke": "node --test tests/web_smoke.test.mjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
+    "supabase": "3.8.0",
+    "typescript": "6.0.3"
+  }
+}

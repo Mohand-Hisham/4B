@@ -1,6 +1,8 @@
 # 4B: Security and Privacy
 
-Status: approved on 2026-12-26. These are planned controls. None is implemented or tested yet. Nothing here is legal advice.
+Status: approved on 2026-12-26. These are planned controls. Nothing here is legal advice.
+
+**In place after Phase 0:** closed default privileges, one exposed schema, secret and dependency scans, exact versions, web security headers, and cleartext traffic and backups turned off in the Android apps. Everything else is still planned.
 
 ## 1. What we protect
 
@@ -95,7 +97,7 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 | API5 Function-level authorization | Explicit grants and role checks; tests for each role |
 | API6 Sensitive business flows | Trip, promo and code limits; cancellation blocks |
 | API7 Server-side request forgery | Functions call a fixed list of hosts; no user-supplied URLs |
-| API8 Misconfiguration | Advisors in CI, revoked default privileges, web security headers |
+| API8 Misconfiguration | Advisors in CI, revoked default privileges, web security headers. The script policy still allows inline scripts and must use nonces before a page shows user data |
 | API9 Inventory | One exposed schema; CI compares it with an approved list |
 | API10 Third-party APIs | Validate, time out and limit Google and provider responses |
 
@@ -115,6 +117,8 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 ## 10. Pipeline checks
 
 Secret scan, dependency scan, Dart and TypeScript analysis, Supabase advisors, RLS tests, and a check that no `app` table is missing RLS. A high or critical finding fails CI, and nothing is merged unless all checks pass. Exceptions need a written reason and an expiry date.
+
+The dependency scan reads `pubspec.lock` and `pnpm-lock.yaml`. It doesn't cover Android's Gradle dependencies yet, and it fails on any known vulnerability, whatever its severity.
 
 ## 11. Incidents
 

@@ -1,6 +1,6 @@
 # 4B: Test Plan
 
-Status: approved on 2026-12-26. No test exists yet.
+Status: approved on 2026-12-26. Phase 0 tests exist: T-UI-1 for the two home screens, and the T-RLS-4 checks, which run against an empty table list.
 
 ## 1. Rules
 
@@ -137,11 +137,18 @@ Nothing is merged unless every check passes on the latest commit. GitHub branch 
 | On every pull request | On merge to `main` |
 |---|---|
 | Formatting, analysis, import rules | Everything on the left |
-| Unit and widget tests | Android integration tests |
-| Database rebuild, pgTAP, concurrency tests | Staging deployment and smoke test |
+| Unit and widget tests | Staging deployment and smoke test |
+| Android builds and integration tests | |
+| Database rebuild, pgTAP, concurrency tests | |
 | Edge Function and admin tests | |
 | T-E2E-1 through the API | |
 | Secret, dependency and advisor scans | |
+
+Android integration tests run on every pull request, which is stricter than first planned: a broken app is found before the merge, not after.
+
+Branch protection requires one check, `All checks`. It passes only if every other job succeeded, because GitHub alone treats a skipped job as passing.
+
+Gates start with the code they test: Edge Function, concurrency, Playwright and T-E2E-1 checks don't exist yet, and staging arrives in Phase 9.
 
 Coverage targets are 90% for `packages/domain` and 80% for other logic. Coverage is a guide; the catalogue above is the requirement.
 
