@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fourb_account/fourb_account.dart';
 import 'package:fourb_core/fourb_core.dart';
 import 'package:fourb_design_system/fourb_design_system.dart';
 import 'package:fourb_l10n/fourb_l10n.dart';
@@ -19,10 +20,17 @@ class RiderApp extends ConsumerStatefulWidget {
 class _RiderAppState extends ConsumerState<RiderApp> {
   late final _router = GoRouter(
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) =>
-            HomeScreen(environment: widget.environment),
+      // Every screen sits behind the gate, so no route opens without an account.
+      ShellRoute(
+        builder: (context, state, child) =>
+            AccountGate(environment: widget.environment, child: child),
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) =>
+                HomeScreen(environment: widget.environment),
+          ),
+        ],
       ),
     ],
   );

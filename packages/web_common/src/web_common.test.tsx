@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { securityHeaders } from "./headers";
+import { contentSecurityPolicy, securityHeaders } from "./headers";
 import { direction, isLocale, negotiateLocale } from "./locale";
 import { Shell } from "./shell";
 import { getText } from "./text";
@@ -49,6 +49,16 @@ describe("Shell", () => {
   });
 });
 
+it("Shell keeps the page when switching language, and shows its content", () => {
+  const html = renderToStaticMarkup(
+    <Shell locale="ar" name="n" title="t" body="b" path="/sign-in">
+      <form />
+    </Shell>,
+  );
+  expect(html).toContain('href="/en/sign-in"');
+  expect(html).toContain("<form></form>");
+});
+
 describe("security headers", () => {
   const value = (development: boolean, key: string) =>
     securityHeaders(development).find((header) => header.key === key)?.value;
@@ -58,6 +68,11 @@ describe("security headers", () => {
       "unsafe-eval",
     );
     expect(value(true, "Content-Security-Policy")).toContain("unsafe-eval");
+  });
+
+  it("with a nonce, allows no other inline script", () => {
+    const policy = contentSecurityPolicy({ development: false, nonce: "abc" });
+    expect(policy).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic';");
   });
 
   it("blocks framing, referrers and indexing", () => {

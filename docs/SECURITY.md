@@ -2,6 +2,8 @@
 
 Status: approved on 2026-12-26. These are planned controls. Nothing here is legal advice.
 
+**Added in Phase 1:** phone sign-in with limited codes, staff roles with MFA, immediate session revocation, RLS with isolation tests, the audit log, secure session storage, and script nonces on the admin site.
+
 **In place after Phase 0:** closed default privileges, one exposed schema, secret and dependency scans, exact versions, web security headers, and cleartext traffic and backups turned off in the Android apps. Everything else is still planned.
 
 ## 1. What we protect
@@ -28,10 +30,21 @@ Live and past locations, identity documents, phone numbers, chat, driver balance
 ## 3. Sign-in and sessions
 
 - Codes have 6 digits, expire in 5 minutes, and allow 5 attempts.
+- Supabase Auth has no limit on attempts per code, only per IP address. So the typed code is 4B's own: `redeem_login_code` counts attempts, and a right code reveals the separate one-time token that Auth accepts. An access token hook refuses any phone sign-in whose code wasn't redeemed in the last 2 minutes, so guessing Auth's token directly gains nothing. Only the newest code counts.
+- A code that couldn't be delivered is withdrawn: the one before it works again, and it doesn't count as one of the 5 requests an hour. Failed deliveries have their own limit of 20 an hour for each phone.
+- Someone who knows a phone number can use up its 5 attempts or its 5 requests an hour, which delays that person's sign-in. CAPTCHA before launch reduces this.
+- The same hook allows passwords only for active staff. A password added to a phone account never works. Changing the phone number of an account isn't supported yet.
+- Hosted projects must set the SMS code length to 10 and its expiry to 300 seconds, as in `config.jsonc`, and turn on phone confirmation and all three hooks.
+- An account has a phone number or an email, never both. A database trigger enforces it, because an email link would be a way in that skips the code.
+- **Known limits of Supabase Auth:** its answers reveal whether a phone number or staff email has an account. CAPTCHA and strict IP limits before launch reduce this. If the access token hook is turned off in a hosted project, passwords on phone accounts work, so the launch checklist must include trying one and seeing it refused.
+- Test numbers (`OTP_TEST_PREFIX`, `OTP_TEST_CODE`) let anyone sign in as those users. They must never be set in production. They live in `supabase/functions/.env`, not in `config.jsonc`, because `supabase secrets set` uploads every secret listed there to the hosted project.
 - Access tokens last 1 hour at most. Refresh tokens are kept in Android Keystore-backed or iOS Keychain storage.
 - Roles are read from `staff`, `drivers` and `riders` tables. User-editable metadata is never used for access decisions.
-- Suspending or deleting a user revokes their sessions. Sensitive functions also check the current account status, because an existing token can remain valid until it expires.
-- Staff sign in with email, password and an authenticator app. Accounts are by invitation only.
+- Suspending a user or revoking staff deletes their sessions. Every policy and function checks that the caller's session still exists, so an unexpired token stops working at once. A suspended person can sign in again, but only to see that they are suspended.
+- Staff sign in with email, password and an authenticator app. Accounts are by invitation only. Until the admin site can invite people (Phase 8), accounts are created by hand.
+- The admin site keeps the session in cookies that page scripts can't read, for at most 12 hours without a visit; the browser enforces that limit. Every page asks the database for the caller's session, role and MFA. The Supabase address and key stay on the server.
+- All staff sign-ins reach Supabase Auth from the admin server's address, so they share one IP limit. Someone could use it up and block staff from signing in. This is open until Phase 9.
+- **Known exception:** Supabase Auth writes the phone number, as the username, to its own request log and to `auth.audit_log_entries`. No setting to stop this was found. Tests prove that codes, tokens and passwords are absent from every log, and that phone numbers are absent from all other logs. Before launch, limit who can open Auth logs and include them in the retention review.
 
 ## 4. Limits
 
@@ -44,6 +57,8 @@ Live and past locations, identity documents, phone numbers, chat, driver balance
 | Chat | 20 per min per user |
 | Position report | 1 per 2 s per driver |
 | Share page | 60 per min per IP |
+
+Phase 1 enforces the code limits for each phone in the database. The IP and project limits are Supabase Auth settings. They are raised on the local stack, and must be set for each hosted project. CAPTCHA is not set up yet and is required before real messages are sent.
 
 Supabase's own default is 30 SMS messages per hour for the whole project, so it must be raised deliberately before launch. SOS is never blocked by a limit; repeated presses update the same incident.
 
@@ -97,7 +112,7 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 | API5 Function-level authorization | Explicit grants and role checks; tests for each role |
 | API6 Sensitive business flows | Trip, promo and code limits; cancellation blocks |
 | API7 Server-side request forgery | Functions call a fixed list of hosts; no user-supplied URLs |
-| API8 Misconfiguration | Advisors in CI, revoked default privileges, web security headers. The script policy still allows inline scripts and must use nonces before a page shows user data |
+| API8 Misconfiguration | Advisors in CI, revoked default privileges, web security headers. The admin site uses script nonces; styles still allow inline code. The share site still allows inline scripts and must change before it shows trip data |
 | API9 Inventory | One exposed schema; CI compares it with an approved list |
 | API10 Third-party APIs | Validate, time out and limit Google and provider responses |
 
@@ -118,7 +133,7 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 
 Secret scan, dependency scan, Dart and TypeScript analysis, Supabase advisors, RLS tests, and a check that no `app` table is missing RLS. A high or critical finding fails CI, and nothing is merged unless all checks pass. Exceptions need a written reason and an expiry date.
 
-The dependency scan reads `pubspec.lock` and `pnpm-lock.yaml`. It doesn't cover Android's Gradle dependencies yet, and it fails on any known vulnerability, whatever its severity.
+The dependency scan reads `pubspec.lock` and `pnpm-lock.yaml`. It doesn't cover Android's Gradle dependencies or the Edge Function's `deno.lock` yet, and it fails on any known vulnerability, whatever its severity.
 
 ## 11. Incidents
 

@@ -1,8 +1,11 @@
 // T-UI-1 for the rider home screen: RTL, LTR, 200% text and screen reader labels.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fourb_account/fourb_account.dart';
 import 'package:fourb_core/fourb_core.dart';
 import 'package:fourb_design_system/fourb_design_system.dart';
+import 'package:fourb_domain/fourb_domain.dart';
+import 'package:fourb_testing/fourb_testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rider/app/app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -25,7 +28,15 @@ void main() {
     tester.platformDispatcher.localesTestValue = device;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
-      ProviderScope(child: RiderApp(environment: environment)),
+      ProviderScope(
+        overrides: [
+          accountAppProvider.overrideWithValue(AccountApp.rider),
+          accountRepositoryProvider.overrideWithValue(
+            FakeAccountRepository.ready(),
+          ),
+        ],
+        child: RiderApp(environment: environment),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -49,6 +60,17 @@ void main() {
       expect(find.text(_englishTitle), findsOneWidget);
       expect(direction(tester), TextDirection.ltr);
     }
+  });
+
+  testWidgets('greets the person, and signs out to the sign-in screen', (
+    tester,
+  ) async {
+    await open(tester, device: const [Locale('en')]);
+    expect(find.text('Hi Mona Ali'), findsOneWidget);
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text(_englishTitle), findsNothing);
   });
 
   testWidgets('switches language in the app, both ways', (tester) async {

@@ -24,7 +24,7 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 - A pull request with a deliberately failing test is blocked from merging by GitHub, then closed.
 - Secret and dependency scans run. Exact package versions are pinned.
 
-**Status:** built on `phase-0-foundation`, awaiting approval. Branch protection is not on yet, so the blocked pull request hasn't been shown.
+**Status:** built on `phase-0-foundation`. You asked for Phase 1 on 2026-12-26, before this branch was merged. Branch protection on `main` is on: it requires `All checks` on an up-to-date branch, for administrators too. CI has not run yet, because GitHub stops every job while the account has a billing issue (seen on 2026-12-26). Both phases need a passing run before they are merged.
 
 ## Phase 1: Identity
 
@@ -33,6 +33,10 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 **Accept when** T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 pass for the tables that exist.
 
 **Mocked:** WhatsApp and SMS delivery.
+
+**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, awaiting approval.
+
+**Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a support contact on the suspended screen, and going back to the code screen after Android closes the app.
 
 ## Phase 2: Driver onboarding
 

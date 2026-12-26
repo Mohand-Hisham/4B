@@ -148,6 +148,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Staging build'**
   String get environmentStaging;
+
+  /// Heading on the first sign-in screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number'**
+  String get phoneTitle;
+
+  /// Text under the phone heading
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send you a code to sign in.'**
+  String get phoneBody;
+
+  /// Label of the phone field
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneLabel;
+
+  /// Example phone number
+  ///
+  /// In en, this message translates to:
+  /// **'010 1234 5678'**
+  String get phoneHint;
+
+  /// Error for a wrong phone number
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an Egyptian mobile number, such as 010 1234 5678.'**
+  String get phoneInvalid;
+
+  /// Button that requests a code
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// Heading on the code screen
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get codeTitle;
+
+  /// Label of the code field
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get codeLabel;
+
+  /// Error when the code is incomplete
+  ///
+  /// In en, this message translates to:
+  /// **'The code has 6 digits.'**
+  String get codeFormat;
+
+  /// Button that checks the code
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get confirmCode;
+
+  /// Button that requests another code
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendCode;
+
+  /// Button that goes back to the phone screen
+  ///
+  /// In en, this message translates to:
+  /// **'Change number'**
+  String get changeNumber;
+
+  /// Heading of the registration form
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about you'**
+  String get registerTitle;
+
+  /// Explains who sees the name
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers and riders see your first name during a trip.'**
+  String get registerBody;
+
+  /// Label of the name field
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get nameLabel;
+
+  /// Error for a wrong name
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name with 2 to 60 characters.'**
+  String get nameInvalid;
+
+  /// Checkbox to accept the documents
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the terms of use and the privacy policy'**
+  String get consentLabel;
+
+  /// Error when the checkbox is empty
+  ///
+  /// In en, this message translates to:
+  /// **'You need to agree before you continue.'**
+  String get consentMissing;
+
+  /// Title and link of the terms
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsTitle;
+
+  /// Title and link of the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyTitle;
+
+  /// Placeholder text of both documents
+  ///
+  /// In en, this message translates to:
+  /// **'This is a test version of 4B. The real document isn\'t ready yet, and no real trips take place. We save your phone number, your name and the fact that you agreed.'**
+  String get documentDraft;
+
+  /// Button that saves the registration form
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get saveAccount;
+
+  /// Heading when an account is suspended
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is suspended'**
+  String get suspendedTitle;
+
+  /// Text when an account is suspended
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t use 4B right now. Contact support if you think this is a mistake.'**
+  String get suspendedBody;
+
+  /// Screen reader label while loading
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your account'**
+  String get loadingAccount;
+
+  /// Heading when the account can't be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your account'**
+  String get accountErrorTitle;
+
+  /// Button that repeats a failed request
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// Button that signs out
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// Tooltip of the back button
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right. Check it and try again.'**
+  String get errorCodeInvalid;
+
+  /// Error for an expired code or too many attempts
+  ///
+  /// In en, this message translates to:
+  /// **'That code no longer works. Ask for a new one.'**
+  String get errorCodeExpired;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Wait a little and try again.'**
+  String get errorRateLimited;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send the code. Try again in a moment.'**
+  String get errorDelivery;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'The terms have changed. Read them and agree again.'**
+  String get errorDocuments;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get errorNetwork;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorUnknown;
+
+  /// Shows where the code went
+  ///
+  /// In en, this message translates to:
+  /// **'We sent it to {phone}.'**
+  String codeBody(String phone);
+
+  /// Countdown before another code
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for a new code in {seconds} s'**
+  String resendWait(int seconds);
+
+  /// Greets the signed-in person on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}'**
+  String greeting(String name);
 }
 
 class _AppLocalizationsDelegate

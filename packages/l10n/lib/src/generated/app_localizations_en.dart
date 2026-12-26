@@ -37,4 +37,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get environmentStaging => 'Staging build';
+
+  @override
+  String get phoneTitle => 'Enter your mobile number';
+
+  @override
+  String get phoneBody => 'We\'ll send you a code to sign in.';
+
+  @override
+  String get phoneLabel => 'Mobile number';
+
+  @override
+  String get phoneHint => '010 1234 5678';
+
+  @override
+  String get phoneInvalid =>
+      'Enter an Egyptian mobile number, such as 010 1234 5678.';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get codeTitle => 'Enter the code';
+
+  @override
+  String get codeLabel => '6-digit code';
+
+  @override
+  String get codeFormat => 'The code has 6 digits.';
+
+  @override
+  String get confirmCode => 'Continue';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String get changeNumber => 'Change number';
+
+  @override
+  String get registerTitle => 'Tell us about you';
+
+  @override
+  String get registerBody =>
+      'Drivers and riders see your first name during a trip.';
+
+  @override
+  String get nameLabel => 'Your name';
+
+  @override
+  String get nameInvalid => 'Enter a name with 2 to 60 characters.';
+
+  @override
+  String get consentLabel =>
+      'I agree to the terms of use and the privacy policy';
+
+  @override
+  String get consentMissing => 'You need to agree before you continue.';
+
+  @override
+  String get termsTitle => 'Terms of use';
+
+  @override
+  String get privacyTitle => 'Privacy policy';
+
+  @override
+  String get documentDraft =>
+      'This is a test version of 4B. The real document isn\'t ready yet, and no real trips take place. We save your phone number, your name and the fact that you agreed.';
+
+  @override
+  String get saveAccount => 'Start';
+
+  @override
+  String get suspendedTitle => 'Your account is suspended';
+
+  @override
+  String get suspendedBody =>
+      'You can\'t use 4B right now. Contact support if you think this is a mistake.';
+
+  @override
+  String get loadingAccount => 'Loading your account';
+
+  @override
+  String get accountErrorTitle => 'We couldn\'t load your account';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get errorCodeInvalid =>
+      'That code isn\'t right. Check it and try again.';
+
+  @override
+  String get errorCodeExpired =>
+      'That code no longer works. Ask for a new one.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many requests. Wait a little and try again.';
+
+  @override
+  String get errorDelivery =>
+      'We couldn\'t send the code. Try again in a moment.';
+
+  @override
+  String get errorDocuments =>
+      'The terms have changed. Read them and agree again.';
+
+  @override
+  String get errorNetwork =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String get errorUnknown => 'Something went wrong. Try again.';
+
+  @override
+  String codeBody(String phone) {
+    return 'We sent it to $phone.';
+  }
+
+  @override
+  String resendWait(int seconds) {
+    return 'You can ask for a new code in $seconds s';
+  }
+
+  @override
+  String greeting(String name) {
+    return 'Hi $name';
+  }
 }

@@ -8,3 +8,4 @@ pubspec.lock
 supabase/config.jsonc
 *.arb
 *.md
+supabase/functions/

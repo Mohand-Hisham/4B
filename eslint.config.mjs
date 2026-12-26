@@ -13,5 +13,7 @@ export default defineConfig([
     "**/next-env.d.ts",
     "**/build/**",
     "**/.dart_tool/**",
+    // Deno code, checked by `pnpm functions:test`.
+    "supabase/functions/**",
   ]),
 ]);

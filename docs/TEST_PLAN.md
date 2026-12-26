@@ -1,6 +1,6 @@
 # 4B: Test Plan
 
-Status: approved on 2026-12-26. Phase 0 tests exist: T-UI-1 for the two home screens, and the T-RLS-4 checks, which run against an empty table list.
+Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff.
 
 ## 1. Rules
 
@@ -148,7 +148,7 @@ Android integration tests run on every pull request, which is stricter than firs
 
 Branch protection requires one check, `All checks`. It passes only if every other job succeeded, because GitHub alone treats a skipped job as passing.
 
-Gates start with the code they test: Edge Function, concurrency, Playwright and T-E2E-1 checks don't exist yet, and staging arrives in Phase 9.
+Gates start with the code they test: the concurrency script and T-E2E-1 don't exist yet, and staging arrives in Phase 9.
 
 Coverage targets are 90% for `packages/domain` and 80% for other logic. Coverage is a guide; the catalogue above is the requirement.
 

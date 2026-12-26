@@ -22,8 +22,9 @@ List<String> checkImports(String path, String source) {
   final inApp = RegExp(r'^apps/([^/]+)/lib/').firstMatch(path)?[1];
   if (inPackage == null && inApp == null) return const [];
 
-  final layer = RegExp(r'/features/[^/]+/(domain|application|presentation)/')
-      .firstMatch(path)?[1];
+  final layer = RegExp(
+    r'(?:/features/[^/]+|^packages/[^/]+/lib/src)/(domain|application|presentation)/',
+  ).firstMatch(path)?[1];
   final pureDart = inPackage == 'domain' || inPackage == 'core';
   final isDomain = inPackage == 'domain' || layer == 'domain';
 
@@ -62,8 +63,11 @@ List<String> checkImports(String path, String source) {
         (isUi || (package?.startsWith('flutter') ?? false))) {
       reject('domain and core must not import Flutter');
     }
-    if (isDomain && package == 'fourb_data') {
-      reject('domain must not depend on data');
+    if ((isDomain || layer != null) && package == 'fourb_data') {
+      reject('only main may choose the data implementation');
+    }
+    if (package == 'fourb_testing' && inPackage != 'testing') {
+      reject('fakes must not ship');
     }
     if (layer == 'domain' &&
         RegExp('/(application|presentation)/').hasMatch(local)) {

@@ -1,0 +1,359 @@
+// ACC-1, ACC-2 and ACC-5 on screen, and T-UI-1 for every screen added in Phase 1.
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fourb_account/fourb_account.dart';
+import 'package:fourb_core/fourb_core.dart';
+import 'package:fourb_design_system/fourb_design_system.dart';
+import 'package:fourb_domain/fourb_domain.dart';
+import 'package:fourb_l10n/fourb_l10n.dart';
+import 'package:fourb_testing/fourb_testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+class _TestApp extends ConsumerWidget {
+  const _TestApp();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
+    theme: FourBTheme.light(),
+    locale: ref.watch(localeControllerProvider),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    home: const AccountGate(
+      environment: AppEnvironment.dev,
+      child: Scaffold(body: Text('HOME')),
+    ),
+  );
+}
+
+void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+  });
+
+  Future<void> open(
+    WidgetTester tester,
+    FakeAccountRepository repository, {
+    AccountApp app = AccountApp.rider,
+    String language = 'en',
+    bool settle = true,
+  }) async {
+    tester.platformDispatcher.localesTestValue = [Locale(language)];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          accountRepositoryProvider.overrideWithValue(repository),
+          accountAppProvider.overrideWithValue(app),
+        ],
+        child: const _TestApp(),
+      ),
+    );
+    // A loading spinner never settles.
+    await (settle ? tester.pumpAndSettle() : tester.pump());
+  }
+
+  Future<void> submit(WidgetTester tester, String button) async {
+    await tester.ensureVisible(find.text(button));
+    await tester.tap(find.text(button));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toCodeScreen(WidgetTester tester) async {
+    await tester.enterText(find.byType(TextField), '٠١٠١٢٣٤٥٦٧٨');
+    await submit(tester, 'Send code');
+    expect(find.text('Enter the code'), findsOneWidget);
+  }
+
+  testWidgets('signs in, registers and reaches the app', (tester) async {
+    final repository = FakeAccountRepository();
+    await open(tester, repository);
+    expect(find.text('HOME'), findsNothing);
+
+    await toCodeScreen(tester);
+    expect(find.textContaining('+20 10 1234 5678'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123456');
+    await submit(tester, 'Continue');
+
+    expect(find.text('Tell us about you'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '  Mona   Ali ');
+    await tester.tap(find.byType(Checkbox));
+    await submit(tester, 'Start');
+    expect(find.text('HOME'), findsOneWidget);
+    expect(repository.calls, [
+      'requestCode 201012345678',
+      'confirmCode 123456',
+      'loadAccount',
+      'saveAccount rider Mona Ali en',
+    ]);
+  });
+
+  testWidgets('asks for a valid number, code, name and consent', (
+    tester,
+  ) async {
+    final repository = FakeAccountRepository();
+    await open(tester, repository);
+    await tester.enterText(find.byType(TextField), '0221234567');
+    await submit(tester, 'Send code');
+    expect(find.textContaining('Enter an Egyptian mobile'), findsOneWidget);
+    expect(repository.calls, isEmpty);
+
+    await toCodeScreen(tester);
+    await tester.enterText(find.byType(TextField), '123');
+    await submit(tester, 'Continue');
+    expect(find.text('The code has 6 digits.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '000000');
+    await submit(tester, 'Continue');
+    expect(find.textContaining("isn't right"), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123456');
+    await submit(tester, 'Continue');
+
+    await submit(tester, 'Start');
+    expect(find.textContaining('2 to 60'), findsOneWidget);
+    expect(find.textContaining('need to agree'), findsOneWidget);
+    expect(repository.calls.where((c) => c.startsWith('save')), isEmpty);
+  });
+
+  testWidgets('waits a minute before another code', (tester) async {
+    final repository = FakeAccountRepository();
+    await open(tester, repository);
+    await toCodeScreen(tester);
+    expect(find.textContaining('new code in'), findsOneWidget);
+    expect(find.text('Send a new code'), findsNothing);
+
+    // Going back and continuing with the same number doesn't ask again.
+    await submit(tester, 'Change number');
+    await submit(tester, 'Send code');
+    expect(find.text('Enter the code'), findsOneWidget);
+    expect(repository.calls, hasLength(1));
+
+    await tester.pump(const Duration(seconds: 61));
+    await submit(tester, 'Send a new code');
+    expect(repository.calls, hasLength(2));
+    expect(find.textContaining('new code in'), findsOneWidget);
+  });
+
+  testWidgets('the system back button returns to the phone number', (
+    tester,
+  ) async {
+    await open(tester, FakeAccountRepository());
+    await toCodeScreen(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+  });
+
+  testWidgets('a double tap sends one request', (tester) async {
+    final repository = FakeAccountRepository()..hold = Completer();
+    await open(tester, repository);
+    await tester.enterText(find.byType(TextField), '01012345678');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    await tester.pump();
+    expect(repository.calls, hasLength(1));
+    repository.hold!.complete();
+    repository.hold = null;
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the code'), findsOneWidget);
+  });
+
+  testWidgets('explains failures and allows another try', (tester) async {
+    final repository = FakeAccountRepository();
+    await open(tester, repository);
+    await tester.enterText(find.byType(TextField), '01012345678');
+    for (final (failure, message) in [
+      (AccountFailure.rateLimited, 'Too many requests'),
+      (AccountFailure.deliveryFailed, "couldn't send the code"),
+      (AccountFailure.network, 'No connection'),
+      (AccountFailure.unknown, 'Something went wrong'),
+    ]) {
+      repository.nextFailure = failure;
+      await submit(tester, 'Send code');
+      expect(find.textContaining(message), findsOneWidget);
+    }
+    await submit(tester, 'Send code');
+    expect(find.text('Enter the code'), findsOneWidget);
+  });
+
+  testWidgets('opens both documents from the form, and says they are drafts', (
+    tester,
+  ) async {
+    await open(tester, FakeAccountRepository(isSignedIn: true));
+    for (final title in ['Terms of use', 'Privacy policy']) {
+      await submit(tester, title);
+      expect(find.textContaining('test version of 4B'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Tell us about you'), findsOneWidget);
+  });
+
+  testWidgets('a rider opening the driver app joins with the same name', (
+    tester,
+  ) async {
+    final repository = FakeAccountRepository(
+      account: testAccount(driver: null),
+      isSignedIn: true,
+    );
+    await open(tester, repository, app: AccountApp.driver);
+    expect(find.text('Mona Ali'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox));
+    await submit(tester, 'Start');
+    expect(find.text('HOME'), findsOneWidget);
+    expect(repository.calls.last, 'saveAccount driver Mona Ali en');
+  });
+
+  testWidgets('changed documents are loaded again before consent', (
+    tester,
+  ) async {
+    final repository = FakeAccountRepository(
+      account: testAccount(consentRequired: true),
+      isSignedIn: true,
+    );
+    await open(tester, repository);
+    await tester.tap(find.byType(Checkbox));
+    repository.nextFailure = AccountFailure.documentsOutdated;
+    await submit(tester, 'Start');
+    expect(find.textContaining('terms have changed'), findsOneWidget);
+    expect(repository.calls.last, 'loadAccount');
+    // Earlier consent doesn't carry over to a new version.
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+  });
+
+  testWidgets('a suspended person sees why and can sign out', (tester) async {
+    await open(
+      tester,
+      FakeAccountRepository(
+        account: testAccount(rider: AccountStatus.suspended),
+        isSignedIn: true,
+      ),
+    );
+    expect(find.text('Your account is suspended'), findsOneWidget);
+    expect(find.text('HOME'), findsNothing);
+    await submit(tester, 'Sign out');
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+  });
+
+  testWidgets('returns to sign-in when the session ends', (tester) async {
+    final repository = FakeAccountRepository.ready();
+    await open(tester, repository);
+    expect(find.text('HOME'), findsOneWidget);
+    repository.endSession();
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+  });
+
+  testWidgets('can sign in again after signing out', (tester) async {
+    final repository = FakeAccountRepository.ready();
+    await open(tester, repository);
+    expect(find.text('HOME'), findsOneWidget);
+    // Twice, because each sign-in has to work like the first.
+    for (var i = 0; i < 2; i++) {
+      await repository.signOut();
+      await tester.pumpAndSettle();
+      await toCodeScreen(tester);
+      await tester.enterText(find.byType(TextField), '123456');
+      await submit(tester, 'Continue');
+      expect(find.text('HOME'), findsOneWidget);
+    }
+  });
+
+  testWidgets('a sign-out while the account loads wins', (tester) async {
+    final repository = FakeAccountRepository.ready()..hold = Completer();
+    await open(tester, repository, settle: false);
+    repository.endSession();
+    await tester.pump();
+    repository.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('HOME'), findsNothing);
+    expect(find.text('Send code'), findsOneWidget);
+  });
+
+  testWidgets('checks the account again when the app comes back', (
+    tester,
+  ) async {
+    final repository = FakeAccountRepository.ready();
+    await open(tester, repository);
+    Future<void> resume() async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    // No network: keep showing the app.
+    repository.nextFailure = AccountFailure.network;
+    await resume();
+    expect(find.text('HOME'), findsOneWidget);
+
+    repository.account = testAccount(rider: AccountStatus.suspended);
+    await resume();
+    expect(find.text('Your account is suspended'), findsOneWidget);
+  });
+
+  testWidgets('a failed start offers a retry', (tester) async {
+    final repository = FakeAccountRepository.ready()
+      ..nextFailure = AccountFailure.network;
+    await open(tester, repository);
+    expect(find.text("We couldn't load your account"), findsOneWidget);
+    expect(find.textContaining('No connection'), findsOneWidget);
+    expect(repository.calls, hasLength(1));
+    await submit(tester, 'Try again');
+    expect(find.text('HOME'), findsOneWidget);
+  });
+
+  final screens = <String, FakeAccountRepository Function()>{
+    'phone': FakeAccountRepository.new,
+    'code': FakeAccountRepository.new,
+    'registration': () => FakeAccountRepository(isSignedIn: true),
+    'suspended': () => FakeAccountRepository(
+      account: testAccount(rider: AccountStatus.suspended),
+      isSignedIn: true,
+    ),
+    'error': () =>
+        FakeAccountRepository.ready()..nextFailure = AccountFailure.unknown,
+  };
+  for (final MapEntry(key: name, value: create) in screens.entries) {
+    for (final language in ['ar', 'en']) {
+      testWidgets('T-UI-1: $name in $language at 200% on a small phone', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        await open(tester, create(), language: language);
+        if (name == 'code') {
+          await tester.enterText(find.byType(TextField), '01012345678');
+          await submit(tester, language == 'ar' ? 'ابعت الكود' : 'Send code');
+        }
+
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        expect(
+          Directionality.of(tester.element(find.byType(AccountScaffold))),
+          language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        );
+        semantics.dispose();
+      });
+    }
+  }
+}

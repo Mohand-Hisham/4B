@@ -1,6 +1,6 @@
 # 4B: Database
 
-Status: approved on 2026-12-26. Phase 0 created the schemas and revoked default privileges. No table exists yet. Column lists show the important fields, not every timestamp.
+Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. The other tables are still planned. Column lists show the important fields, not every timestamp.
 
 ## 1. Schemas
 
@@ -13,7 +13,7 @@ Status: approved on 2026-12-26. Phase 0 created the schemas and revoked default 
 - Views use `security_invoker = true`, so RLS still applies to the caller.
 - `api` functions run as the caller and pass to a `private` function. Privileged `private` functions set an empty `search_path` and check `auth.uid()` first.
 - Default privileges are revoked, including `EXECUTE` from `PUBLIC`. Every grant is explicit, including for `service_role` and for helper functions used by RLS policies.
-- Clients have `USAGE` on `api` only.
+- Clients have `USAGE` on `api` only. This works because `api` functions use SQL-standard bodies, which Postgres resolves when they are created, so callers need only `EXECUTE` on the `private` function behind each one.
 - Clients never get `INSERT`, `UPDATE` or `DELETE` on `app` tables. All changes go through functions.
 
 ## 2. Conventions
@@ -33,7 +33,7 @@ Status: approved on 2026-12-26. Phase 0 created the schemas and revoked default 
 |---|---|
 | `profiles` | `id` = auth user, `display_name`, `locale`, `photo_path`, `deleted_at`. Phone stays in `auth.users` |
 | `riders` | `user_id`, `status` (`active`, `suspended`), `blocked_until`, `rating_avg` |
-| `drivers` | `user_id`, `status` (`draft`, `submitted`, `approved`, `rejected`, `suspended`), `rating_avg` |
+| `drivers` | `user_id`, `status` (`draft`, `submitted`, `approved`, `rejected`, `suspended`), `suspended_from` (the status to restore), `rating_avg` |
 | `staff` | `user_id`, `role` (`super_admin`, `operations`, `support`, `finance`), `active` |
 | `vehicles` | `driver_id`, `type` (`economy`, `comfort`, `motorbike`), make, model, year, colour, `plate`, `status`. One active vehicle per driver; an active plate is unique |
 | `driver_documents` | `driver_id`, `vehicle_id`, `kind`, `storage_path`, `status`, `expires_on`, `reviewed_by`, `reject_reason` |
@@ -41,6 +41,7 @@ Status: approved on 2026-12-26. Phase 0 created the schemas and revoked default 
 | `devices` | `user_id`, `app`, `push_token` (unique), `last_seen_at` |
 | `consents` | `user_id`, `document`, `version`, `accepted_at`. Append-only |
 | `deletion_requests` | `user_id`, `status`, `requested_at`, `completed_at` |
+| `login_codes` | `phone_hash`, `code_hash`, `sealed_token`, `attempts`, `expires_at`, `redeemed_at`, `discarded_at` (not delivered). One row for each code request. Holds no readable code, token or phone number |
 
 ### Configuration
 
@@ -142,6 +143,7 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 | `driver_presence` | — | R own | R | — | — |
 | `trip_locations` | — | — | R | R disputed | — |
 | `idempotency_keys` | — | — | — | — | — |
+| `login_codes` | — | — | — | — | — |
 | `payments` | R own | R own | — | R | R |
 | `driver_ledger_entries` | — | R own | — | R | R |
 | `driver_balances` | — | R own | — | R | R |
@@ -159,7 +161,9 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 - Only `super_admin` reads `audit_log` and manages `staff`.
 - The rider and driver on a trip see each other through `get_active_trip`, which returns only first name, photo, rating, and vehicle and plate. It never returns a phone number or full profile.
 - Drivers can read their past trips, but rider identity and exact places are hidden after the trip ends.
-- `anon` can't read any table.
+- `anon` can't read any table. The only function it can call is `redeem_login_code`.
+- `super_admin` can't read `login_codes`. Nobody can.
+- Operations, support and super admin can suspend and restore riders and drivers. Every such change needs a reason and is written to `audit_log`.
 - Functions decide who can make each change. Only finance and super admin can change pricing, promos and settlements; only operations and super admin can approve drivers.
 
 ## 6. Storage
@@ -187,6 +191,7 @@ Private buckets are `driver-documents` and `profile-photos`. Files are stored as
 | `chat_messages` | 90 days, or until a dispute closes |
 | `driver_presence` | Location cleared when the driver goes offline |
 | `idempotency_keys`, `rate_limits` | 24 hours |
+| `login_codes` | 1 hour, removed when the next code is requested |
 | `notification_outbox` | 7 days after sending |
 | `trips` summary, payments, ledger, `audit_log` | To be set by legal and tax advice |
 
@@ -197,7 +202,7 @@ Periods are settings, not fixed code, because a possible 180-day legal requireme
 ## 9. Migrations
 
 - Files are created with `supabase migration new` and never edited after merging.
-- CI builds the database from zero, runs the tests and the Supabase advisors, then checks that generated types match. The type check starts in Phase 1, with the first table.
+- CI builds the database from zero, runs the tests and the Supabase advisors, then checks that generated types match. The generated types are in `apps/admin/src/lib/database.types.ts`; run `pnpm db:types` after a change.
 - Nothing is created inside the `realtime` schema, which Supabase has locked. Only policies on `realtime.messages` are allowed.
 - Sample data lives in `supabase/seed` and never runs in production.
 

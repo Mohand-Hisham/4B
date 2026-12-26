@@ -41,7 +41,7 @@ jobs:
           for package in packages/core packages/domain; do
             (cd "$package" && dart test)
           done
-          for package in packages/data packages/design_system packages/l10n apps/rider apps/driver; do
+          for package in packages/data packages/account packages/design_system packages/l10n apps/rider apps/driver; do
             (cd "$package" && flutter test)
           done
 
@@ -69,12 +69,23 @@ jobs:
       - name: Build
         working-directory: apps/${{ matrix.app }}
         run: flutter build apk --debug --flavor dev
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the local stack
+        run: |
+          node tool/local_secrets.mjs
+          pnpm exec supabase start --exclude studio,mailpit,imgproxy
+          node tool/local_env.mjs
       - name: Allow hardware acceleration for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Open in Arabic and English on an emulator
+      - name: Sign in, register and switch language on an emulator
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
@@ -82,7 +93,9 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: apps/${{ matrix.app }}
-          script: flutter test integration_test --flavor dev -d emulator-5554
+          script: |
+            adb reverse tcp:54321 tcp:54321
+            flutter test integration_test --flavor dev -d emulator-5554 --dart-define-from-file=../../.env.dev.json
 
   web:
     name: Admin and share sites
@@ -117,12 +130,44 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec supabase start --exclude studio,edge-runtime,mailpit,imgproxy
+      - name: Start the local stack
+        run: |
+          node tool/local_secrets.mjs
+          pnpm exec supabase start --exclude studio,mailpit,imgproxy
+          node tool/local_env.mjs
       - name: Rebuild from zero
         run: pnpm db:reset
       - run: pnpm db:test
       - run: pnpm db:advisors
+      - run: pnpm functions:test
       - run: pnpm db:api-test
+      - name: Generated database types are up to date
+        run: |
+          pnpm db:types
+          git diff --exit-code
+
+  admin:
+    name: Admin site in a browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the local stack
+        run: |
+          node tool/local_secrets.mjs
+          pnpm exec supabase start --exclude studio,mailpit,imgproxy
+          node tool/local_env.mjs
+      - run: pnpm --filter @4b/admin build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm admin:test
 
   security:
     name: Secret and dependency scans
@@ -143,7 +188,7 @@ jobs:
   all-checks:
     name: All checks
     if: always()
-    needs: [dart, android, web, database, security]
+    needs: [dart, android, web, database, admin, security]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

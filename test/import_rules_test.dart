@@ -52,6 +52,26 @@ void main() {
     allows('packages/data/lib/src/client.dart', supabase);
   });
 
+  test('packages with layers follow the same direction', () {
+    const layers = 'packages/account/lib/src';
+    rejects('$layers/application/c.dart', '../presentation/screen.dart');
+    allows('$layers/presentation/screen.dart', '../application/c.dart');
+  });
+
+  test('fakes never ship', () {
+    const fakes = 'package:fourb_testing/fourb_testing.dart';
+    rejects('apps/rider/lib/main.dart', fakes);
+    rejects('packages/account/lib/a.dart', fakes);
+    allows('apps/rider/test/app_test.dart', fakes);
+  });
+
+  test('screens do not reach past the domain into data', () {
+    const data = 'package:fourb_data/fourb_data.dart';
+    rejects('$feature/presentation/screen.dart', data);
+    rejects('packages/account/lib/src/application/c.dart', data);
+    allows('apps/rider/lib/main.dart', data);
+  });
+
   test('apps stay separate, and packages do not import apps', () {
     rejects('apps/rider/lib/main.dart', 'package:driver/main.dart');
     rejects('packages/l10n/lib/a.dart', 'package:rider/main.dart');

@@ -10,12 +10,16 @@ class StatusView extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.actions = const [],
     super.key,
   });
 
   final IconData icon;
   final String title;
   final String message;
+
+  /// Buttons under the message, the main one first.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +60,12 @@ class StatusView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),
+            if (actions.isNotEmpty) const SizedBox(height: FourBSpacing.large),
+            for (final action in actions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: FourBSpacing.small),
+                child: action,
+              ),
           ],
         ),
       ),

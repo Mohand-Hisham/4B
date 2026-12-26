@@ -9,10 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_secure_storage: 11.2.0
   fourb_core: any
+  fourb_domain: any
   http: 1.7.0
   supabase_flutter: 2.18.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_secure_storage_platform_interface: 2.1.0

@@ -1,6 +1,6 @@
 # 4B
 
-Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 0 (foundation) is built on `phase-0-foundation` and awaits approval. Phase 1 has not started; wait for the go-ahead.
+Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and awaits approval. Phase 2 has not started; wait for the go-ahead.
 
 Read before working: [PRD](docs/PRD.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
 
@@ -47,6 +47,9 @@ Run from the repository root. Setup and app commands are in [README](README.md).
 - Dart: `flutter analyze`, `dart format .`, `dart run tool/check_repo.dart`. Run `flutter test` inside each app or package, and `dart test` in the root, `packages/core` and `packages/domain`.
 - Text: edit the `.arb` files, then run `flutter gen-l10n` in `packages/l10n` and commit the result.
 - Database: `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`, `pnpm db:advisors`, `pnpm db:api-test`.
+- Edge Functions: `pnpm functions:test`. After a database change, run `pnpm db:types` and commit the result.
+- Staff account on the local stack: `pnpm staff:add <email> <role>`.
+- Device tests use a real phone, not an emulator: see [README](README.md).
 - New migration: `pnpm supabase migration new <name> < /dev/null` in Bash. Without the redirect it waits for input.
-- Web: `pnpm web:check`, `pnpm web:test`, `pnpm web:build`, `pnpm web:smoke`.
+- Web: `pnpm web:check`, `pnpm web:test`, `pnpm web:build`, `pnpm web:smoke`. With the local stack up: `pnpm admin:test`.
 - Scans: `sh tool/scan.sh secrets`, `sh tool/scan.sh dependencies`.
