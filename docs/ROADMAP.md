@@ -35,7 +35,7 @@ Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later 
 
 **Mocked:** WhatsApp and SMS delivery.
 
-**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, awaiting approval.
+**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, approved on 2026-12-26. Not merged.
 
 **Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a real support contact (Phase 11), and going back to the code screen after Android closes the app.
 
@@ -56,7 +56,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 - The existing tests still pass, including T-AUTH-1 to T-AUTH-3. Tests that check wording or layout change only where the design changes it, and the report lists each one.
 - You have compared both apps with the frames on a real phone.
 
-**Status:** built on `phase-1-5-design`, awaiting approval. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone. CI has not run.
+**Status:** built on `phase-1-5-design`, approved on 2026-12-26. Not merged. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone. CI has not run.
 
 ## Phase 2: Driver onboarding
 
