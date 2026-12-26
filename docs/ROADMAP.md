@@ -1,6 +1,6 @@
 # 4B: Roadmap
 
-Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test IDs in [TEST_PLAN.md](TEST_PLAN.md).
+Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later that day, at your request. Requirement IDs are in [PRD.md](PRD.md) and test IDs in [TEST_PLAN.md](TEST_PLAN.md).
 
 ## How phases work
 
@@ -8,6 +8,7 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 - A phase ends with a report: real test output, what is mocked, what is missing and any risks.
 - The next phase starts only after you approve the report.
 - T-UI-1 (RTL, large text, screen reader) runs for the screens added in every phase, starting with Phase 0.
+- From Phase 1.5 on, every rider and driver screen follows [DESIGN.md](DESIGN.md), which lists the screens for each phase. Each phase starts by settling its open questions and missing frames there. It ends with T-DES-1 for those screens.
 
 ## Phase 0: Foundation
 
@@ -38,7 +39,28 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 
 **Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a support contact on the suspended screen, and going back to the code screen after Android closes the app.
 
+## Phase 1.5: Apply the design
+
+Phases 0 and 1 were built before the design existed. This phase brings their mobile screens in line with [DESIGN.md](DESIGN.md), on `phase-1-5-design`, on top of `phase-1-identity`. The sign-in rules, database and admin site don't change.
+
+**Decided:** no "Contact support" button until there is an address or number. Shadows are matched by eye.
+
+**Build**
+1. Phase 0: replace the theme in `packages/design_system` with the light and dark colour roles, bundled Readex Pro, type, spacing and radius, and add the components these screens need.
+2. Phase 1: rebuild phone entry, code entry with six boxes, registration, terms, privacy, loading, error and suspended screens, for both apps.
+3. New: the welcome screen with a language choice, then Account and Settings with language, dark mode, the documents and sign out.
+4. Restyle the placeholder home screens. The rider's real home arrives in Phase 3 and the driver's in Phase 5.
+
+**Accept when**
+- T-DES-1 and T-UI-1 pass for every screen above, in Arabic and English, light and dark.
+- The existing tests still pass, including T-AUTH-1 to T-AUTH-3. Tests that check wording or layout change only where the design changes it, and the report lists each one.
+- You have compared both apps with the frames on a real phone.
+
+**Status:** built on `phase-1-5-design`, awaiting approval. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. CI has not run.
+
 ## Phase 2: Driver onboarding
+
+**Needs from you:** the support contact, question 2 in [DESIGN.md](DESIGN.md#7-open-questions). The criminal record and vehicle year questions are answered there.
 
 **Build:** driver and vehicle details, document upload, admin review, expiry handling.
 
@@ -48,9 +70,9 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 
 **Needs from you:** a Google Cloud project with billing, restricted keys and a budget alert.
 
-**Build:** maps, place search, service area, versioned pricing, quotes.
+**Build:** maps in the 4B colours, location permission, rider home, place search, saved places, service area, versioned pricing, quotes and the ride options.
 
-**Accept when** T-FARE-1 and T-FARE-2 pass, manual location entry works with GPS denied, and no server key is found in the built apps.
+**Accept when** T-FARE-1, T-FARE-2 and T-RLS-1 for saved places pass, manual location entry works with GPS denied, and no server key is found in the built apps.
 
 ## Phase 4: Trip engine
 
@@ -60,7 +82,7 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 
 ## Phase 5: Live trip
 
-**Build:** request, tracking, driver trip screens, foreground location, recovery, history, destination change.
+**Build:** request, changed prices, searching, tracking, arrival and fare, cancellation, going online, driver trip screens, trip offer sound, foreground location, recovery, offline trip view, trip history and details, destination change.
 
 **Accept when**
 - T-REC-1, T-LOC-1, T-LOC-2, T-RLS-5 and T-FARE-3 pass, and T-E2E-1 passes up to trip completion.
@@ -68,7 +90,7 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 
 ## Phase 6: Money
 
-**Build:** cash provider, ledger, commission, debt limit, settlements, promos, earnings.
+**Build:** cash provider, ledger, commission, debt limit, settlements, promos and the promo code screen, earnings.
 
 **Accept when** T-LEDG-1 to T-LEDG-3, T-IDEM-2 and T-CONC-3 pass, and T-E2E-1 includes payment.
 
@@ -76,13 +98,13 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 
 **Needs from you:** a Firebase project.
 
-**Build:** chat, SOS, trusted contacts, trip sharing, ratings, push notifications.
+**Build:** chat, SOS, trusted contacts, trip sharing, ratings, push notifications and the setting for trip updates.
 
 **Accept when** T-SAFE-1, T-SAFE-2, T-CHAT-1 and T-RATE-1 pass, the full T-E2E-1 passes, and push arrives on a real phone.
 
 ## Phase 8: Admin operations
 
-**Build:** live trips, users, pricing and promos, disputes, SOS queue, audit log.
+**Build:** live trips, users, pricing and promos, disputes, "Report a problem" in both apps, SOS queue, audit log.
 
 **Accept when** T-ADM-1 and the full T-RLS-3 pass.
 
@@ -90,7 +112,7 @@ Status: approved on 2026-12-26. Requirement IDs are in [PRD.md](PRD.md) and test
 
 **Needs from you:** a new Supabase staging project (possibly paid) and a Sentry project.
 
-**Build:** staging deployment, monitoring, retention, account deletion, load test.
+**Build:** staging deployment, monitoring, retention, account deletion with its app screen, load test.
 
 **Accept when** T-RET-1, T-DEL-1, T-LOAD-1, T-OPS-1 and T-SEC-1 pass, with no high or critical finding open and every alert tested.
 

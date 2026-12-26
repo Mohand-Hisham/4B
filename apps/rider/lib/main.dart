@@ -21,11 +21,13 @@ Future<void> main() async {
     ),
   );
   final savedLocale = await loadSavedLocale();
+  final savedThemeMode = await loadSavedThemeMode();
   final repository = await openAccountRepository(config);
   runApp(
     ProviderScope(
       overrides: [
         savedLocaleProvider.overrideWithValue(savedLocale),
+        savedThemeModeProvider.overrideWithValue(savedThemeMode),
         accountAppProvider.overrideWithValue(AccountApp.rider),
         accountRepositoryProvider.overrideWithValue(repository),
       ],

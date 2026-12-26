@@ -10,19 +10,18 @@ class EnvironmentBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = FourBColors.of(context);
     return ColoredBox(
-      color: theme.colorScheme.secondaryContainer,
+      color: colors.warningSubtle,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(FourBSpacing.small),
+          padding: const EdgeInsets.all(FourBSpacing.s4),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSecondaryContainer,
-            ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colors.warning),
           ),
         ),
       ),

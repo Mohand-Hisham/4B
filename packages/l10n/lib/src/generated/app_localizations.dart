@@ -131,12 +131,6 @@ abstract class AppLocalizations {
   /// **'We\'re still getting the road ready. Your trips will show up here.'**
   String get driverHomeBody;
 
-  /// Button that switches to the other language. Written in that other language
-  ///
-  /// In en, this message translates to:
-  /// **'العربية'**
-  String get switchLanguage;
-
   /// Banner on development builds
   ///
   /// In en, this message translates to:
@@ -148,6 +142,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Staging build'**
   String get environmentStaging;
+
+  /// Welcome screen button. Always in English
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in English'**
+  String get continueInEnglish;
+
+  /// Welcome screen button. Always in Arabic
+  ///
+  /// In en, this message translates to:
+  /// **'المتابعة بالعربية'**
+  String get continueInArabic;
+
+  /// Text on the rider welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'See the price before you ride. Pay your driver in cash.'**
+  String get welcomeRiderBody;
+
+  /// Text on the driver welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'See what you keep before you accept a trip. Riders pay you in cash.'**
+  String get welcomeDriverBody;
+
+  /// Place name on the welcome drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Downtown'**
+  String get mapDowntown;
+
+  /// Place name on the welcome drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Nile'**
+  String get mapNile;
+
+  /// Place name on the welcome drawing
+  ///
+  /// In en, this message translates to:
+  /// **'Maadi'**
+  String get mapMaadi;
+
+  /// Title of the sign-in screens
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// Text under the phone field
+  ///
+  /// In en, this message translates to:
+  /// **'We try WhatsApp first, then SMS.'**
+  String get phoneHelper;
+
+  /// Title of the registration screen
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountTitle;
+
+  /// Warning above both documents
+  ///
+  /// In en, this message translates to:
+  /// **'This is a test version, not the final document.'**
+  String get draftNotice;
+
+  /// Placeholder for a section of a document
+  ///
+  /// In en, this message translates to:
+  /// **'The final text will go here after legal review.'**
+  String get draftSection;
+
+  /// First section of the terms
+  ///
+  /// In en, this message translates to:
+  /// **'This is a test version of 4B. The real document isn\'t ready yet, and no real trips take place.'**
+  String get termsIntro;
+
+  /// Heading in the terms
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get termsAccount;
+
+  /// Heading in the terms
+  ///
+  /// In en, this message translates to:
+  /// **'Trips and payment'**
+  String get termsTrips;
+
+  /// Heading in the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'What we save'**
+  String get privacySaved;
+
+  /// First section of the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone number, your name and the fact that you agreed.'**
+  String get privacySavedBody;
+
+  /// Heading in the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'How we use it'**
+  String get privacyUse;
+
+  /// Heading in the privacy policy
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices'**
+  String get privacyChoices;
+
+  /// Text when the account can't load without a connection
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet and try again.'**
+  String get accountErrorNetwork;
+
+  /// Bottom navigation
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTab;
+
+  /// Bottom navigation and title of the account screen
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTab;
+
+  /// Title of the settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// Name of the language, in that language
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Name of the language, in that language
+  ///
+  /// In en, this message translates to:
+  /// **'العربية'**
+  String get languageArabic;
+
+  /// Settings switch
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get darkMode;
 
   /// Heading on the first sign-in screen
   ///
@@ -170,13 +326,13 @@ abstract class AppLocalizations {
   /// Example phone number
   ///
   /// In en, this message translates to:
-  /// **'010 1234 5678'**
+  /// **'10 1234 5678'**
   String get phoneHint;
 
   /// Error for a wrong phone number
   ///
   /// In en, this message translates to:
-  /// **'Enter an Egyptian mobile number, such as 010 1234 5678.'**
+  /// **'Enter an Egyptian mobile number, such as 010 1234 5678.'**
   String get phoneInvalid;
 
   /// Button that requests a code
@@ -196,12 +352,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'6-digit code'**
   String get codeLabel;
-
-  /// Error when the code is incomplete
-  ///
-  /// In en, this message translates to:
-  /// **'The code has 6 digits.'**
-  String get codeFormat;
 
   /// Button that checks the code
   ///
@@ -227,11 +377,17 @@ abstract class AppLocalizations {
   /// **'Tell us about you'**
   String get registerTitle;
 
-  /// Explains who sees the name
+  /// Tells riders who sees the name
   ///
   /// In en, this message translates to:
-  /// **'Drivers and riders see your first name during a trip.'**
-  String get registerBody;
+  /// **'Drivers see your first name during a trip.'**
+  String get registerRiderBody;
+
+  /// Tells drivers who sees the name
+  ///
+  /// In en, this message translates to:
+  /// **'Riders see your first name during a trip.'**
+  String get registerDriverBody;
 
   /// Label of the name field
   ///
@@ -269,12 +425,6 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get privacyTitle;
 
-  /// Placeholder text of both documents
-  ///
-  /// In en, this message translates to:
-  /// **'This is a test version of 4B. The real document isn\'t ready yet, and no real trips take place. We save your phone number, your name and the fact that you agreed.'**
-  String get documentDraft;
-
   /// Button that saves the registration form
   ///
   /// In en, this message translates to:
@@ -286,6 +436,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account is suspended'**
   String get suspendedTitle;
+
+  /// Text when a driver account is suspended
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t go online right now. Contact support if you think this is a mistake.'**
+  String get suspendedDriverBody;
 
   /// Text when an account is suspended
   ///
@@ -374,7 +530,7 @@ abstract class AppLocalizations {
   /// Countdown before another code
   ///
   /// In en, this message translates to:
-  /// **'You can ask for a new code in {seconds} s'**
+  /// **'Send a new code in {seconds} s'**
   String resendWait(int seconds);
 
   /// Greets the signed-in person on the home screen

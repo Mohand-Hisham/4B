@@ -1,8 +1,8 @@
 # 4B
 
-Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and awaits approval. Phase 2 has not started; wait for the go-ahead.
+Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and awaits approval. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and awaits approval. Phase 2 has not started; wait for the go-ahead.
 
-Read before working: [PRD](docs/PRD.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
+Read before working: [PRD](docs/PRD.md), [DESIGN](docs/DESIGN.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
 
 ## Workflow
 
@@ -27,6 +27,16 @@ Read before working: [PRD](docs/PRD.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [
 - Never use `user_metadata` for authorization.
 - Riders see driver location only during their active trip.
 - No secrets in code, git, logs or chat. Never log codes, tokens, phone numbers, chat text or coordinates.
+
+## Mobile design
+
+- [DESIGN](docs/DESIGN.md) records the Figma design: colours, type, spacing, components, and which phase builds each screen. The frames are in `docs/design`.
+- Before building or changing a screen, open its frame there. Never guess a value.
+- Use colour roles, never palette values.
+- Leave out rows, buttons and claims for features that aren't built yet.
+- Put design values in `packages/design_system` and use them from there. No raw colours, sizes or text styles in features.
+- The docs decide behaviour, security and scope. If a frame conflicts with them, or a screen or state has no frame, ask.
+- A frame never overrides QLT-1: 48 dp tap targets, 200% text, RTL and screen readers.
 
 ## Code
 

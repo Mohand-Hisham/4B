@@ -7,18 +7,21 @@ import 'account_controller.dart';
 /// How long the server makes a phone wait between codes.
 const resendDelay = Duration(seconds: 60);
 
+enum SignInStep { welcome, phone, code }
+
 class SignInState {
   const SignInState({
+    this.step = SignInStep.welcome,
     this.phone,
-    this.enteringCode = false,
     this.resendAt,
     this.busy = false,
     this.failure,
   });
 
+  final SignInStep step;
+
   /// The number the last code went to.
   final EgyptianMobile? phone;
-  final bool enteringCode;
   final DateTime? resendAt;
   final bool busy;
   final AccountFailure? failure;
@@ -33,6 +36,12 @@ class SignInController extends Notifier<SignInState> {
   @override
   SignInState build() => const SignInState();
 
+  void start() => state = SignInState(
+    step: SignInStep.phone,
+    phone: state.phone,
+    resendAt: state.resendAt,
+  );
+
   Future<void> requestCode(EgyptianMobile phone) async {
     if (state.busy) return;
     final before = state;
@@ -41,14 +50,18 @@ class SignInController extends Notifier<SignInState> {
         resendAt != null &&
         resendAt.isAfter(clock.now())) {
       // The last code is still on its way. Asking again would only be refused.
-      state = SignInState(phone: phone, enteringCode: true, resendAt: resendAt);
+      state = SignInState(
+        step: SignInStep.code,
+        phone: phone,
+        resendAt: resendAt,
+      );
       return;
     }
     await _run(before, () async {
       await ref.read(accountRepositoryProvider).requestCode(phone);
       return SignInState(
+        step: SignInStep.code,
         phone: phone,
-        enteringCode: true,
         resendAt: clock.now().add(resendDelay),
       );
     });
@@ -65,9 +78,21 @@ class SignInController extends Notifier<SignInState> {
     });
   }
 
-  void changeNumber() {
+  /// Returns to the step before this one.
+  void goBack() {
     if (state.busy) return;
-    state = SignInState(phone: state.phone, resendAt: state.resendAt);
+    state = SignInState(
+      step: state.step == SignInStep.code
+          ? SignInStep.phone
+          : SignInStep.welcome,
+      phone: state.phone,
+      resendAt: state.resendAt,
+    );
+  }
+
+  /// Hides the last error, once the person changes what it was about.
+  void dismissFailure() {
+    if (state.failure != null) state = _with(state);
   }
 
   Future<void> _run(
@@ -90,8 +115,8 @@ class SignInController extends Notifier<SignInState> {
     bool busy = false,
     AccountFailure? failure,
   }) => SignInState(
+    step: state.step,
     phone: state.phone,
-    enteringCode: state.enteringCode,
     resendAt: state.resendAt,
     busy: busy,
     failure: failure,

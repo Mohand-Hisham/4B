@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  lucide_icons_flutter: 4.0.5
   material_ui: 1.14.0
 
 dev_dependencies:
@@ -17,3 +18,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: ReadexPro
+      fonts:
+        - asset: fonts/ReadexPro.ttf
+  licenses:
+    - fonts/OFL.txt

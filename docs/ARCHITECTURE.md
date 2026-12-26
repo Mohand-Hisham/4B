@@ -55,7 +55,7 @@ apps/admin        apps/share        Next.js apps, deployed separately
 packages/core          errors, results, logging, config (pure Dart)
 packages/domain        entities, money, trip states, interfaces (pure Dart)
 packages/data          Supabase implementations of domain interfaces
-packages/account       sign-in, registration and account state for both apps
+packages/account       sign-in, registration, account, settings and shared routes for both apps
 packages/design_system theme, widgets
 packages/l10n          Arabic and English strings for the apps and the web, language setting
 packages/web_common    language, page shell and security headers for both web apps
@@ -67,6 +67,8 @@ tests                  checks against the running web apps and Data API
 ```
 
 Dart package names start with `fourb_`, because a name can't start with a digit. `maps` and `supabase/seed` are created in the phase that first needs them. `core` holds only configuration so far. `account` exists because sign-in is the same in both apps; it follows the same layers as a feature.
+
+**Design:** [DESIGN.md](DESIGN.md) is the source for the mobile look. `packages/design_system` is the only place its values and shared components are written in code; features use them through the theme and shared widgets.
 
 Each feature has `presentation`, `application` and `domain` folders. Dependencies point inwards: `domain` imports neither Flutter nor Supabase, and only `packages/data` imports Supabase. CI checks the import rules with `tool/check_repo.dart`.
 
@@ -194,9 +196,9 @@ Clients can reach only the `api` schema.
 
 | Functions in `api` | Caller |
 |---|---|
-| `request_trip`, `cancel_trip`, `accept_destination_change`, `apply_promo` | Rider |
+| `request_trip`, `cancel_trip`, `accept_destination_change`, `apply_promo`, `save_place`, `delete_place` | Rider |
 | `set_online`, `report_location`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `confirm_cash`, `submit_onboarding` | Driver |
-| `get_active_trip`, `send_message`, `rate_trip`, `trigger_sos`, `create_share`, `request_account_deletion` | Rider or driver |
+| `get_active_trip`, `send_message`, `rate_trip`, `trigger_sos`, `create_share`, `save_trusted_contact`, `delete_trusted_contact`, `set_trip_updates`, `report_problem`, `request_account_deletion` | Rider or driver |
 | `redeem_login_code` | Anyone, before sign-in |
 | `get_account`, `save_account` | Any signed-in phone account |
 | `issue_login_code`, `discard_login_code` | Only the `send-otp` function |

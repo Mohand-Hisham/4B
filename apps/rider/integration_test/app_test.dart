@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rider/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _arabicTitle = 'طريقك في القاهرة';
-const _englishTitle = 'Your way across Cairo';
+const _arabicTitle = 'أهلًا Test Person';
+const _englishTitle = 'Hi Test Person';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -33,15 +33,36 @@ void main() {
   }
 
   Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.ensureVisible(find.text(text));
+    await tester.ensureVisible(find.text(text).last);
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text(text));
+    await tester.tap(find.text(text).last);
   }
 
   Future<void> restart(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await closeAccountRepository();
     await app.main();
+  }
+
+  Future<void> startSignIn(WidgetTester tester) async {
+    await waitFor(tester, find.text('Continue in English'));
+    await tapText(tester, 'Continue in English');
+    await waitFor(tester, find.text('Enter your mobile number'));
+  }
+
+  /// Opens each of [path] in turn, then picks [language].
+  Future<void> chooseLanguage(
+    WidgetTester tester,
+    List<String> path,
+    String language,
+  ) async {
+    for (final step in path) {
+      await waitFor(tester, find.text(step));
+      await tapText(tester, step);
+    }
+    await waitFor(tester, find.text(language));
+    await tapText(tester, language);
+    await tester.pump(const Duration(seconds: 1));
   }
 
   void expectDirection(WidgetTester tester, TextDirection direction) => expect(
@@ -56,16 +77,18 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
     await app.main();
-    await waitFor(tester, find.text('Enter your mobile number'));
+    await startSignIn(tester);
     final number = Random().nextInt(100000).toString().padLeft(5, '0');
     await tester.enterText(find.byType(TextField), '010000$number');
     await tapText(tester, 'Send code');
     await waitFor(tester, find.text('Enter the code'));
 
     await tester.enterText(find.byType(TextField), '000000');
+    await tester.pump();
     await tapText(tester, 'Continue');
     await waitFor(tester, find.textContaining("isn't right"));
     await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
     await tapText(tester, 'Continue');
 
     await waitFor(tester, find.text('Tell us about you'));
@@ -73,7 +96,6 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tapText(tester, 'Start');
     await waitFor(tester, find.text(_englishTitle));
-    expect(find.text('Hi Test Person'), findsOneWidget);
     expectDirection(tester, TextDirection.ltr);
 
     // T-AUTH-2: nothing the app wrote contains the session in readable form.
@@ -95,7 +117,14 @@ void main() {
     }
     expect(files, greaterThan(0));
 
-    await tapText(tester, 'العربية');
+    await chooseLanguage(tester, [
+      'Account',
+      'Settings',
+      'Language',
+    ], 'العربية');
+    await tester.tap(find.byTooltip('رجوع'));
+    await waitFor(tester, find.text('الرئيسية'));
+    await tapText(tester, 'الرئيسية');
     await waitFor(tester, find.text(_arabicTitle));
     expectDirection(tester, TextDirection.rtl);
 
@@ -103,12 +132,12 @@ void main() {
     await restart(tester);
     await waitFor(tester, find.text(_arabicTitle));
     expectDirection(tester, TextDirection.rtl);
-    expect(find.text('أهلًا Test Person'), findsOneWidget);
 
-    await tapText(tester, 'English');
-    await waitFor(tester, find.text(_englishTitle));
+    await chooseLanguage(tester, ['حسابي', 'الإعدادات', 'اللغة'], 'English');
+    await tester.tap(find.byTooltip('Back'));
+    await waitFor(tester, find.text('Sign out'));
     await tapText(tester, 'Sign out');
-    await waitFor(tester, find.text('Enter your mobile number'));
+    await startSignIn(tester);
 
     // Someone else signs in without closing the app.
     final other = Random().nextInt(100000).toString().padLeft(5, '0');
@@ -116,17 +145,20 @@ void main() {
     await tapText(tester, 'Send code');
     await waitFor(tester, find.text('Enter the code'));
     await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
     await tapText(tester, 'Continue');
     await waitFor(tester, find.text('Tell us about you'));
     await tester.enterText(find.byType(TextField), 'Other Person');
     await tester.tap(find.byType(Checkbox));
     await tapText(tester, 'Start');
     await waitFor(tester, find.text('Hi Other Person'));
+    await tapText(tester, 'Account');
+    await waitFor(tester, find.text('Sign out'));
     await tapText(tester, 'Sign out');
-    await waitFor(tester, find.text('Enter your mobile number'));
+    await waitFor(tester, find.text('Continue in English'));
 
     await restart(tester);
-    await waitFor(tester, find.text('Enter your mobile number'));
+    await waitFor(tester, find.text('Continue in English'));
     expect(await const SecureSessionStorage().accessToken(), isNull);
     await SharedPreferencesAsync().clear();
   });

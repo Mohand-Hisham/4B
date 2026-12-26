@@ -6,6 +6,7 @@ import 'package:fourb_l10n/fourb_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/account_controller.dart';
+import 'documents.dart';
 import 'failure_text.dart';
 import 'form_view.dart';
 
@@ -70,26 +71,31 @@ class _RegistrationViewState extends ConsumerState<RegistrationView> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final nameInvalid = _submitted && tidyDisplayName(_name.text) == null;
     return FormView(
-      title: text.registerTitle,
-      body: text.registerBody,
+      title: text.createAccountTitle,
+      heading: text.registerTitle,
+      body: switch (ref.watch(accountAppProvider)) {
+        AccountApp.rider => text.registerRiderBody,
+        AccountApp.driver => text.registerDriverBody,
+      },
       submitLabel: text.saveAccount,
-      onSubmit: _submit,
-      busy: _busy,
+      onSubmit: _busy ? null : _submit,
+      onBack: () {
+        if (!_busy) ref.read(accountControllerProvider.notifier).signOut();
+      },
+      // Going back from here signs out, so the button says so.
+      backTooltip: text.signOut,
       error: _failure?.describe(text),
-      secondary: [
-        TextButton(
-          onPressed: _busy
-              ? null
-              : ref.read(accountControllerProvider.notifier).signOut,
-          child: Text(text.signOut),
-        ),
+      secondary: const [
+        SizedBox(height: FourBSpacing.s24),
+        DocumentLinks(),
       ],
       children: [
-        TextField(
+        FourBTextField(
+          label: text.nameLabel,
           controller: _name,
+          error: nameInvalid ? text.nameInvalid : null,
           keyboardType: TextInputType.name,
           textCapitalization: TextCapitalization.words,
           autofillHints: const [AutofillHints.name],
@@ -97,67 +103,16 @@ class _RegistrationViewState extends ConsumerState<RegistrationView> {
           onChanged: (_) {
             if (_submitted) setState(() {});
           },
-          decoration: InputDecoration(
-            labelText: text.nameLabel,
-            errorText: nameInvalid ? text.nameInvalid : null,
-            errorMaxLines: 5,
-          ),
         ),
-        const SizedBox(height: FourBSpacing.medium),
-        CheckboxListTile(
+        const SizedBox(height: FourBSpacing.s12),
+        CheckRow(
+          label: text.consentLabel,
           value: _agreed,
-          onChanged: _busy
-              ? null
-              : (value) => setState(() => _agreed = value ?? false),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-          title: Text(text.consentLabel),
-          subtitle: _submitted && !_agreed
-              ? Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    text.consentMissing,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
-                )
-              : null,
+          onChanged: _busy ? null : (value) => setState(() => _agreed = value),
         ),
-        for (final title in [text.termsTitle, text.privacyTitle])
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: () => _openDocument(context, title),
-              child: Text(title),
-            ),
-          ),
+        if (_submitted && !_agreed)
+          FieldMessage(text.consentMissing, isError: true),
       ],
-    );
-  }
-
-  void _openDocument(BuildContext context, String title) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) {
-          final text = AppLocalizations.of(context);
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(title),
-              leading: IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                tooltip: text.back,
-                icon: const BackButtonIcon(),
-              ),
-            ),
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(FourBSpacing.large),
-              child: Text(
-                text.documentDraft,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 }

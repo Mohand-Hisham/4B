@@ -46,6 +46,10 @@ class FakeAccountRepository implements AccountRepository {
   bool isSignedIn;
 
   @override
+  EgyptianMobile? get phone =>
+      isSignedIn ? EgyptianMobile.tryParse('01012345678') : null;
+
+  @override
   Stream<bool> get signedInChanges => _changes.stream;
 
   /// Ends the session, as a suspension or a sign-out elsewhere does.

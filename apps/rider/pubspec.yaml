@@ -17,7 +17,7 @@ dependencies:
   fourb_design_system: any
   fourb_domain: any
   fourb_l10n: any
-  go_router: 18.2.1
+  lucide_icons_flutter: 4.0.5
   material_ui: 1.14.0
 
 dev_dependencies:

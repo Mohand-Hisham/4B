@@ -1,4 +1,5 @@
-// T-UI-1 for the rider home screen: RTL, LTR, 200% text and screen reader labels.
+// T-UI-1 for the rider home, account and settings screens: RTL, LTR, light, dark, 200%
+// text and screen reader labels.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fourb_account/fourb_account.dart';
@@ -11,10 +12,13 @@ import 'package:rider/app/app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-const _arabicTitle = 'طريقك في القاهرة';
-const _englishTitle = 'Your way across Cairo';
+const _arabicTitle = 'أهلًا Mona Ali';
+const _englishTitle = 'Hi Mona Ali';
 
 void main() {
+  // A tap that hits nothing would let a test pass on the wrong screen.
+  WidgetController.hitTestWarningShouldBeFatal = true;
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -62,28 +66,78 @@ void main() {
     }
   });
 
-  testWidgets('greets the person, and signs out to the sign-in screen', (
+  Future<void> tap(WidgetTester tester, String text) async {
+    // Typing can enable a button, which shows on the next frame.
+    await tester.pump();
+    await tester.ensureVisible(find.text(text).last);
+    await tester.pump();
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the account, and signs out to the welcome screen', (
     tester,
   ) async {
     await open(tester, device: const [Locale('en')]);
-    expect(find.text('Hi Mona Ali'), findsOneWidget);
-    await tester.tap(find.text('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter your mobile number'), findsOneWidget);
-    expect(find.text(_englishTitle), findsNothing);
+    await tap(tester, 'Account');
+    expect(find.text('Mona Ali'), findsOneWidget);
+    expect(find.text('+20 10 1234 5678'), findsOneWidget);
+    await tap(tester, 'Sign out');
+    expect(find.text('Continue in English'), findsOneWidget);
+    expect(find.text('Mona Ali'), findsNothing);
   });
 
-  testWidgets('switches language in the app, both ways', (tester) async {
+  testWidgets('the next person starts at home', (tester) async {
     await open(tester, device: const [Locale('en')]);
-    await tester.tap(find.text('العربية'));
+    await tap(tester, 'Account');
+    await tap(tester, 'Sign out');
+    await tap(tester, 'Continue in English');
+    await tester.enterText(find.byType(TextField), '01012345678');
+    await tap(tester, 'Send code');
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    await tap(tester, 'Continue');
+    expect(find.text(_englishTitle), findsOneWidget);
+  });
+
+  testWidgets('switches language in settings, both ways', (tester) async {
+    await open(tester, device: const [Locale('en')]);
+    await tap(tester, 'Account');
+    await tap(tester, 'Settings');
+    await tap(tester, 'Language');
+    await tap(tester, 'العربية');
+    expect(find.text('الإعدادات'), findsOneWidget);
+    await tester.tap(find.byTooltip('رجوع'));
     await tester.pumpAndSettle();
+    await tap(tester, 'الرئيسية');
     expect(find.text(_arabicTitle), findsOneWidget);
     expect(direction(tester), TextDirection.rtl);
 
-    await tester.tap(find.text('English'));
+    await tap(tester, 'حسابي');
+    await tap(tester, 'الإعدادات');
+    await tap(tester, 'اللغة');
+    await tap(tester, 'English');
+    expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('follows the device theme until dark mode is changed', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await open(tester, device: const [Locale('en')]);
+    await tap(tester, 'Account');
+    await tap(tester, 'Settings');
+    bool dark() => tester.widget<Switch>(find.byType(Switch)).value;
+    expect(dark(), isTrue);
+    expect(await loadSavedThemeMode(), ThemeMode.system);
+
+    await tap(tester, 'Dark mode');
+    expect(dark(), isFalse);
+    expect(await loadSavedThemeMode(), ThemeMode.light);
+    await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    expect(find.text(_englishTitle), findsOneWidget);
-    expect(direction(tester), TextDirection.ltr);
+    expect(dark(), isTrue);
+    expect(await loadSavedThemeMode(), ThemeMode.dark);
   });
 
   testWidgets('marks dev and staging builds, but not production', (
@@ -109,28 +163,38 @@ void main() {
   });
 
   for (final language in ['ar', 'en']) {
-    testWidgets('is accessible in $language at 200% text on a small phone', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      tester.view.physicalSize = const Size(360, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
+    for (final brightness in Brightness.values) {
+      testWidgets('is accessible in $language, ${brightness.name}, '
+          'at 200% text on a small phone', (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        tester.platformDispatcher.platformBrightnessTestValue = brightness;
 
-      await open(tester, device: [Locale(language)]);
+        Future<void> check() async {
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
 
-      expect(tester.takeException(), isNull);
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      expect(
-        tester.getSemantics(
-          find.text(language == 'ar' ? _arabicTitle : _englishTitle),
-        ),
-        isSemantics(isHeader: true),
-      );
-      semantics.dispose();
-    });
+        final arabic = language == 'ar';
+        await open(tester, device: [Locale(language)]);
+        await check();
+        expect(
+          tester.getSemantics(find.text(arabic ? _arabicTitle : _englishTitle)),
+          isSemantics(isHeader: true),
+        );
+        await tap(tester, arabic ? 'حسابي' : 'Account');
+        await check();
+        await tap(tester, arabic ? 'الإعدادات' : 'Settings');
+        await check();
+        await tap(tester, arabic ? 'اللغة' : 'Language');
+        await check();
+        semantics.dispose();
+      });
+    }
   }
 }

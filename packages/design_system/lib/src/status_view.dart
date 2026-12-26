@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'page.dart';
 import 'tokens.dart';
+
+enum StatusTone { brand, danger }
 
 /// A full-screen message with an icon, for empty, waiting and error states.
 ///
@@ -10,6 +13,7 @@ class StatusView extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.tone = StatusTone.brand,
     this.actions = const [],
     super.key,
   });
@@ -17,58 +21,57 @@ class StatusView extends StatelessWidget {
   final IconData icon;
   final String title;
   final String message;
+  final StatusTone tone;
 
-  /// Buttons under the message, the main one first.
+  /// Buttons at the bottom of the screen, the main one first.
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(FourBSpacing.large),
-        child: Column(
-          children: [
-            DecoratedBox(
+    final colors = FourBColors.of(context);
+    final text = Theme.of(context).textTheme;
+    final (background, foreground) = switch (tone) {
+      StatusTone.brand => (colors.brandSubtle, colors.textBrand),
+      StatusTone.danger => (colors.dangerSubtle, colors.danger),
+    };
+    return FillScrollView(
+      children: [
+        const Spacer(),
+        // Decorative: the title says the same thing.
+        ExcludeSemantics(
+          child: Center(
+            child: Container(
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(FourBRadius.card),
+                color: background,
+                shape: BoxShape.circle,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(FourBSpacing.large),
-                // Decorative: the title says the same thing.
-                child: ExcludeSemantics(
-                  child: Icon(icon, size: 56, color: colors.onPrimaryContainer),
-                ),
-              ),
+              child: Icon(icon, size: 36, color: foreground),
             ),
-            const SizedBox(height: FourBSpacing.large),
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(height: FourBSpacing.small),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge,
-            ),
-            if (actions.isNotEmpty) const SizedBox(height: FourBSpacing.large),
-            for (final action in actions)
-              Padding(
-                padding: const EdgeInsets.only(bottom: FourBSpacing.small),
-                child: action,
-              ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(height: FourBSpacing.s24),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: text.titleLarge,
+          ),
+        ),
+        const SizedBox(height: FourBSpacing.s8),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: text.bodyLarge?.copyWith(color: colors.textSecondary),
+        ),
+        const Spacer(),
+        for (final (index, action) in actions.indexed) ...[
+          SizedBox(height: index == 0 ? FourBSpacing.s24 : FourBSpacing.s8),
+          action,
+        ],
+      ],
     );
   }
 }

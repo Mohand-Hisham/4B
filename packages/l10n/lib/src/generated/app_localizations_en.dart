@@ -30,13 +30,95 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'re still getting the road ready. Your trips will show up here.';
 
   @override
-  String get switchLanguage => 'العربية';
-
-  @override
   String get environmentDev => 'Development build';
 
   @override
   String get environmentStaging => 'Staging build';
+
+  @override
+  String get continueInEnglish => 'Continue in English';
+
+  @override
+  String get continueInArabic => 'المتابعة بالعربية';
+
+  @override
+  String get welcomeRiderBody =>
+      'See the price before you ride. Pay your driver in cash.';
+
+  @override
+  String get welcomeDriverBody =>
+      'See what you keep before you accept a trip. Riders pay you in cash.';
+
+  @override
+  String get mapDowntown => 'Downtown';
+
+  @override
+  String get mapNile => 'Nile';
+
+  @override
+  String get mapMaadi => 'Maadi';
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get phoneHelper => 'We try WhatsApp first, then SMS.';
+
+  @override
+  String get createAccountTitle => 'Create account';
+
+  @override
+  String get draftNotice => 'This is a test version, not the final document.';
+
+  @override
+  String get draftSection => 'The final text will go here after legal review.';
+
+  @override
+  String get termsIntro =>
+      'This is a test version of 4B. The real document isn\'t ready yet, and no real trips take place.';
+
+  @override
+  String get termsAccount => 'Your account';
+
+  @override
+  String get termsTrips => 'Trips and payment';
+
+  @override
+  String get privacySaved => 'What we save';
+
+  @override
+  String get privacySavedBody =>
+      'Your phone number, your name and the fact that you agreed.';
+
+  @override
+  String get privacyUse => 'How we use it';
+
+  @override
+  String get privacyChoices => 'Your choices';
+
+  @override
+  String get accountErrorNetwork => 'Check your internet and try again.';
+
+  @override
+  String get homeTab => 'Home';
+
+  @override
+  String get accountTab => 'Account';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get darkMode => 'Dark mode';
 
   @override
   String get phoneTitle => 'Enter your mobile number';
@@ -48,11 +130,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneLabel => 'Mobile number';
 
   @override
-  String get phoneHint => '010 1234 5678';
+  String get phoneHint => '10 1234 5678';
 
   @override
   String get phoneInvalid =>
-      'Enter an Egyptian mobile number, such as 010 1234 5678.';
+      'Enter an Egyptian mobile number, such as 010 1234 5678.';
 
   @override
   String get sendCode => 'Send code';
@@ -62,9 +144,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get codeLabel => '6-digit code';
-
-  @override
-  String get codeFormat => 'The code has 6 digits.';
 
   @override
   String get confirmCode => 'Continue';
@@ -79,8 +158,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerTitle => 'Tell us about you';
 
   @override
-  String get registerBody =>
-      'Drivers and riders see your first name during a trip.';
+  String get registerRiderBody => 'Drivers see your first name during a trip.';
+
+  @override
+  String get registerDriverBody => 'Riders see your first name during a trip.';
 
   @override
   String get nameLabel => 'Your name';
@@ -102,14 +183,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyTitle => 'Privacy policy';
 
   @override
-  String get documentDraft =>
-      'This is a test version of 4B. The real document isn\'t ready yet, and no real trips take place. We save your phone number, your name and the fact that you agreed.';
-
-  @override
   String get saveAccount => 'Start';
 
   @override
   String get suspendedTitle => 'Your account is suspended';
+
+  @override
+  String get suspendedDriverBody =>
+      'You can\'t go online right now. Contact support if you think this is a mistake.';
 
   @override
   String get suspendedBody =>
@@ -164,7 +245,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String resendWait(int seconds) {
-    return 'You can ask for a new code in $seconds s';
+    return 'Send a new code in $seconds s';
   }
 
   @override

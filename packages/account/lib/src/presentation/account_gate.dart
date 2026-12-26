@@ -3,6 +3,7 @@ import 'package:fourb_core/fourb_core.dart';
 import 'package:fourb_design_system/fourb_design_system.dart';
 import 'package:fourb_domain/fourb_domain.dart';
 import 'package:fourb_l10n/fourb_l10n.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/account_controller.dart';
@@ -18,11 +19,13 @@ class AccountGate extends ConsumerStatefulWidget {
   const AccountGate({
     required this.environment,
     required this.child,
+    this.onSignedOut,
     super.key,
   });
 
   final AppEnvironment environment;
   final Widget child;
+  final VoidCallback? onSignedOut;
 
   @override
   ConsumerState<AccountGate> createState() => _AccountGateState();
@@ -53,6 +56,9 @@ class _AccountGateState extends ConsumerState<AccountGate> {
       onPressed: controller.signOut,
       child: Text(text.signOut),
     );
+    ref.listen(accountControllerProvider, (_, next) {
+      if (next case AsyncData(value: null)) widget.onSignedOut?.call();
+    });
     final account = ref.watch(accountControllerProvider);
     final app = ref.watch(accountAppProvider);
 
@@ -64,10 +70,16 @@ class _AccountGateState extends ConsumerState<AccountGate> {
     } else if (account.hasError) {
       final error = account.error;
       body = StatusView(
-        icon: Icons.cloud_off_outlined,
+        icon: error == AccountFailure.network
+            ? LucideIcons.wifiOff
+            : LucideIcons.circleAlert,
+        tone: StatusTone.danger,
         title: text.accountErrorTitle,
-        message: (error is AccountFailure ? error : AccountFailure.unknown)
-            .describe(text),
+        message: switch (error) {
+          AccountFailure.network => text.accountErrorNetwork,
+          final AccountFailure failure => failure.describe(text),
+          _ => text.errorUnknown,
+        },
         actions: [
           FilledButton(
             onPressed: () => ref.invalidate(accountControllerProvider),
@@ -79,14 +91,18 @@ class _AccountGateState extends ConsumerState<AccountGate> {
     } else if (account.value case final value?) {
       switch (value.stageIn(app)) {
         case AccountStage.ready:
-          return widget.child;
+          body = widget.child;
         case AccountStage.registration:
           body = RegistrationView(account: value);
         case AccountStage.suspended:
           body = StatusView(
-            icon: Icons.block_outlined,
+            icon: LucideIcons.circleAlert,
+            tone: StatusTone.danger,
             title: text.suspendedTitle,
-            message: text.suspendedBody,
+            message: switch (app) {
+              AccountApp.rider => text.suspendedBody,
+              AccountApp.driver => text.suspendedDriverBody,
+            },
             actions: [signOut],
           );
       }

@@ -19,6 +19,7 @@ class _TestApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
     theme: FourBTheme.light(),
+    darkTheme: FourBTheme.dark(),
     locale: ref.watch(localeControllerProvider),
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
@@ -33,6 +34,9 @@ class _TestApp extends ConsumerWidget {
 }
 
 void main() {
+  // A tap that hits nothing would let a test pass on the wrong screen.
+  WidgetController.hitTestWarningShouldBeFatal = true;
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -61,11 +65,20 @@ void main() {
   }
 
   Future<void> submit(WidgetTester tester, String button) async {
+    // Typing can enable the button, which shows on the next frame.
+    await tester.pump();
     await tester.ensureVisible(find.text(button));
+    await tester.pump();
     await tester.tap(find.text(button));
     await tester.pumpAndSettle();
   }
 
+  Future<void> toPhoneScreen(WidgetTester tester) async {
+    await submit(tester, 'Continue in English');
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+  }
+
+  /// From the phone screen.
   Future<void> toCodeScreen(WidgetTester tester) async {
     await tester.enterText(find.byType(TextField), '٠١٠١٢٣٤٥٦٧٨');
     await submit(tester, 'Send code');
@@ -77,6 +90,7 @@ void main() {
     await open(tester, repository);
     expect(find.text('HOME'), findsNothing);
 
+    await toPhoneScreen(tester);
     await toCodeScreen(tester);
     expect(find.textContaining('+20 10 1234 5678'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '123456');
@@ -100,19 +114,29 @@ void main() {
   ) async {
     final repository = FakeAccountRepository();
     await open(tester, repository);
+    await toPhoneScreen(tester);
     await tester.enterText(find.byType(TextField), '0221234567');
     await submit(tester, 'Send code');
     expect(find.textContaining('Enter an Egyptian mobile'), findsOneWidget);
     expect(repository.calls, isEmpty);
 
     await toCodeScreen(tester);
+    // An incomplete code can't be sent, by the button or the keyboard.
+    final calls = repository.calls.length;
     await tester.enterText(find.byType(TextField), '123');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await submit(tester, 'Continue');
-    expect(find.text('The code has 6 digits.'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    expect(repository.calls, hasLength(calls));
     await tester.enterText(find.byType(TextField), '000000');
     await submit(tester, 'Continue');
     expect(find.textContaining("isn't right"), findsOneWidget);
     await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    expect(find.textContaining("isn't right"), findsNothing);
     await submit(tester, 'Continue');
 
     await submit(tester, 'Start');
@@ -124,6 +148,7 @@ void main() {
   testWidgets('waits a minute before another code', (tester) async {
     final repository = FakeAccountRepository();
     await open(tester, repository);
+    await toPhoneScreen(tester);
     await toCodeScreen(tester);
     expect(find.textContaining('new code in'), findsOneWidget);
     expect(find.text('Send a new code'), findsNothing);
@@ -144,15 +169,50 @@ void main() {
     tester,
   ) async {
     await open(tester, FakeAccountRepository());
+    await toPhoneScreen(tester);
     await toCodeScreen(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Enter your mobile number'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Continue in English'), findsOneWidget);
+  });
+
+  testWidgets('welcome continues in the chosen language and remembers it', (
+    tester,
+  ) async {
+    await open(tester, FakeAccountRepository());
+    await submit(tester, 'المتابعة بالعربية');
+    expect(find.text('اكتب رقم موبايلك'), findsOneWidget);
+    expect(await loadSavedLocale(), const Locale('ar'));
+  });
+
+  testWidgets('each app has its own welcome', (tester) async {
+    for (final (app, title) in [
+      (AccountApp.rider, 'Your way across Cairo'),
+      (AccountApp.driver, 'Welcome behind the wheel'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, FakeAccountRepository(), app: app);
+      expect(find.text(title), findsOneWidget);
+    }
+  });
+
+  testWidgets('the code boxes take pasted and Arabic digits', (tester) async {
+    final repository = FakeAccountRepository();
+    await open(tester, repository);
+    await toPhoneScreen(tester);
+    await toCodeScreen(tester);
+    await tester.enterText(find.byType(TextField), '١٢٣ 456 78');
+    await submit(tester, 'Continue');
+    expect(repository.calls, contains('confirmCode 123456'));
   });
 
   testWidgets('a double tap sends one request', (tester) async {
     final repository = FakeAccountRepository()..hold = Completer();
     await open(tester, repository);
+    await toPhoneScreen(tester);
     await tester.enterText(find.byType(TextField), '01012345678');
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
@@ -168,6 +228,7 @@ void main() {
   testWidgets('explains failures and allows another try', (tester) async {
     final repository = FakeAccountRepository();
     await open(tester, repository);
+    await toPhoneScreen(tester);
     await tester.enterText(find.byType(TextField), '01012345678');
     for (final (failure, message) in [
       (AccountFailure.rateLimited, 'Too many requests'),
@@ -189,7 +250,7 @@ void main() {
     await open(tester, FakeAccountRepository(isSignedIn: true));
     for (final title in ['Terms of use', 'Privacy policy']) {
       await submit(tester, title);
-      expect(find.textContaining('test version of 4B'), findsOneWidget);
+      expect(find.textContaining('test version, not'), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
     }
@@ -239,7 +300,7 @@ void main() {
     expect(find.text('Your account is suspended'), findsOneWidget);
     expect(find.text('HOME'), findsNothing);
     await submit(tester, 'Sign out');
-    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text('Continue in English'), findsOneWidget);
   });
 
   testWidgets('returns to sign-in when the session ends', (tester) async {
@@ -248,7 +309,7 @@ void main() {
     expect(find.text('HOME'), findsOneWidget);
     repository.endSession();
     await tester.pumpAndSettle();
-    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text('Continue in English'), findsOneWidget);
   });
 
   testWidgets('can sign in again after signing out', (tester) async {
@@ -259,6 +320,7 @@ void main() {
     for (var i = 0; i < 2; i++) {
       await repository.signOut();
       await tester.pumpAndSettle();
+      await toPhoneScreen(tester);
       await toCodeScreen(tester);
       await tester.enterText(find.byType(TextField), '123456');
       await submit(tester, 'Continue');
@@ -274,7 +336,7 @@ void main() {
     repository.hold!.complete();
     await tester.pumpAndSettle();
     expect(find.text('HOME'), findsNothing);
-    expect(find.text('Send code'), findsOneWidget);
+    expect(find.text('Continue in English'), findsOneWidget);
   });
 
   testWidgets('checks the account again when the app comes back', (
@@ -311,16 +373,18 @@ void main() {
       ..nextFailure = AccountFailure.network;
     await open(tester, repository);
     expect(find.text("We couldn't load your account"), findsOneWidget);
-    expect(find.textContaining('No connection'), findsOneWidget);
+    expect(find.textContaining('Check your internet'), findsOneWidget);
     expect(repository.calls, hasLength(1));
     await submit(tester, 'Try again');
     expect(find.text('HOME'), findsOneWidget);
   });
 
   final screens = <String, FakeAccountRepository Function()>{
+    'welcome': FakeAccountRepository.new,
     'phone': FakeAccountRepository.new,
     'code': FakeAccountRepository.new,
     'registration': () => FakeAccountRepository(isSignedIn: true),
+    'terms': () => FakeAccountRepository(isSignedIn: true),
     'suspended': () => FakeAccountRepository(
       account: testAccount(rider: AccountStatus.suspended),
       isSignedIn: true,
@@ -330,30 +394,48 @@ void main() {
   };
   for (final MapEntry(key: name, value: create) in screens.entries) {
     for (final language in ['ar', 'en']) {
-      testWidgets('T-UI-1: $name in $language at 200% on a small phone', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
-        tester.view.physicalSize = const Size(360, 640);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        tester.platformDispatcher.textScaleFactorTestValue = 2;
-        await open(tester, create(), language: language);
-        if (name == 'code') {
-          await tester.enterText(find.byType(TextField), '01012345678');
-          await submit(tester, language == 'ar' ? 'ابعت الكود' : 'Send code');
-        }
+      for (final brightness in Brightness.values) {
+        testWidgets('T-UI-1: $name in $language, ${brightness.name}, '
+            'at 200% on a small phone', (tester) async {
+          final semantics = tester.ensureSemantics();
+          tester.view.physicalSize = const Size(360, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          tester.platformDispatcher.platformBrightnessTestValue = brightness;
+          await open(tester, create(), language: language);
+          final arabic = language == 'ar';
+          if (name == 'phone' || name == 'code') {
+            await submit(
+              tester,
+              arabic ? 'المتابعة بالعربية' : 'Continue in English',
+            );
+          }
+          if (name == 'code') {
+            await tester.enterText(find.byType(TextField), '01012345678');
+            await submit(tester, arabic ? 'ابعت الكود' : 'Send code');
+          }
+          if (name == 'terms') {
+            await submit(tester, arabic ? 'شروط الاستخدام' : 'Terms of use');
+          }
 
-        expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        expect(
-          Directionality.of(tester.element(find.byType(AccountScaffold))),
-          language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-        );
-        semantics.dispose();
-      });
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          expect(
+            Directionality.of(
+              tester.element(
+                name == 'terms'
+                    ? find.byType(FourBPage).last
+                    : find.byType(AccountScaffold),
+              ),
+            ),
+            arabic ? TextDirection.rtl : TextDirection.ltr,
+          );
+          semantics.dispose();
+        });
+      }
     }
   }
 }

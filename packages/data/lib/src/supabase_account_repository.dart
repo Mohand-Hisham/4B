@@ -10,6 +10,10 @@ class SupabaseAccountRepository implements AccountRepository {
   bool get isSignedIn => _client.auth.currentSession != null;
 
   @override
+  EgyptianMobile? get phone =>
+      EgyptianMobile.tryParse(_client.auth.currentUser?.phone ?? '');
+
+  @override
   Stream<bool> get signedInChanges => _client.auth.onAuthStateChange
       // A failed refresh arrives as an error. It isn't a sign-out.
       .handleError((Object _) {})
