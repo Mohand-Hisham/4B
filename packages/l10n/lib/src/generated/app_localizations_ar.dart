@@ -191,6 +191,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'مش هتقدر تستخدم 4B دلوقتي. لو شايف إن ده غلط، كلّم الدعم.';
 
   @override
+  String get contactSupport => 'كلّم الدعم';
+
+  @override
+  String get supportEmail => 'الإيميل';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get supportEmailCopied => 'الإيميل اتنسخ.';
+
+  @override
   String get loadingAccount => 'بنحمّل حسابك';
 
   @override

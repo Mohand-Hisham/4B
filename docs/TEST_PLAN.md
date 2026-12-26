@@ -54,7 +54,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | T-AUTH-2 | Tokens are absent from logs and plain storage |
 | T-AUTH-3 | Suspended users and revoked staff lose access |
 | T-DOC-1 | Documents can't be opened by others, and links expire |
-| T-DOC-2 | Unapproved drivers and expired documents block going online |
+| T-DOC-2 | Unapproved drivers, vehicle changes waiting for review and expired documents block going online. Rejected drivers can't resubmit; staff can change that decision |
 | T-LOC-1 | Denied, disabled, stale and implausible GPS are handled |
 | T-LOC-2 | No position is shared before or after the trip |
 | T-REC-1 | Lost network and killed apps recover at each trip status |
@@ -97,7 +97,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | RID-10, PAY-6 | 6 | T-CONC-3, T-FARE-1, T-LEDG-1 |
 | RID-11 | 7 | T-CHAT-1 |
 | RID-12 | 5 | T-FARE-3 |
-| DRV-1, DRV-2, ADM-1 | 2 | T-DOC-1, T-DOC-2 |
+| DRV-1, DRV-2, ADM-1 | 2 | T-DOC-1, T-DOC-2, T-ADM-1 |
 | DRV-3 | 2, 6 | T-DOC-2, T-LEDG-2 |
 | DRV-4 | 4 | T-MATCH-1, T-MATCH-4 |
 | DRV-5 | 5 | Manual check on a real phone |

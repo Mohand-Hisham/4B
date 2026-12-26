@@ -1,6 +1,7 @@
 // ACC-1, ACC-2 and ACC-5 on screen, and T-UI-1 for every screen added in Phase 1.
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fourb_account/fourb_account.dart';
@@ -14,7 +15,9 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 class _TestApp extends ConsumerWidget {
-  const _TestApp();
+  const _TestApp({this.environment = AppEnvironment.dev});
+
+  final AppEnvironment environment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
@@ -26,9 +29,9 @@ class _TestApp extends ConsumerWidget {
       AppLocalizations.delegate,
       ...GlobalMaterialLocalizations.delegates,
     ],
-    home: const AccountGate(
-      environment: AppEnvironment.dev,
-      child: Scaffold(body: Text('HOME')),
+    home: AccountGate(
+      environment: environment,
+      child: const Scaffold(body: Text('HOME')),
     ),
   );
 }
@@ -47,6 +50,7 @@ void main() {
     FakeAccountRepository repository, {
     AccountApp app = AccountApp.rider,
     String language = 'en',
+    AppEnvironment environment = AppEnvironment.dev,
     bool settle = true,
   }) async {
     tester.platformDispatcher.localesTestValue = [Locale(language)];
@@ -57,7 +61,7 @@ void main() {
           accountRepositoryProvider.overrideWithValue(repository),
           accountAppProvider.overrideWithValue(app),
         ],
-        child: const _TestApp(),
+        child: _TestApp(environment: environment),
       ),
     );
     // A loading spinner never settles.
@@ -303,6 +307,48 @@ void main() {
     expect(find.text('Continue in English'), findsOneWidget);
   });
 
+  testWidgets('a suspended person can copy the support address', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await open(
+      tester,
+      FakeAccountRepository(
+        account: testAccount(rider: AccountStatus.suspended),
+        isSignedIn: true,
+      ),
+    );
+    await submit(tester, 'Contact support');
+    await submit(tester, 'support@example.com');
+    expect(copied, 'support@example.com');
+    expect(find.text('Email address copied.'), findsOneWidget);
+  });
+
+  testWidgets('a public build never shows the placeholder address', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      FakeAccountRepository(
+        account: testAccount(rider: AccountStatus.suspended),
+        isSignedIn: true,
+      ),
+      environment: AppEnvironment.prod,
+    );
+    expect(find.text('Your account is suspended'), findsOneWidget);
+    expect(find.text('Contact support'), findsNothing);
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+
   testWidgets('returns to sign-in when the session ends', (tester) async {
     final repository = FakeAccountRepository.ready();
     await open(tester, repository);
@@ -385,10 +431,11 @@ void main() {
     'code': FakeAccountRepository.new,
     'registration': () => FakeAccountRepository(isSignedIn: true),
     'terms': () => FakeAccountRepository(isSignedIn: true),
-    'suspended': () => FakeAccountRepository(
-      account: testAccount(rider: AccountStatus.suspended),
-      isSignedIn: true,
-    ),
+    for (final name in ['suspended', 'support'])
+      name: () => FakeAccountRepository(
+        account: testAccount(rider: AccountStatus.suspended),
+        isSignedIn: true,
+      ),
     'error': () =>
         FakeAccountRepository.ready()..nextFailure = AccountFailure.unknown,
   };
@@ -414,6 +461,10 @@ void main() {
           if (name == 'code') {
             await tester.enterText(find.byType(TextField), '01012345678');
             await submit(tester, arabic ? 'ابعت الكود' : 'Send code');
+          }
+          if (name == 'support') {
+            await submit(tester, arabic ? 'كلّم الدعم' : 'Contact support');
+            await submit(tester, 'support@example.com');
           }
           if (name == 'terms') {
             await submit(tester, arabic ? 'شروط الاستخدام' : 'Terms of use');

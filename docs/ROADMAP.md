@@ -37,13 +37,13 @@ Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later 
 
 **Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, awaiting approval.
 
-**Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a support contact on the suspended screen, and going back to the code screen after Android closes the app.
+**Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a real support contact (Phase 11), and going back to the code screen after Android closes the app.
 
 ## Phase 1.5: Apply the design
 
 Phases 0 and 1 were built before the design existed. This phase brings their mobile screens in line with [DESIGN.md](DESIGN.md), on `phase-1-5-design`, on top of `phase-1-identity`. The sign-in rules, database and admin site don't change.
 
-**Decided:** no "Contact support" button until there is an address or number. Shadows are matched by eye.
+**Decided:** "Contact support" shows a placeholder address, `support@example.com`, in dev and staging builds. Public builds hide the button until there is a real one. Shadows are matched by eye.
 
 **Build**
 1. Phase 0: replace the theme in `packages/design_system` with the light and dark colour roles, bundled Readex Pro, type, spacing and radius, and add the components these screens need.
@@ -56,13 +56,13 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 - The existing tests still pass, including T-AUTH-1 to T-AUTH-3. Tests that check wording or layout change only where the design changes it, and the report lists each one.
 - You have compared both apps with the frames on a real phone.
 
-**Status:** built on `phase-1-5-design`, awaiting approval. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. CI has not run.
+**Status:** built on `phase-1-5-design`, awaiting approval. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone. CI has not run.
 
 ## Phase 2: Driver onboarding
 
-**Needs from you:** the support contact, question 2 in [DESIGN.md](DESIGN.md#7-open-questions). The criminal record and vehicle year questions are answered there.
+**Needs from you:** what date the criminal record certificate shows, question 9 in [DESIGN.md](DESIGN.md#7-open-questions).
 
-**Build:** driver and vehicle details, document upload, admin review, expiry handling.
+**Build:** driver and vehicle details, document upload, admin review of drivers and vehicle changes, changing a rejection from the admin site, expiry handling.
 
 **Accept when** T-DOC-1 and T-DOC-2 pass, and a test driver goes from sign-up to approval through both apps.
 
@@ -130,6 +130,7 @@ No real passengers until every item is complete:
 - [ ] Privacy policy, terms and driver agreement in Arabic and English
 - [ ] Production project with paid backups and Point-in-Time Recovery
 - [ ] WhatsApp and SMS accounts, delivery tested on Egyptian networks, spending cap set
+- [ ] Real support contact in place of the placeholder
 - [ ] Real prices approved
 - [ ] SOS staffed, emergency numbers verified, response rehearsed
 - [ ] Independent security test

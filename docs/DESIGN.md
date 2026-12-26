@@ -147,6 +147,7 @@ The Arabic frames use friendly Egyptian Arabic. Take app wording from them where
 | D01 to D04, D45 | Welcome, sign-in, registration, suspended | 1.5 |
 | D41, D43 | Account and settings | 1.5 for the same rows as the rider app. Each other row appears with its feature |
 | D05 to D12, D42 | Setup progress, details, vehicle, documents, rejected, in review, approved, document list | 2 |
+| D46 to D48, and new versions of D07 and D08, in [driver-additions](design/driver-additions.png) | Add the criminal record, edit the vehicle, application rejected, vehicle with its year, documents with the criminal record | 2 |
 | D13 to D15, D17 | Offline, online, location off, document expired | 5 |
 | D19 to D28, D31 | Offer, trip taken, pickup, waiting, no-show, on trip, destination changed, reasons, cancel | 5 |
 | D44 | Trip without a connection | 5 |
@@ -165,6 +166,15 @@ A row, button or sentence for something that isn't built yet is left out, not sh
 - Registration's back button signs out, and is announced that way, because the person is already signed in.
 - The language list in Settings has no frame. It is a bottom sheet with the radio rows from "Cancel this trip?".
 - The welcome screen puts the language already on screen first.
+- "Contact support" opens a bottom sheet with an email address. Tapping it copies it. The frames don't show what the button opens. The address is a placeholder, and public builds hide the button until there is a real one.
+
+### Frames added for Phase 2
+
+[driver-additions](design/driver-additions.png) was drawn from the app's components on 2026-12-26, at your request, and isn't in Figma. Its D07 and D08 replace the ones in the driver PDF, and D42 gets the same criminal record row. You settled these points the same day:
+
+- D46 asks for an expiry date, like the other documents. Whether the certificate shows one is still open, see question 9.
+- D47: a driver can't go online until staff approve the vehicle change in the admin site.
+- D48 shows the reviewer's reason. The driver can't apply again in the app, but staff can change the decision in the admin site.
 
 ## 6. Added by the design
 
@@ -185,19 +195,19 @@ These were not in the PRD before the design. They are now requirements.
 
 | # | Question | Needed by |
 |---|---|---|
-| 1 | The driver setup has no criminal record document, but SECURITY.md lists one. Is it needed? **Answered 2026-12-26: yes.** Drivers upload one. Its upload screen has no frame yet | Phase 2 |
-| 2 | "Contact support" needs a real address or number. You chose to leave the button out for now | Phase 2, which also uses it |
+| 1 | The driver setup has no criminal record document, but SECURITY.md lists one. Is it needed? **Answered 2026-12-26: yes.** Drivers upload one. Its frame is D46 | Phase 2 |
+| 2 | "Contact support" needs a real address or number. For now it uses the placeholder `support@example.com`, as you asked, and public builds hide it | Phase 11 |
 | 3 | Ride options show minutes to pickup, and trips show minutes left. Nothing in the backend calculates either. A rough figure from distance is free; an accurate one needs paid Google calls | Phases 3 and 5 |
 | 4 | "Share with Mona" and "Tell my trusted contacts" imply that 4B sends the message. That needs a paid provider. The alternative opens the phone's own messaging app | Phase 7 |
 | 5 | D07 has no field for the vehicle's year, which the database plans to store and Comfort's "newer model" needs. Add the field? **Answered 2026-12-26: yes.** The vehicle form gets a year field | Phase 2 |
 | 6 | D38 shows a driver the exact addresses of a finished trip. The privacy rules hide them after the trip, so it will show area names, like D37, unless you decide otherwise | Phase 6 |
 | 7 | D33 offers "The rider paid part of it". Payments have no partial state yet. How should 4B record it? | Phase 6 |
 | 8 | Help and Promo codes in Account have no screen behind them | Phase 6 |
+| 9 | Does the criminal record certificate show an expiry date, or only an issue date? If only an issue date, how long does 4B accept it? | Phase 2 |
 
 **States without a frame**, designed or approved before their phase:
 
 - Phase 1.5: loading, invalid phone number, missing name or consent, too many requests. Built from the same components.
-- Phase 2: the whole application rejected, editing the vehicle, the criminal record upload, the vehicle form with its year field.
 - Phase 3: location turned off, price couldn't load, pickup outside the area, add or edit a place.
 - Phase 5: rider cancelled (driver app), driver cancelled and searching again, driver "last seen", waiting fee running, rider temporarily blocked.
 - Phase 6: rejected promo code, waiting fee on the receipt.

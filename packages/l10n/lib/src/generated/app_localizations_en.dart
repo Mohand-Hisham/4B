@@ -197,6 +197,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can\'t use 4B right now. Contact support if you think this is a mistake.';
 
   @override
+  String get contactSupport => 'Contact support';
+
+  @override
+  String get supportEmail => 'Email';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get supportEmailCopied => 'Email address copied.';
+
+  @override
   String get loadingAccount => 'Loading your account';
 
   @override

@@ -449,6 +449,30 @@ abstract class AppLocalizations {
   /// **'You can\'t use 4B right now. Contact support if you think this is a mistake.'**
   String get suspendedBody;
 
+  /// Button, and heading of the sheet it opens
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get contactSupport;
+
+  /// Label of the support email address. Tapping the row copies it
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get supportEmail;
+
+  /// Name of the copy icon for screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// Shown after the support email address is copied
+  ///
+  /// In en, this message translates to:
+  /// **'Email address copied.'**
+  String get supportEmailCopied;
+
   /// Screen reader label while loading
   ///
   /// In en, this message translates to:

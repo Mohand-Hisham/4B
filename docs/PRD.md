@@ -64,7 +64,7 @@ Branding, copy and design are original. The brand colour is hibiscus, with round
 |---|---|
 | DRV-1 | Complete onboarding with personal and vehicle details, and save progress. |
 | DRV-2 | Upload documents, see each one's review status, and replace rejected or expiring ones. |
-| DRV-3 | Go online only when approved, with valid documents, below the debt limit and with no unconfirmed cash. |
+| DRV-3 | Go online only when approved, with an approved vehicle, with valid documents, below the debt limit and with no unconfirmed cash. |
 | DRV-4 | Receive an offer showing pickup distance, destination area, fare and net earnings. Accept or reject within 15 seconds. |
 | DRV-5 | Open turn-by-turn navigation in Google Maps for pickup and destination. |
 | DRV-6 | Mark arrived, start and complete the trip. |
@@ -102,7 +102,7 @@ Branding, copy and design are original. The brand colour is hibiscus, with round
 
 | ID | Requirement |
 |---|---|
-| ADM-1 | Review documents, then approve, reject with a reason, or suspend a driver. |
+| ADM-1 | Review documents, then approve, reject with a reason, or suspend a driver. Review vehicle changes: the driver can't go online until staff approve them. Change the decision on a rejected driver, with a reason. |
 | ADM-2 | View live trips on a map and a list. Cancel a trip with a required reason. |
 | ADM-3 | Manage versioned pricing, promo codes and settings. |
 | ADM-4 | Search users, and suspend or restore accounts. |

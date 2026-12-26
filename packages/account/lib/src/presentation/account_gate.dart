@@ -11,6 +11,7 @@ import 'account_scaffold.dart';
 import 'failure_text.dart';
 import 'registration_view.dart';
 import 'sign_in_view.dart';
+import 'support_sheet.dart';
 
 /// Shows [child] only to a signed-in, registered and active person.
 ///
@@ -103,7 +104,14 @@ class _AccountGateState extends ConsumerState<AccountGate> {
               AccountApp.rider => text.suspendedBody,
               AccountApp.driver => text.suspendedDriverBody,
             },
-            actions: [signOut],
+            actions: [
+              if (widget.environment.supportEmail case final email?)
+                FilledButton(
+                  onPressed: () => showSupportSheet(context, email: email),
+                  child: Text(text.contactSupport),
+                ),
+              signOut,
+            ],
           );
       }
     } else {
