@@ -17,16 +17,20 @@ dependencies:
   fourb_design_system: any
   fourb_domain: any
   fourb_l10n: any
+  go_router: 18.2.1
+  image: 4.13.1
+  image_picker: 1.2.4
   lucide_icons_flutter: 4.0.5
   material_ui: 1.14.0
+  shared_preferences: 2.5.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   fourb_testing: any
+  image_picker_platform_interface: 2.11.2
   integration_test:
     sdk: flutter
-  shared_preferences: 2.5.6
   shared_preferences_platform_interface: 2.4.2
 
 flutter:

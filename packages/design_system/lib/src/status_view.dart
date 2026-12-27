@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'page.dart';
 import 'tokens.dart';
 
-enum StatusTone { brand, danger }
+enum StatusTone { brand, success, danger }
 
 /// A full-screen message with an icon, for empty, waiting and error states.
 ///
@@ -32,6 +32,7 @@ class StatusView extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final (background, foreground) = switch (tone) {
       StatusTone.brand => (colors.brandSubtle, colors.textBrand),
+      StatusTone.success => (colors.successSubtle, colors.success),
       StatusTone.danger => (colors.dangerSubtle, colors.danger),
     };
     return FillScrollView(

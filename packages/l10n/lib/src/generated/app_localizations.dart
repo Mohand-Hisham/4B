@@ -242,7 +242,7 @@ abstract class AppLocalizations {
   /// First section of the privacy policy
   ///
   /// In en, this message translates to:
-  /// **'Your phone number, your name and the fact that you agreed.'**
+  /// **'Your phone number, your name and the fact that you agreed. For drivers, also your date of birth, your area, your vehicle and your documents.'**
   String get privacySavedBody;
 
   /// Heading in the privacy policy
@@ -562,6 +562,828 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hi {name}'**
   String greeting(String name);
+
+  /// Title of the setup screen
+  ///
+  /// In en, this message translates to:
+  /// **'Become a driver'**
+  String get setupTitle;
+
+  /// Heading of the setup screen
+  ///
+  /// In en, this message translates to:
+  /// **'Three steps to your first trip'**
+  String get setupHeading;
+
+  /// Below the setup heading
+  ///
+  /// In en, this message translates to:
+  /// **'We save your progress, so you can stop and come back.'**
+  String get setupBody;
+
+  /// Notice on the setup screen
+  ///
+  /// In en, this message translates to:
+  /// **'Our team reviews everything before you can go online.'**
+  String get setupNotice;
+
+  /// Staff asked for changes
+  ///
+  /// In en, this message translates to:
+  /// **'We sent your application back: {reason}'**
+  String setupReturned(String reason);
+
+  /// A finished setup step
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stepDone;
+
+  /// How long a setup step takes
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String stepMinutes(int minutes);
+
+  /// Opens the next setup step
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get setupContinue;
+
+  /// Leaves the setup screen
+  ///
+  /// In en, this message translates to:
+  /// **'Finish later'**
+  String get finishLater;
+
+  /// Setup step and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get detailsTitle;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Full name, as on your ID'**
+  String get fullNameLabel;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name, with at least two names.'**
+  String get fullNameInvalid;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get birthDateLabel;
+
+  /// Below the date of birth, also as an error
+  ///
+  /// In en, this message translates to:
+  /// **'Drivers must be {age} or older.'**
+  String birthDateHelper(int age);
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'City or district'**
+  String get areaLabel;
+
+  /// Shown in an empty area field, and above the list
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your area'**
+  String get areaPlaceholder;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the area you live in.'**
+  String get areaMissing;
+
+  /// Shown in an empty date field
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get chooseDate;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date.'**
+  String get dateMissing;
+
+  /// Main button of a setup step
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get saveAndContinue;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Ain Shams'**
+  String get areaAinShams;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Dokki'**
+  String get areaDokki;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Downtown'**
+  String get areaDowntown;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Faisal'**
+  String get areaFaisal;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Giza'**
+  String get areaGiza;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Haram'**
+  String get areaHaram;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Heliopolis'**
+  String get areaHeliopolis;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Helwan'**
+  String get areaHelwan;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Maadi'**
+  String get areaMaadi;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Mohandessin'**
+  String get areaMohandessin;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Mokattam'**
+  String get areaMokattam;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Nasr City'**
+  String get areaNasrCity;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'New Cairo'**
+  String get areaNewCairo;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Obour City'**
+  String get areaObour;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'6th of October'**
+  String get areaOctober;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Sheikh Zayed'**
+  String get areaSheikhZayed;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Shorouk'**
+  String get areaShorouk;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Shubra'**
+  String get areaShubra;
+
+  /// Area
+  ///
+  /// In en, this message translates to:
+  /// **'Zamalek'**
+  String get areaZamalek;
+
+  /// Area that is not in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Another area'**
+  String get areaOther;
+
+  /// Setup step and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Your vehicle'**
+  String get vehicleTitle;
+
+  /// Title when the vehicle was sent before
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your vehicle'**
+  String get editVehicleTitle;
+
+  /// Notice above the vehicle form
+  ///
+  /// In en, this message translates to:
+  /// **'Our team reviews changes. You can\'t go online until they\'re approved.'**
+  String get editVehicleNotice;
+
+  /// Read by screen readers before the types
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle type'**
+  String get vehicleTypeLabel;
+
+  /// Vehicle type
+  ///
+  /// In en, this message translates to:
+  /// **'Economy car'**
+  String get vehicleEconomy;
+
+  /// Below the vehicle type
+  ///
+  /// In en, this message translates to:
+  /// **'4 seats'**
+  String get vehicleEconomyBody;
+
+  /// Vehicle type
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort car'**
+  String get vehicleComfort;
+
+  /// Below the vehicle type
+  ///
+  /// In en, this message translates to:
+  /// **'4 seats, newer model'**
+  String get vehicleComfortBody;
+
+  /// Vehicle type
+  ///
+  /// In en, this message translates to:
+  /// **'Motorbike'**
+  String get vehicleMotorbike;
+
+  /// Below the vehicle type
+  ///
+  /// In en, this message translates to:
+  /// **'1 passenger'**
+  String get vehicleMotorbikeBody;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Make and model'**
+  String get makeModelLabel;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the make and the model.'**
+  String get makeModelInvalid;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get yearLabel;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a year from 1990 to {last}.'**
+  String yearInvalid(String last);
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get colourLabel;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the colour.'**
+  String get colourInvalid;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Plate'**
+  String get plateLabel;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the plate in Arabic letters and numbers, such as ⁧س ن ق 4826⁩.'**
+  String get plateInvalid;
+
+  /// Below the plate when the vehicle was sent before
+  ///
+  /// In en, this message translates to:
+  /// **'A new plate needs a new vehicle licence.'**
+  String get plateHelper;
+
+  /// A vehicle in one line
+  ///
+  /// In en, this message translates to:
+  /// **'{colour} {makeModel}'**
+  String vehicleSummary(String colour, String makeModel);
+
+  /// Sends the application or a vehicle
+  ///
+  /// In en, this message translates to:
+  /// **'Send for review'**
+  String get sendForReview;
+
+  /// Setup step and screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents'**
+  String get yourDocumentsTitle;
+
+  /// Title and account row once the application was sent
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documentsTitle;
+
+  /// Notice above the documents
+  ///
+  /// In en, this message translates to:
+  /// **'Take clear photos with all four corners showing.'**
+  String get documentsNotice;
+
+  /// Document
+  ///
+  /// In en, this message translates to:
+  /// **'National ID'**
+  String get documentNationalId;
+
+  /// Document
+  ///
+  /// In en, this message translates to:
+  /// **'Driving licence'**
+  String get documentDrivingLicence;
+
+  /// Document
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle licence'**
+  String get documentVehicleLicence;
+
+  /// Document
+  ///
+  /// In en, this message translates to:
+  /// **'Criminal record'**
+  String get documentCriminalRecord;
+
+  /// Document
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get documentPhoto;
+
+  /// What is needed
+  ///
+  /// In en, this message translates to:
+  /// **'Front and back'**
+  String get bothSides;
+
+  /// What is needed
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get certificate;
+
+  /// What is needed
+  ///
+  /// In en, this message translates to:
+  /// **'Face and shoulders'**
+  String get faceAndShoulders;
+
+  /// Document status
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get statusApproved;
+
+  /// Document status
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get statusInReview;
+
+  /// Document status
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get statusRejected;
+
+  /// Document status
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring'**
+  String get statusExpiring;
+
+  /// Document status
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get statusExpired;
+
+  /// Document status before the application is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get statusAdded;
+
+  /// Document status when it is missing
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// Below a document
+  ///
+  /// In en, this message translates to:
+  /// **'Sent today'**
+  String get sentToday;
+
+  /// Below a document
+  ///
+  /// In en, this message translates to:
+  /// **'Sent {date}'**
+  String sentOn(String date);
+
+  /// Below a document
+  ///
+  /// In en, this message translates to:
+  /// **'Checked today'**
+  String get checkedToday;
+
+  /// Below a document
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String checkedOn(String date);
+
+  /// Below a document before the application is sent
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to send'**
+  String get readyToSend;
+
+  /// Below an approved document
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String validUntil(String date);
+
+  /// Below a document that expires soon
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String endsOn(String date);
+
+  /// Below an expired document
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String endedOn(String date);
+
+  /// Notice for a document that expires soon
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your {document} before {date} to stay online.'**
+  String replaceBefore(String document, String date);
+
+  /// Notice for an expired document
+  ///
+  /// In en, this message translates to:
+  /// **'Your {document} has expired. You can\'t go online until a new one is approved.'**
+  String replaceExpired(String document);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {document}'**
+  String replaceDocument(String document);
+
+  /// On the account screen
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{{document} ends today} one{{document} ends in 1 day} other{{document} ends in {days} days}}'**
+  String documentEndsIn(String document, int days);
+
+  /// On the account screen
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your attention'**
+  String get documentsAttention;
+
+  /// Why staff rejected a document or a vehicle
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String rejectedBecause(String reason);
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Front side'**
+  String get frontSide;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Back side'**
+  String get backSide;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Front side added'**
+  String get frontSideAdded;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Back side added'**
+  String get backSideAdded;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Photo added'**
+  String get photoAdded;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the certificate'**
+  String get certificatePhoto;
+
+  /// Photo box after a rejection
+  ///
+  /// In en, this message translates to:
+  /// **'Take a new photo'**
+  String get newPhoto;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo or choose one'**
+  String get photoHint;
+
+  /// Photo box after a rejection
+  ///
+  /// In en, this message translates to:
+  /// **'Use good light and hold still'**
+  String get photoHintRejected;
+
+  /// Photo box
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change it'**
+  String get photoHintChange;
+
+  /// Choice
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoFromCamera;
+
+  /// Choice
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from your phone'**
+  String get photoFromGallery;
+
+  /// Read by screen readers while a photo loads
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the photo'**
+  String get photoPreparing;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open that photo. Try another one.'**
+  String get photoUnreadable;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open the camera. Choose a photo from your phone.'**
+  String get photoCameraOff;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date'**
+  String get expiryDateLabel;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Issue date'**
+  String get issueDateLabel;
+
+  /// Below the issue date
+  ///
+  /// In en, this message translates to:
+  /// **'{months, plural, one{It must be less than 1 month old.} other{It must be less than {months} months old.}}'**
+  String issueDateHelper(int months);
+
+  /// Notice below a document form
+  ///
+  /// In en, this message translates to:
+  /// **'Only our review team can open your documents.'**
+  String get documentsPrivate;
+
+  /// Notice below the photo form
+  ///
+  /// In en, this message translates to:
+  /// **'Our team reviews your photo. Riders see it during a trip.'**
+  String get photoPrivate;
+
+  /// Main button
+  ///
+  /// In en, this message translates to:
+  /// **'Save document'**
+  String get saveDocument;
+
+  /// Main button after a rejection
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get sendAgain;
+
+  /// Main button while photos are sent
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sending;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking your documents'**
+  String get inReviewTitle;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'You can close the app and come back later to see the result.'**
+  String get inReviewBody;
+
+  /// Home screen, below inReviewTitle, when an approved driver's document expired and its replacement waits
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t go online until they\'re approved.'**
+  String get documentInReviewBody;
+
+  /// Home screen after a vehicle change
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking your vehicle'**
+  String get vehicleInReviewTitle;
+
+  /// Home screen after a vehicle change
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t go online until it\'s approved.'**
+  String get vehicleInReviewBody;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t approve your vehicle'**
+  String get vehicleRejectedTitle;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'A document needs your attention'**
+  String get documentProblemTitle;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Open your documents to see what\'s missing.'**
+  String get documentProblemBody;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'See my documents'**
+  String get seeMyDocuments;
+
+  /// Shown once after the approval
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re approved, {name}'**
+  String approvedTitle(String name);
+
+  /// Shown once after the approval
+  ///
+  /// In en, this message translates to:
+  /// **'Trips haven\'t started yet. We\'ll show them here when they do.'**
+  String get approvedBody;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t approve your application'**
+  String get applicationRejectedTitle;
+
+  /// Home screen. The reason comes from staff.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason}\nContact support if you think this is a mistake.'**
+  String applicationRejectedBody(String reason);
+
+  /// Account row
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get vehicleRow;
+
+  /// Read by screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your application'**
+  String get setupLoading;
+
+  /// Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your application'**
+  String get setupErrorTitle;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'This document has already expired. Send a newer one.'**
+  String get errorDocumentExpired;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Check the date and try again.'**
+  String get errorDateInvalid;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'The photos didn\'t arrive. Add them again.'**
+  String get errorFileMissing;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Something is still missing. Check your vehicle and your documents.'**
+  String get errorSetupIncomplete;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Your application has changed. Go back and check it.'**
+  String get errorOutOfDate;
 }
 
 class _AppLocalizationsDelegate

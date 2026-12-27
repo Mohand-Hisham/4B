@@ -36,6 +36,11 @@ insert into app.audit_log (staff_id, role, action, target_type, target_id)
 select id, role, 'test', 'test', 'test' from people where role is not null;
 insert into app.login_codes (phone_hash, code_hash, sealed_token, expires_at)
 values ('\x00', 'x', '\x00', now() + interval '5 minutes');
+insert into app.vehicles (driver_id, type, make_model, year, colour, plate)
+select id, 'economy', 'Test car', 2020, 'White', name from people where name like 'driver%';
+insert into app.driver_documents (driver_id, kind, storage_path)
+select id, 'photo', id || '/photo' from people where name like 'driver%';
+insert into app.rate_limits (subject, action) values ('x', 'test');
 
 -- What each person must see. docs/DATABASE.md section 5 is the source.
 create temp table expected (
@@ -46,11 +51,14 @@ insert into expected values
   ('app_settings', null,       'none', 'none', 'all',  'all',  'all',  'all'),
   ('audit_log',    'staff_id', 'none', 'none', 'none', 'none', 'none', 'all'),
   ('consents',     'user_id',  'own',  'own',  'none', 'all',  'none', 'all'),
+  ('driver_documents', 'driver_id', 'none', 'own', 'all', 'none', 'none', 'all'),
   ('drivers',      'user_id',  'none', 'own',  'all',  'all',  'all',  'all'),
   ('login_codes',  null,       'none', 'none', 'none', 'none', 'none', 'none'),
   ('profiles',     'id',       'own',  'own',  'all',  'all',  'none', 'all'),
+  ('rate_limits',  null,       'none', 'none', 'none', 'none', 'none', 'none'),
   ('riders',       'user_id',  'own',  'none', 'all',  'all',  'none', 'all'),
-  ('staff',        'user_id',  'none', 'none', 'own',  'own',  'own',  'all');
+  ('staff',        'user_id',  'none', 'none', 'own',  'own',  'own',  'all'),
+  ('vehicles',     'driver_id', 'none', 'own', 'all',  'all',  'none', 'all');
 
 select is(
   (select array_agg(tbl order by tbl) from expected),

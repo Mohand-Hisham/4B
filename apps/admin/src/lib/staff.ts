@@ -47,3 +47,16 @@ export function route(
   if (access === "unavailable" || target[access] === here) return;
   redirect(access === "ready" ? `/${locale}` : `/${locale}/${target[access]}`);
 }
+
+/** Who may review drivers. The database checks this again on every call. */
+export function canReviewDrivers({ role }: Staff): boolean {
+  return role === "operations" || role === "super_admin";
+}
+
+/** Sends everyone else to the page for their state. False means the server is down. */
+export async function requireReviewer(locale: Locale): Promise<boolean> {
+  const { access, staff } = await getAccess();
+  route(locale, access, "home");
+  if (staff && !canReviewDrivers(staff)) redirect(`/${locale}`);
+  return staff !== undefined;
+}

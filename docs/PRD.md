@@ -102,7 +102,7 @@ Branding, copy and design are original. The brand colour is hibiscus, with round
 
 | ID | Requirement |
 |---|---|
-| ADM-1 | Review documents, then approve, reject with a reason, or suspend a driver. Review vehicle changes: the driver can't go online until staff approve them. Change the decision on a rejected driver, with a reason. |
+| ADM-1 | Find a driver by name. Review documents, then approve, reject with a reason, or suspend a driver. Review vehicle changes: the driver can't go online until staff approve them. Change the decision on a rejected driver, withdraw the approval of a vehicle or document, or approve a rejected one after all, with a reason. |
 | ADM-2 | View live trips on a map and a list. Cancel a trip with a required reason. |
 | ADM-3 | Manage versioned pricing, promo codes and settings. |
 | ADM-4 | Search users, and suspend or restore accounts. |
@@ -175,6 +175,6 @@ Prices per km and per minute are not set. Staging will use sample values clearly
 
 ## 8. Open issues
 
-1. **Location retention may conflict with the law.** You chose 30 days. News coverage of Egypt's Law 87 of 2018 reports that licensed ride-hailing companies must keep user data for 180 days. The demo uses 30 days. Before launch, a lawyer must confirm what applies. See [SECURITY.md](SECURITY.md#6-privacy-and-retention).
+1. **Location retention may conflict with the law.** You chose 30 days. News coverage of Egypt's Law 87 of 2018 reports that licensed ride-hailing companies must keep user data for 180 days. The demo uses 30 days. Before launch, a lawyer must confirm what applies. See [SECURITY.md](SECURITY.md#7-privacy-and-retention).
 2. Licensing for private cars, and especially motorbikes, needs legal review.
 3. SOS must not promise a staff response until people are actually on duty.

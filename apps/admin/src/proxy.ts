@@ -10,16 +10,22 @@ type SetAll = NonNullable<
   Parameters<typeof createServerClient>[2]["cookies"]["setAll"]
 >;
 
+/** Driver photos come from strangers, so they may load and run nothing. */
+const photoPolicy = "default-src 'none'; sandbox";
+const photoPath = /^\/[^/]+\/drivers\/documents\//;
+
 /**
  * Sends the bare address to the visitor's language. For every page, it refreshes the
  * session and sets the script policy. Pages decide who may see them, not this file.
  */
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const policy = contentSecurityPolicy({
-    development: process.env.NODE_ENV === "development",
-    nonce,
-  });
+  const policy = photoPath.test(request.nextUrl.pathname)
+    ? photoPolicy
+    : contentSecurityPolicy({
+        development: process.env.NODE_ENV === "development",
+        nonce,
+      });
   let changes: Parameters<SetAll>[0] = [];
 
   if (request.nextUrl.pathname === "/") {

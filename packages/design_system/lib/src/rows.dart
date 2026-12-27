@@ -2,6 +2,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'page.dart';
+import 'status.dart';
 import 'tokens.dart';
 
 /// A bordered card that holds [ListRow]s.
@@ -26,9 +27,11 @@ class ListRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.value,
+    this.chip,
     this.trailing,
     this.onTap,
     this.danger = false,
+    this.dangerIcon = false,
     this.directionalIcon = false,
     this.inCard = true,
     super.key,
@@ -42,11 +45,17 @@ class ListRow extends StatelessWidget {
   /// there is no room beside it.
   final String? value;
 
-  /// A chevron when this and [value] are null and the row can be tapped,
+  /// A status at the end of the row. With large text it moves below the rest.
+  final StatusChip? chip;
+
+  /// A chevron when this, [value] and [chip] are null and the row can be tapped,
   /// unless [danger].
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool danger;
+
+  /// Marks only the icon, for a row that needs attention.
+  final bool dangerIcon;
 
   /// For icons that point along the reading direction.
   final bool directionalIcon;
@@ -56,10 +65,14 @@ class ListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FourBColors.of(context);
     final text = Theme.of(context).textTheme;
-    final iconColor = danger ? colors.danger : colors.textPrimary;
+    final redIcon = danger || dangerIcon;
+    final iconColor = redIcon ? colors.danger : colors.textPrimary;
+    final chipBelow =
+        chip != null && MediaQuery.textScalerOf(context).scale(10) > 13;
     final end =
         trailing ??
-        (onTap == null || danger || value != null
+        (chipBelow ? null : chip) ??
+        (onTap == null || danger || value != null || chip != null
             ? null
             : DirectionalIcon(
                 LucideIcons.chevronRight,
@@ -68,7 +81,7 @@ class ListRow extends StatelessWidget {
               ));
     return MergeSemantics(
       child: Semantics(
-        button: onTap != null && trailing is! Switch,
+        button: onTap != null && trailing is! Switch && trailing is! Radio,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
@@ -85,7 +98,9 @@ class ListRow extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: danger ? colors.dangerSubtle : colors.surfaceField,
+                      color: redIcon
+                          ? colors.dangerSubtle
+                          : colors.surfaceField,
                       shape: BoxShape.circle,
                     ),
                     child: directionalIcon
@@ -120,6 +135,13 @@ class ListRow extends StatelessWidget {
                             ),
                             child: subtitle,
                           ),
+                        if (chipBelow)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: FourBSpacing.s4,
+                            ),
+                            child: chip,
+                          ),
                       ],
                     ),
                   ),
@@ -132,6 +154,34 @@ class ListRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One choice in a [RadioGroup]: an icon, a title and what it means. The whole
+/// row can be tapped.
+class ChoiceRow<T> extends StatelessWidget {
+  const ChoiceRow({
+    required this.value,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    super.key,
+  });
+
+  final T value;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  // Not a RadioListTile, which reports too little height for wrapped text.
+  @override
+  Widget build(BuildContext context) => ListRow(
+    icon: icon,
+    title: title,
+    subtitle: Text(subtitle),
+    trailing: Radio<T>(value: value),
+    onTap: () => RadioGroup.maybeOf<T>(context)?.onChanged(value),
+    inCard: false,
+  );
 }
 
 /// A checkbox with a sentence. The whole row can be tapped.
@@ -181,43 +231,6 @@ class CheckRow extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A short warning in a coloured box.
-class WarningNotice extends StatelessWidget {
-  const WarningNotice(this.message, {super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FourBColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: FourBSpacing.s16,
-        vertical: FourBSpacing.s12,
-      ),
-      decoration: BoxDecoration(
-        color: colors.warningSubtle,
-        borderRadius: BorderRadius.circular(FourBRadius.md),
-      ),
-      child: Row(
-        spacing: FourBSpacing.s12,
-        children: [
-          ExcludeSemantics(
-            child: Icon(
-              LucideIcons.circleAlert,
-              size: 20,
-              color: colors.warning,
-            ),
-          ),
-          Expanded(
-            child: Text(message, style: Theme.of(context).textTheme.bodyMedium),
-          ),
-        ],
       ),
     );
   }

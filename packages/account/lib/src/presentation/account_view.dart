@@ -8,9 +8,16 @@ import '../application/account_controller.dart';
 
 /// The Account tab. Each feature adds its own row when it is built.
 class AccountView extends ConsumerWidget {
-  const AccountView({required this.onOpenSettings, super.key});
+  const AccountView({
+    required this.onOpenSettings,
+    this.rows = const [],
+    super.key,
+  });
 
   final VoidCallback onOpenSettings;
+
+  /// Rows of the app itself, above Settings.
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +41,7 @@ class AccountView extends ConsumerWidget {
         const SizedBox(height: FourBSpacing.s12),
         RowCard(
           children: [
+            ...rows,
             ListRow(
               icon: LucideIcons.settings,
               title: text.settingsTitle,

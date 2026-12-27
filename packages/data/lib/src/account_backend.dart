@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'secure_session_storage.dart';
 import 'supabase_account_repository.dart';
+import 'supabase_driver_repository.dart';
 
 /// Connects the app to Supabase and restores a saved session.
 Future<AccountRepository> openAccountRepository(AppConfig config) async {
@@ -21,6 +22,11 @@ Future<AccountRepository> openAccountRepository(AppConfig config) async {
   );
   return SupabaseAccountRepository(supabase.client);
 }
+
+/// Shares the connection and the session of [openAccountRepository], which has
+/// to finish first.
+DriverRepository openDriverRepository() =>
+    SupabaseDriverRepository(Supabase.instance.client);
 
 /// Disconnects, as if the app had been closed. The saved session stays.
 Future<void> closeAccountRepository() => Supabase.instance.dispose();

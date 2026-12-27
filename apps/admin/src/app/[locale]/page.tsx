@@ -2,7 +2,7 @@ import { Shell } from "@4b/web-common/shell";
 import { getText } from "@4b/web-common/text";
 
 import { type LocaleParams, readLocale } from "../../lib/locale";
-import { getAccess, route } from "../../lib/staff";
+import { canReviewDrivers, getAccess, route } from "../../lib/staff";
 import { signOut } from "./actions";
 import { Unavailable } from "./unavailable";
 
@@ -12,13 +12,19 @@ export default async function Page({ params }: LocaleParams) {
   route(locale, access, "home");
   if (!staff) return <Unavailable locale={locale} path="" />;
   const text = getText(locale);
+  const reviewer = canReviewDrivers(staff);
   return (
     <Shell
       locale={locale}
       name={text.adminName}
       title={text.adminTitle}
-      body={text.homeBody}
+      body={reviewer ? text.homeTools : text.homeBody}
     >
+      {reviewer && (
+        <a className="button" href={`/${locale}/drivers`}>
+          {text.drivers}
+        </a>
+      )}
       <dl>
         <dt>{text.signedInAs}</dt>
         <dd>
