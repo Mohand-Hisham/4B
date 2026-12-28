@@ -95,7 +95,8 @@ jobs:
           disable-animations: true
           working-directory: apps/${{ matrix.app }}
           script: |
-            nohup adb logcat -b main,system,crash,events > "$RUNNER_TEMP/device.log" 2>&1 &
+            nohup sh -c 'while true; do adb logcat -b main,system,crash,events; sleep 1; done' > "$RUNNER_TEMP/device.log" 2>&1 &
+            sh ../../tool/wait_for_emulator.sh
             adb reverse tcp:54321 tcp:54321
             flutter test integration_test --flavor dev -d emulator-5554 --dart-define-from-file=../../.env.dev.json
       # Only lines about processes starting, crashing or being killed, never the app's own output.
