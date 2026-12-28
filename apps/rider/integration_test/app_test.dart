@@ -32,11 +32,22 @@ void main() {
     fail('Did not appear: $finder');
   }
 
-  Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.ensureVisible(find.text(text));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text(text));
+  /// The keyboard and page changes still move things, so tap only once the
+  /// target can be reached.
+  Future<void> tapOn(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 50; i++) {
+      await tester.ensureVisible(finder);
+      await tester.pump(const Duration(milliseconds: 300));
+      if (finder.hitTestable().evaluate().isNotEmpty) {
+        await tester.tap(finder);
+        return;
+      }
+    }
+    fail('Could not be tapped: $finder');
   }
+
+  Future<void> tapText(WidgetTester tester, String text) =>
+      tapOn(tester, find.text(text).last);
 
   Future<void> restart(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
@@ -70,7 +81,7 @@ void main() {
 
     await waitFor(tester, find.text('Tell us about you'));
     await tester.enterText(find.byType(TextField), 'Test Person');
-    await tester.tap(find.byType(Checkbox));
+    await tapOn(tester, find.byType(Checkbox));
     await tapText(tester, 'Start');
     await waitFor(tester, find.text(_englishTitle));
     expect(find.text('Hi Test Person'), findsOneWidget);
@@ -119,7 +130,7 @@ void main() {
     await tapText(tester, 'Continue');
     await waitFor(tester, find.text('Tell us about you'));
     await tester.enterText(find.byType(TextField), 'Other Person');
-    await tester.tap(find.byType(Checkbox));
+    await tapOn(tester, find.byType(Checkbox));
     await tapText(tester, 'Start');
     await waitFor(tester, find.text('Hi Other Person'));
     await tapText(tester, 'Sign out');
