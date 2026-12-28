@@ -87,7 +87,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 **Accept when** T-FARE-1, T-FARE-2 and T-RLS-1 for saved places pass, manual location entry works with GPS denied, and no server key is found in the built apps.
 
-**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`. Waiting for your approval. Not merged, and CI has not run.
+**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`, approved on 2026-12-28. Not merged, and CI has not run.
 
 **Results on 2026-12-27**, on this computer and one Android phone:
 
@@ -107,8 +107,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 **Mocked:** the prices and the service area are samples. New checkouts, CI and the API tests use made-up places and routes. Widget tests replace the map. The phone test loads the real map, and uses the map service that the local stack is set to.
 
 **Left for later**
-- Phase 4: using a quote, which must call `private.use_quote` inside the trip request.
-- Phase 5: the request button, minutes to pickup, recent places, and prices for a changed destination.
+- Phase 5: the request button (Phase 4 built the server side of it), minutes to pickup, recent places, and prices for a changed destination.
 - Phase 8: a map in the admin site, and changing prices and the service area there. Until then they are changed with SQL.
 - Phase 9: deleting old quotes.
 
@@ -117,6 +116,34 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 **Build:** state machine, matching, offers, idempotency and cancellation. Mostly server work, with the simulator.
 
 **Accept when** T-STATE-1 and T-STATE-2, T-CONC-1 and T-CONC-2, T-IDEM-1 and T-IDEM-3, and T-MATCH-1 to T-MATCH-4 pass.
+
+**Status:** built on `phase-4-trip-engine`, on top of `phase-3-maps-and-fares`, approved on 2026-12-28. Not merged, and CI has not run.
+
+**Results on 2026-12-28**, on this computer:
+
+| Check | Result |
+|---|---|
+| Database tests, on a database built from zero | 1,905 passed, 856 of them new |
+| API and race tests | 60 passed, 15 of them new |
+| T-CONC-1: 50 drivers, 100 times | one winner each time |
+| Everybody acting at once for 12 seconds | no deadlock, no wrong step |
+| Race tests with a row lock taken out on purpose | fail, as they should |
+| Security advisor | no warning |
+
+The apps didn't change, so nothing was run on a phone.
+
+**Mocked:** driver positions and test approvals are written with SQL in the simulator and the API tests, because going online arrives in Phase 5. The simulator uses a made-up route.
+
+**Left for later**
+- Phase 5: every screen, going online and reporting positions, live updates, `trip_locations`, the driver's photo and position for the rider, what a rider sees after a search ends, and a job that puts unseen drivers offline.
+- Phase 6: the debt limit and unconfirmed cash as reasons not to offer a trip, payments, the ledger and promo codes.
+- Phase 7: push messages for offers and changes.
+- Phase 8: the admin pages. `admin_cancel_trip` and `admin_complete_trip` exist on the server already.
+- Phase 9: deleting old trips, offers and idempotency keys, and an alert when the matching job stops or logs `matching_failed`.
+
+**Decided on 2026-12-28, after the first report**
+- The waiting fee is limited to 10 paid minutes. The length was picked during the build and is a setting.
+- If the driver who won a trip cancels, the drivers who lost it are asked again. Those who rejected it or didn't answer aren't.
 
 ## Phase 5: Live trip
 

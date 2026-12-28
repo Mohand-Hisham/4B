@@ -166,6 +166,7 @@ These are my choices, not yours. All numbers are settings that can be changed wi
 | Offer time; batch size; total search time | 15 s; 4 drivers; 180 s |
 | Search radius by round | 2 km, 4 km, then 6 km for all later rounds |
 | Free waiting; no-show after | 5 min; 10 min |
+| Most waiting that is charged | 10 min, after the free time |
 | Driver debt limit | EGP 300 |
 | Rider block | 5 cancellations after acceptance in 24 h leads to a 2 h block |
 | Quote validity | 5 min |

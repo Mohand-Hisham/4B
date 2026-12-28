@@ -1,6 +1,6 @@
 # 4B
 
-Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and approved, but not merged. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and approved, but not merged. Phase 2 (driver onboarding) is built on `phase-2-driver-onboarding` and approved, but not merged. Phase 3 (maps and fares) is built on `phase-3-maps-and-fares` and waits for approval. Phase 4 has not started; wait for the go-ahead.
+Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and approved, but not merged. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and approved, but not merged. Phase 2 (driver onboarding) is built on `phase-2-driver-onboarding` and approved, but not merged. Phase 3 (maps and fares) is built on `phase-3-maps-and-fares` and approved, but not merged. Phase 4 (the trip engine) is built on `phase-4-trip-engine` and approved, but not merged. Phase 5 has not started; wait for the go-ahead.
 
 Read before working: [PRD](docs/PRD.md), [DESIGN](docs/DESIGN.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
 
@@ -59,6 +59,8 @@ Run from the repository root. Setup and app commands are in [README](README.md).
 - Text: edit the `.arb` files, then run `flutter gen-l10n` in `packages/l10n` and commit the result.
 - Database: `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`, `pnpm db:advisors`, `pnpm db:api-test`.
 - Edge Functions: `pnpm functions:test`. After a database change, run `pnpm db:types` and commit the result.
+- Trips: `pnpm trip:simulate` plays two trips on the local stack and prints each step.
+- `pnpm db:test` needs a database without other data: run `pnpm db:reset` first, which deletes local data.
 - Staff account on the local stack: `pnpm staff:add <email> <role>`.
 - Device tests use a real phone, not an emulator: see [README](README.md).
 - New migration: `pnpm supabase migration new <name> < /dev/null` in Bash. Without the redirect it waits for input.

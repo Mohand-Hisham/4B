@@ -11,8 +11,9 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:advisors": "supabase db advisors --level info --fail-on warn",
-    "db:api-test": "node --test tests/data_api.test.mjs tests/auth_api.test.mjs tests/driver_api.test.mjs tests/rider_api.test.mjs",
+    "db:api-test": "node --test tests/data_api.test.mjs tests/auth_api.test.mjs tests/driver_api.test.mjs tests/rider_api.test.mjs tests/trip_api.test.mjs tests/trip_races.test.mjs",
     "db:types": "supabase gen types typescript --schema api > apps/admin/src/lib/database.types.ts && prettier --write apps/admin/src/lib/database.types.ts",
+    "trip:simulate": "node tool/simulate_trip.mjs",
     "functions:test": "node tool/test_functions.mjs",
     "staff:add": "node tool/add_local_staff.mjs",
     "web:check": "prettier --check . && eslint . --max-warnings 0 && pnpm -r typecheck",
@@ -26,6 +27,7 @@
     "deno": "2.9.10",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
+    "pg": "8.23.1",
     "prettier": "3.10.3",
     "supabase": "3.8.0",
     "typescript": "6.0.3"

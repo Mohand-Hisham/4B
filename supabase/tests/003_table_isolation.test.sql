@@ -54,10 +54,26 @@ insert into app.fare_quotes (rider_id, vehicle_type, pickup, destination, distan
   pricing_rule_id, expires_at)
 select id, 'economy', 'SRID=4326;POINT(1 1)', 'SRID=4326;POINT(1 2)', 1, 1, 1,
   '00000000-0000-4000-b000-000000000001', now() from people where name like 'rider%';
+-- One trip for each pair of a rider and a driver.
+insert into app.trips (id, rider_id, vehicle_type, pickup, destination, distance_m, duration_s, fare,
+  waiting_per_min, commission_rate, pickup_area_id, destination_area_id)
+select ('00000000-0000-4000-c000-00000000000' || right(id::text, 1))::uuid, id, 'economy',
+  'SRID=4326;POINT(1 1)', 'SRID=4326;POINT(1 2)', 1, 1, 1, 1, 0.1,
+  '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-a000-000000000001'
+from people where name like 'rider%';
+update app.trips t set status = 'accepted', driver_id = v.driver_id, vehicle_id = v.id
+from app.vehicles v where right(v.driver_id::text, 1)::int = right(t.rider_id::text, 1)::int + 2;
+insert into app.trip_events (trip_id, to_status, actor_id, actor_role)
+select id, 'searching', rider_id, 'rider' from app.trips;
+insert into app.trip_offers (trip_id, driver_id, round, pickup_distance_m, expires_at)
+select id, driver_id, 1, 1, now() from app.trips;
+insert into app.driver_presence (driver_id) select id from people where name like 'driver%';
+insert into app.idempotency_keys (user_id, operation, key, request_hash, expires_at)
+select id, 'test', gen_random_uuid(), '\x00', now() from people;
 
 -- What each person must see. docs/DATABASE.md section 5 is the source.
 create temp table expected (
-  tbl text, owner_column text,
+  tbl text, owner_column text, -- or a condition, where $1 is the person
   rider text, driver text, operations text, support text, finance text, super_admin text
 );
 insert into expected values
@@ -65,8 +81,10 @@ insert into expected values
   ('audit_log',    'staff_id', 'none', 'none', 'none', 'none', 'none', 'all'),
   ('consents',     'user_id',  'own',  'own',  'none', 'all',  'none', 'all'),
   ('driver_documents', 'driver_id', 'none', 'own', 'all', 'none', 'none', 'all'),
+  ('driver_presence', 'driver_id', 'none', 'own', 'all', 'none', 'none', 'all'),
   ('drivers',      'user_id',  'none', 'own',  'all',  'all',  'all',  'all'),
   ('fare_quotes',  'rider_id', 'own',  'none', 'none', 'all',  'none', 'all'),
+  ('idempotency_keys', 'user_id', 'none', 'none', 'none', 'none', 'none', 'none'),
   ('login_codes',  null,       'none', 'none', 'none', 'none', 'none', 'none'),
   ('pricing_rules', null,      'none', 'none', 'all',  'all',  'all',  'all'),
   ('profiles',     'id',       'own',  'own',  'all',  'all',  'none', 'all'),
@@ -75,6 +93,10 @@ insert into expected values
   ('saved_places', 'rider_id', 'own',  'none', 'none', 'none', 'none', 'none'),
   ('service_areas', null,      'none', 'none', 'all',  'all',  'all',  'all'),
   ('staff',        'user_id',  'none', 'none', 'own',  'own',  'own',  'all'),
+  ('trip_events',  '$1 in (select t.rider_id from app.trips t where t.id = trip_id union select t.driver_id from app.trips t where t.id = trip_id)',
+                               'own',  'own',  'all',  'all',  'none', 'all'),
+  ('trip_offers',  'driver_id', 'none', 'own', 'all',  'all',  'none', 'all'),
+  ('trips',        '$1 in (rider_id, driver_id)', 'own', 'own', 'all', 'all', 'all', 'all'),
   ('vehicles',     'driver_id', 'none', 'own', 'all',  'all',  'none', 'all');
 
 select is(
@@ -103,18 +125,19 @@ create function pg_temp.sees(tbl text, owner_column text, person text, aal text,
 returns text language plpgsql as $$
 declare
   uid uuid := (select id from people where name = person);
+  own_rows text := case when owner_column not like '%$1%' then quote_ident(owner_column) || ' = $1' else owner_column end;
   total bigint; own bigint := 0; seen bigint; seen_own bigint := 0;
 begin
   perform pg_temp.act_as(person, aal, live);
   execute format('select count(*) from app.%I', tbl) into total;
   if owner_column is not null then
-    execute format('select count(*) from app.%I where %I = $1', tbl, owner_column) into own using uid;
+    execute format('select count(*) from app.%I where %s', tbl, own_rows) into own using uid;
   end if;
   perform set_config('role', 'authenticated', true);
   begin
     execute format('select count(*) from app.%I', tbl) into seen;
     if owner_column is not null then
-      execute format('select count(*) from app.%I where %I = $1', tbl, owner_column) into seen_own using uid;
+      execute format('select count(*) from app.%I where %s', tbl, own_rows) into seen_own using uid;
     end if;
   exception when insufficient_privilege then
     seen := 0;

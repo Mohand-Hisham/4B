@@ -2,6 +2,8 @@
 
 Status: approved on 2026-12-26. These are planned controls. Nothing here is legal advice.
 
+**Added in Phase 4:** trips that change only through one state machine, one winner for each trip, idempotency keys, a limit on trip requests, a block for riders who cancel often, offers without exact places or anything about the rider, and first names only between a rider and a driver.
+
 **Added in Phase 3:** fares worked out only in the database, quotes that last 5 minutes and work once, limits on search, prices and saved places, a map service key that only the server has, and saved places that no staff role can read.
 
 **Added in Phase 2:** private buckets that no client can reach directly, single-path upload links, logged document views, limits on uploads and vehicle changes, photos without camera data, and document screens that can't be captured.

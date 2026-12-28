@@ -10,9 +10,10 @@ select is(
   (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
    from pg_class c
    where c.relnamespace = 'app'::regnamespace and c.relkind in ('r', 'p')),
-  array['app_settings', 'audit_log', 'consents', 'driver_documents', 'drivers', 'fare_quotes',
-        'login_codes', 'pricing_rules', 'profiles', 'rate_limits', 'riders', 'saved_places',
-        'service_areas', 'staff', 'vehicles'],
+  array['app_settings', 'audit_log', 'consents', 'driver_documents', 'driver_presence', 'drivers',
+        'fare_quotes', 'idempotency_keys', 'login_codes', 'pricing_rules', 'profiles', 'rate_limits',
+        'riders', 'saved_places', 'service_areas', 'staff', 'trip_events', 'trip_offers', 'trips',
+        'vehicles'],
   'app contains exactly the listed tables'
 );
 
@@ -21,6 +22,9 @@ select is(
    from pg_proc p
    where p.pronamespace = 'api'::regnamespace),
   array[
+    'api.accept_offer(uuid,uuid)',
+    'api.admin_cancel_trip(uuid,text,uuid)',
+    'api.admin_complete_trip(uuid,text,uuid)',
     'api.admin_get_driver(uuid)',
     'api.admin_get_me()',
     'api.admin_list_drivers(text,integer,text)',
@@ -31,14 +35,21 @@ select is(
     'api.admin_save_staff(uuid,text,boolean,text)',
     'api.admin_set_driver_status(uuid,text,text)',
     'api.admin_set_rider_status(uuid,text,text)',
+    'api.cancel_trip(uuid,text,uuid)',
+    'api.complete_trip(uuid,text,uuid)',
     'api.delete_place(uuid)',
     'api.discard_login_code(text,text)',
+    'api.driver_cancel_trip(uuid,text,uuid)',
     'api.get_account()',
+    'api.get_active_trip(text)',
     'api.get_driver_setup()',
     'api.get_saved_places()',
     'api.issue_login_code(text,text,text)',
+    'api.mark_arrived(uuid,text,uuid)',
     'api.points_in_area(jsonb)',
     'api.redeem_login_code(text,text)',
+    'api.reject_offer(uuid)',
+    'api.request_trip(uuid,uuid)',
     'api.save_account(text,text,text,text,text)',
     'api.save_document(text,text,text,date)',
     'api.save_driver_details(text,date,text)',
@@ -48,6 +59,7 @@ select is(
     'api.start_document_upload(text)',
     'api.start_place_search()',
     'api.start_quote(double precision,double precision,double precision,double precision)',
+    'api.start_trip(uuid,uuid)',
     'api.submit_onboarding()'
   ],
   'api contains exactly the listed functions'
@@ -110,12 +122,14 @@ select is(
    from pg_proc p
    where p.pronamespace = 'api'::regnamespace
      and has_function_privilege('authenticated', p.oid, 'execute')),
-  array['admin_get_driver', 'admin_get_me', 'admin_list_drivers', 'admin_open_document',
-        'admin_review_document', 'admin_review_driver', 'admin_review_vehicle', 'admin_save_staff',
-        'admin_set_driver_status', 'admin_set_rider_status', 'delete_place', 'get_account',
-        'get_driver_setup', 'get_saved_places', 'points_in_area', 'save_account', 'save_document',
+  array['accept_offer', 'admin_cancel_trip', 'admin_complete_trip', 'admin_get_driver', 'admin_get_me',
+        'admin_list_drivers', 'admin_open_document', 'admin_review_document', 'admin_review_driver',
+        'admin_review_vehicle', 'admin_save_staff', 'admin_set_driver_status',
+        'admin_set_rider_status', 'cancel_trip', 'complete_trip', 'delete_place', 'driver_cancel_trip',
+        'get_account', 'get_active_trip', 'get_driver_setup', 'get_saved_places', 'mark_arrived',
+        'points_in_area', 'reject_offer', 'request_trip', 'save_account', 'save_document',
         'save_driver_details', 'save_place', 'save_vehicle', 'start_document_upload',
-        'start_place_search', 'start_quote', 'submit_onboarding'],
+        'start_place_search', 'start_quote', 'start_trip', 'submit_onboarding'],
   'authenticated can call exactly the listed functions'
 );
 

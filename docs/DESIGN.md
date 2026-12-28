@@ -234,6 +234,8 @@ These were not in the PRD before the design. They are now requirements.
 | 7 | D33 offers "The rider paid part of it". Payments have no partial state yet. How should 4B record it? | Phase 6 |
 | 8 | Help and Promo codes in Account have no screen behind them | Phase 6 |
 | 9 | Does the criminal record certificate show an expiry date, or only an issue date? If only an issue date, how long does 4B accept it? **Answered 2026-12-26:** an issue date, accepted for 3 months | Phase 2 |
+| 10 | D19 shows a driver the pickup address and the route before accepting. DRV-4 lists only the pickup distance, destination area, fare and earnings, so the server sends only those. Keep it that way? | Phase 5 |
+| 11 | The trip screens show addresses, and D19 a district such as Downtown. A trip stores only points, and the only area so far is all of Cairo. Should 4B store the addresses with the trip, and add districts? | Phase 5 |
 
 **States without a frame**, designed or approved before their phase:
 
