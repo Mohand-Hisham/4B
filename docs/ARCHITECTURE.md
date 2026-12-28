@@ -36,27 +36,37 @@ flowchart LR
 | Monorepo | Dart pub workspaces | Built into Dart. Add Melos only if scripting needs it |
 | Backend | Supabase | Transactions and row locks suit matching and ledgers |
 | Admin, share page | Next.js + TypeScript | Server-side access control and strong tables |
-| Decimals in Dart | A decimal package, chosen in Phase 0 | Money never passes through `double` |
+| Decimals in Dart | `decimal`, wrapped by `Money` in `packages/domain` | Money never passes through `double` |
 | Errors | Sentry | Mobile, web and Edge Functions |
 
-Two recent major versions affect setup. `supabase_flutter` v3 was scheduled for stable release on 11 November 2026; Phase 0 confirms the release and pins an exact version. Supabase CLI v3 targets the local stack by default, and hosted changes need `--remote`, plus `--yes` in CI.
+Version notes, checked on 26 December 2026:
+
+- `supabase_flutter` v3 has only development releases (`3.0.0-dev.22`), so 4B pins the stable 2.18.6. Check again before Phase 1 builds on it.
+- Supabase CLI v3 targets the local stack by default, and hosted changes need `--remote`, plus `--yes` in CI.
+- Flutter 3.50 moved Material into the `material_ui` package. Import that, not `package:flutter/material.dart`.
+- TypeScript stays on 6.0 and ESLint on 9 until Next.js's lint rules support newer versions.
 
 ## 3. Repository
 
 ```
 apps/rider        apps/driver       Flutter apps
 apps/admin        apps/share        Next.js apps, deployed separately
-packages/core          errors, results, logging, config
+packages/core          errors, results, logging, config (pure Dart)
 packages/domain        entities, money, trip states, interfaces (pure Dart)
 packages/data          Supabase implementations of domain interfaces
 packages/design_system theme, widgets
-packages/l10n          Arabic and English strings
+packages/l10n          Arabic and English strings for the apps and the web, language setting
+packages/web_common    language, page shell and security headers for both web apps
 packages/maps          map widgets, location service
 packages/testing       fakes, builders, trip simulator
 supabase/migrations    supabase/functions    supabase/tests    supabase/seed
+tool                   repository checks and scans
+tests                  checks against the running web apps and Data API
 ```
 
-Each feature has `presentation`, `application` and `domain` folders. Dependencies point inwards: `domain` imports neither Flutter nor Supabase. CI checks the import rules.
+Dart package names start with `fourb_`, because a name can't start with a digit. `maps`, `testing`, `supabase/functions` and `supabase/seed` are created in the phase that first needs them. `core` holds only configuration so far.
+
+Each feature has `presentation`, `application` and `domain` folders. Dependencies point inwards: `domain` imports neither Flutter nor Supabase, and only `packages/data` imports Supabase. CI checks the import rules with `tool/check_repo.dart`.
 
 ## 4. Trip state machine
 
@@ -206,6 +216,8 @@ Errors have a stable code, such as `invalid_transition`, `quote_expired`, `trip_
 | Sign-in codes | Fixed test numbers | Fixed test numbers | WhatsApp and SMS |
 | Google Maps | Real key, low quota | Separate key | Separate key |
 | App ID suffix | `.dev` | `.staging` | None |
+
+Each environment is an Android flavor: `dev`, `staging` or `prod`. App IDs are `com.fourb.rider` and `com.fourb.driver`. They can't change after the first Play Store upload, so confirm them before then. Release builds are unsigned until signing is set up for staging.
 
 **Release order:** migrations, then Edge Functions, then web, then mobile. Staging deploys on merge to `main`. Production requires a manual approval.
 

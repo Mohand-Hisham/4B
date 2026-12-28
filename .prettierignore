@@ -1,0 +1,10 @@
+**/build/
+**/.next/
+**/.dart_tool/
+**/android/
+next-env.d.ts
+pnpm-lock.yaml
+pubspec.lock
+supabase/config.jsonc
+*.arb
+*.md

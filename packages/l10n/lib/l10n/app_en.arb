@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "riderAppName": "4B",
+  "@riderAppName": { "description": "Name of the rider app" },
+  "driverAppName": "4B Driver",
+  "@driverAppName": { "description": "Name of the driver app" },
+  "riderHomeTitle": "Your way across Cairo",
+  "@riderHomeTitle": { "description": "Heading on the rider's placeholder home screen" },
+  "riderHomeBody": "We're still getting the road ready. Booking a trip will start here.",
+  "@riderHomeBody": { "description": "Text on the rider's placeholder home screen" },
+  "driverHomeTitle": "Welcome behind the wheel",
+  "@driverHomeTitle": { "description": "Heading on the driver's placeholder home screen" },
+  "driverHomeBody": "We're still getting the road ready. Your trips will show up here.",
+  "@driverHomeBody": { "description": "Text on the driver's placeholder home screen" },
+  "switchLanguage": "العربية",
+  "@switchLanguage": { "description": "Button that switches to the other language. Written in that other language" },
+  "environmentDev": "Development build",
+  "@environmentDev": { "description": "Banner on development builds" },
+  "environmentStaging": "Staging build",
+  "@environmentStaging": { "description": "Banner on staging builds" }
+}

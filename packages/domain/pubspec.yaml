@@ -1,0 +1,13 @@
+name: fourb_domain
+description: Entities and rules shared by the 4B apps. Pure Dart, no Flutter or Supabase.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.14.3 <3.15.0"
+
+dependencies:
+  decimal: 3.2.7
+
+dev_dependencies:
+  test: 1.32.0

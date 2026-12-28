@@ -1,0 +1,8 @@
+packages:
+  - apps/admin
+  - apps/share
+  - packages/web_common
+
+# Exact versions only, and a new release must be a day old before it installs.
+saveExact: true
+minimumReleaseAge: 1440

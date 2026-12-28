@@ -1,0 +1,48 @@
+/* Same palette as packages/design_system/lib/src/tokens.dart. */
+:root {
+  color-scheme: light dark;
+  --teal: light-dark(#0b5351, #cde8e4);
+  --surface: light-dark(#fbf7f0, #0f1918);
+  --ink: light-dark(#1b2726, #fbf7f0);
+  --amber: #f2a33a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.6;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1.5rem;
+  border-block-end: 4px solid var(--amber);
+}
+
+header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 0.5rem;
+  color: var(--teal);
+}
+
+main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 3rem 1.5rem;
+}
+
+h1 {
+  color: var(--teal);
+  line-height: 1.3;
+}

@@ -1,0 +1,19 @@
+name: fourb_design_system
+description: 4B theme, design tokens and shared widgets.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.14.3 <3.15.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: 1.14.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

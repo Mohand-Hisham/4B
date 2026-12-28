@@ -1,6 +1,6 @@
 # 4B: Database
 
-Status: approved on 2026-12-26. No migration exists yet. Column lists show the important fields, not every timestamp.
+Status: approved on 2026-12-26. Phase 0 created the schemas and revoked default privileges. No table exists yet. Column lists show the important fields, not every timestamp.
 
 ## 1. Schemas
 
@@ -12,7 +12,8 @@ Status: approved on 2026-12-26. No migration exists yet. Column lists show the i
 
 - Views use `security_invoker = true`, so RLS still applies to the caller.
 - `api` functions run as the caller and pass to a `private` function. Privileged `private` functions set an empty `search_path` and check `auth.uid()` first.
-- Default privileges are revoked, including `EXECUTE` from `PUBLIC`. Every grant is explicit.
+- Default privileges are revoked, including `EXECUTE` from `PUBLIC`. Every grant is explicit, including for `service_role` and for helper functions used by RLS policies.
+- Clients have `USAGE` on `api` only.
 - Clients never get `INSERT`, `UPDATE` or `DELETE` on `app` tables. All changes go through functions.
 
 ## 2. Conventions
@@ -196,7 +197,7 @@ Periods are settings, not fixed code, because a possible 180-day legal requireme
 ## 9. Migrations
 
 - Files are created with `supabase migration new` and never edited after merging.
-- CI builds the database from zero, runs the tests and the Supabase advisors, then checks that generated types match.
+- CI builds the database from zero, runs the tests and the Supabase advisors, then checks that generated types match. The type check starts in Phase 1, with the first table.
 - Nothing is created inside the `realtime` schema, which Supabase has locked. Only policies on `realtime.messages` are allowed.
 - Sample data lives in `supabase/seed` and never runs in production.
 

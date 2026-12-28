@@ -1,0 +1,22 @@
+name: fourb_workspace
+description: Dart workspace root for 4B. Holds the repository checks.
+publish_to: none
+
+environment:
+  sdk: ">=3.14.3 <3.15.0"
+  flutter: 3.50.3
+
+workspace:
+  - apps/driver
+  - apps/rider
+  - packages/core
+  - packages/data
+  - packages/design_system
+  - packages/domain
+  - packages/l10n
+
+dev_dependencies:
+  flutter_lints: 6.0.0
+  path: 1.9.1
+  test: 1.32.0
+  yaml: 3.1.4
