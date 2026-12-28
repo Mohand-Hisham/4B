@@ -33,12 +33,13 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 |---|---|
 | `profiles` | `id` = auth user, `display_name`, `locale`, `photo_path`, `deleted_at`. Phone stays in `auth.users` |
 | `riders` | `user_id`, `status` (`active`, `suspended`), `blocked_until`, `rating_avg` |
-| `drivers` | `user_id`, `status` (`draft`, `submitted`, `approved`, `rejected`, `suspended`), `suspended_from` (the status to restore), `rating_avg` |
+| `drivers` | `user_id`, `status` (`draft`, `submitted`, `approved`, `rejected`, `suspended`), `suspended_from` (the status to restore), `full_name`, `date_of_birth`, `area`, `rating_avg` |
 | `staff` | `user_id`, `role` (`super_admin`, `operations`, `support`, `finance`), `active` |
 | `vehicles` | `driver_id`, `type` (`economy`, `comfort`, `motorbike`), make, model, year, colour, `plate`, `status`. One active vehicle per driver; an active plate is unique |
-| `driver_documents` | `driver_id`, `vehicle_id`, `kind`, `storage_path`, `status`, `expires_on`, `reviewed_by`, `reject_reason` |
+| `driver_documents` | `driver_id`, `vehicle_id`, `kind`, `storage_path`, `back_storage_path`, `status`, `expires_on`, `reviewed_by`, `reject_reason` |
 | `trusted_contacts` | `user_id`, `name`, `phone`. Maximum 3 |
-| `devices` | `user_id`, `app`, `push_token` (unique), `last_seen_at` |
+| `saved_places` | `rider_id`, `kind` (`home`, `work`, `other`), `name`, `place_id`, address and location. One home and one work per rider. Check how long Google's terms allow address and location to be kept before building it |
+| `devices` | `user_id`, `app`, `push_token` (unique), `trip_updates`, `last_seen_at` |
 | `consents` | `user_id`, `document`, `version`, `accepted_at`. Append-only |
 | `deletion_requests` | `user_id`, `status`, `requested_at`, `completed_at` |
 | `login_codes` | `phone_hash`, `code_hash`, `sealed_token`, `attempts`, `expires_at`, `redeemed_at`, `discarded_at` (not delivered). One row for each code request. Holds no readable code, token or phone number |
@@ -129,6 +130,7 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 | `vehicles` | — | R own | R | R | — |
 | `driver_documents` | — | R own | R | — | — |
 | `trusted_contacts` | R own | R own | — | — | — |
+| `saved_places` | R own | — | — | — | — |
 | `devices` | R own | R own | — | — | — |
 | `consents` | R own | R own | — | R | — |
 | `deletion_requests` | R own | R own | — | R | — |

@@ -74,8 +74,11 @@ class EgyptianMobile {
   /// Digits only, with the country code: the form the server uses.
   final String digits;
 
-  String get display =>
-      '+20 ${digits.substring(2, 4)} ${digits.substring(4, 8)} '
+  String get display => '+20 $local';
+
+  /// Without the country code, for a field that already shows it.
+  String get local =>
+      '${digits.substring(2, 4)} ${digits.substring(4, 8)} '
       '${digits.substring(8)}';
 
   @override
@@ -127,6 +130,9 @@ String westernDigits(String text) => String.fromCharCodes([
 /// Every method throws an [AccountFailure] when it fails.
 abstract interface class AccountRepository {
   bool get isSignedIn;
+
+  /// The signed-in person's own number, or null when nobody is signed in.
+  EgyptianMobile? get phone;
 
   /// Emits whenever someone signs in or out, including when a session ends.
   Stream<bool> get signedInChanges;

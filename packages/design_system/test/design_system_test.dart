@@ -9,20 +9,36 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final (name, theme) in [
-    ('light', FourBTheme.light()),
-    ('dark', FourBTheme.dark()),
+  for (final (name, theme, c) in [
+    ('light', FourBTheme.light(), FourBColors.light),
+    ('dark', FourBTheme.dark(), FourBColors.dark),
   ]) {
     test('$name colours meet the WCAG AA contrast for text', () {
-      final c = theme.colorScheme;
+      final s = theme.colorScheme;
       for (final (pair, foreground, background) in [
-        ('primary', c.onPrimary, c.primary),
-        ('primaryContainer', c.onPrimaryContainer, c.primaryContainer),
-        ('secondary', c.onSecondary, c.secondary),
-        ('secondaryContainer', c.onSecondaryContainer, c.secondaryContainer),
-        ('surface', c.onSurface, c.surface),
-        ('text button', c.primary, c.surface),
-        ('error', c.onError, c.error),
+        ('primary', s.onPrimary, s.primary),
+        ('primaryContainer', s.onPrimaryContainer, s.primaryContainer),
+        ('secondary', s.onSecondary, s.secondary),
+        ('secondaryContainer', s.onSecondaryContainer, s.secondaryContainer),
+        ('surface', s.onSurface, s.surface),
+        ('error', s.onError, s.error),
+        ('pressed button', c.brandOn, c.brandPressed),
+        for (final (surface, color) in [
+          ('page', c.surfacePage),
+          ('card', c.surfaceCard),
+          ('sheet', c.surfaceSheet),
+        ]) ...[
+          ('primary text on $surface', c.textPrimary, color),
+          ('secondary text on $surface', c.textSecondary, color),
+          ('text button on $surface', c.textBrand, color),
+          ('error on $surface', c.danger, color),
+        ],
+        ('field text', c.textPrimary, c.surfaceField),
+        ('placeholder', c.textPlaceholder, c.surfaceField),
+        ('success', c.success, c.successSubtle),
+        ('warning', c.warning, c.warningSubtle),
+        ('danger', c.danger, c.dangerSubtle),
+        ('info', c.info, c.infoSubtle),
       ]) {
         expect(
           contrast(foreground, background),
@@ -41,6 +57,7 @@ void main() {
               children: [
                 FilledButton(onPressed: () {}, child: const Text('A')),
                 TextButton(onPressed: () {}, child: const Text('B')),
+                OutlinedButton(onPressed: () {}, child: const Text('C')),
               ],
             ),
           ),

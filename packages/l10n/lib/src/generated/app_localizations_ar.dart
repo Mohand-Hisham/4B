@@ -28,13 +28,93 @@ class AppLocalizationsAr extends AppLocalizations {
   String get driverHomeBody => 'لسه بنجهّز الطريق. مشاويرك هتظهر هنا.';
 
   @override
-  String get switchLanguage => 'English';
-
-  @override
   String get environmentDev => 'نسخة تطوير';
 
   @override
   String get environmentStaging => 'نسخة تجريبية';
+
+  @override
+  String get continueInEnglish => 'Continue in English';
+
+  @override
+  String get continueInArabic => 'المتابعة بالعربية';
+
+  @override
+  String get welcomeRiderBody => 'اعرف السعر قبل ما تركب، وادفع للكابتن كاش.';
+
+  @override
+  String get welcomeDriverBody =>
+      'اعرف صافي ليك كام قبل ما تقبل الرحلة. الراكب بيدفعلك كاش.';
+
+  @override
+  String get mapDowntown => 'وسط البلد';
+
+  @override
+  String get mapNile => 'النيل';
+
+  @override
+  String get mapMaadi => 'المعادي';
+
+  @override
+  String get signInTitle => 'تسجيل الدخول';
+
+  @override
+  String get phoneHelper => 'هنجرب واتساب الأول، وبعدين SMS.';
+
+  @override
+  String get createAccountTitle => 'إنشاء حساب';
+
+  @override
+  String get draftNotice => 'دي نسخة تجريبية، مش النص النهائي.';
+
+  @override
+  String get draftSection => 'النص النهائي هيتكتب هنا بعد المراجعة القانونية.';
+
+  @override
+  String get termsIntro =>
+      'دي نسخة تجريبية من 4B. النص النهائي لسه مش جاهز، ومفيش مشاوير حقيقية.';
+
+  @override
+  String get termsAccount => 'حسابك';
+
+  @override
+  String get termsTrips => 'المشاوير والدفع';
+
+  @override
+  String get privacySaved => 'بنسجّل إيه';
+
+  @override
+  String get privacySavedBody => 'رقم موبايلك واسمك وموافقتك.';
+
+  @override
+  String get privacyUse => 'بنستخدمه في إيه';
+
+  @override
+  String get privacyChoices => 'اختياراتك';
+
+  @override
+  String get accountErrorNetwork => 'راجع النت وجرّب تاني.';
+
+  @override
+  String get homeTab => 'الرئيسية';
+
+  @override
+  String get accountTab => 'حسابي';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get darkMode => 'الوضع الغامق';
 
   @override
   String get phoneTitle => 'اكتب رقم موبايلك';
@@ -46,10 +126,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneLabel => 'رقم الموبايل';
 
   @override
-  String get phoneHint => '010 1234 5678';
+  String get phoneHint => '10 1234 5678';
 
   @override
-  String get phoneInvalid => 'اكتب رقم موبايل مصري، زي 010 1234 5678.';
+  String get phoneInvalid => 'اكتب رقم موبايل مصري، زي 010 1234 5678.';
 
   @override
   String get sendCode => 'ابعت الكود';
@@ -59,9 +139,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get codeLabel => 'الكود (6 أرقام)';
-
-  @override
-  String get codeFormat => 'الكود 6 أرقام.';
 
   @override
   String get confirmCode => 'كمّل';
@@ -76,7 +153,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerTitle => 'عرّفنا بيك';
 
   @override
-  String get registerBody => 'اسمك الأول بيظهر للطرف التاني وقت المشوار.';
+  String get registerRiderBody => 'الكابتن بيشوف اسمك الأول وقت المشوار.';
+
+  @override
+  String get registerDriverBody => 'الراكب بيشوف اسمك الأول وقت المشوار.';
 
   @override
   String get nameLabel => 'اسمك';
@@ -97,18 +177,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyTitle => 'سياسة الخصوصية';
 
   @override
-  String get documentDraft =>
-      'دي نسخة تجريبية من 4B. النص النهائي لسه مش جاهز، ومفيش مشاوير حقيقية. بنسجّل رقم موبايلك واسمك وموافقتك.';
-
-  @override
   String get saveAccount => 'يلا نبدأ';
 
   @override
   String get suspendedTitle => 'حسابك موقوف';
 
   @override
+  String get suspendedDriverBody =>
+      'مش هتقدر تستقبل رحلات دلوقتي. لو شايف إن ده غلط، كلّم الدعم.';
+
+  @override
   String get suspendedBody =>
       'مش هتقدر تستخدم 4B دلوقتي. لو شايف إن ده غلط، كلّم الدعم.';
+
+  @override
+  String get contactSupport => 'كلّم الدعم';
+
+  @override
+  String get supportEmail => 'الإيميل';
+
+  @override
+  String get copy => 'نسخ';
+
+  @override
+  String get supportEmailCopied => 'الإيميل اتنسخ.';
 
   @override
   String get loadingAccount => 'بنحمّل حسابك';
@@ -153,7 +245,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String resendWait(int seconds) {
-    return 'تقدر تطلب كود جديد بعد $seconds ث';
+    return 'ابعت كود جديد بعد $seconds ث';
   }
 
   @override

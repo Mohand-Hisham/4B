@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fourb_design_system/fourb_design_system.dart';
 import 'package:fourb_domain/fourb_domain.dart';
 import 'package:fourb_l10n/fourb_l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,24 +10,27 @@ import 'package:material_ui/material_ui.dart';
 import '../application/sign_in_controller.dart';
 import 'failure_text.dart';
 import 'form_view.dart';
+import 'welcome_view.dart';
 
-/// Asks for the phone number, then for the code.
+/// Welcomes the person, then asks for the phone number and for the code.
 class SignInView extends ConsumerWidget {
   const SignInView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final enteringCode = ref.watch(
-      signInControllerProvider.select((state) => state.enteringCode),
+    final step = ref.watch(
+      signInControllerProvider.select((state) => state.step),
     );
     return PopScope(
-      canPop: !enteringCode,
+      canPop: step == SignInStep.welcome,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          ref.read(signInControllerProvider.notifier).changeNumber();
-        }
+        if (!didPop) ref.read(signInControllerProvider.notifier).goBack();
       },
-      child: enteringCode ? const _CodeForm() : const _PhoneForm(),
+      child: switch (step) {
+        SignInStep.welcome => const WelcomeView(),
+        SignInStep.phone => const _PhoneForm(),
+        SignInStep.code => const _CodeForm(),
+      },
     );
   }
 }
@@ -40,7 +44,7 @@ class _PhoneForm extends ConsumerStatefulWidget {
 
 class _PhoneFormState extends ConsumerState<_PhoneForm> {
   late final _phone = TextEditingController(
-    text: ref.read(signInControllerProvider).phone?.display,
+    text: ref.read(signInControllerProvider).phone?.local,
   );
   bool _invalid = false;
 
@@ -62,29 +66,32 @@ class _PhoneFormState extends ConsumerState<_PhoneForm> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final state = ref.watch(signInControllerProvider);
+    final controller = ref.read(signInControllerProvider.notifier);
     return FormView(
-      title: text.phoneTitle,
+      title: text.signInTitle,
+      heading: text.phoneTitle,
       body: text.phoneBody,
       submitLabel: text.sendCode,
-      onSubmit: _submit,
-      busy: state.busy,
+      onSubmit: state.busy ? null : _submit,
+      onBack: controller.goBack,
       error: state.failure?.describe(text),
       children: [
-        TextField(
+        FourBTextField(
+          label: text.phoneLabel,
           controller: _phone,
+          prefix: '+20',
+          hint: text.phoneHint,
+          helper: text.phoneHelper,
+          error: _invalid ? text.phoneInvalid : null,
+          alwaysLeftToRight: true,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.telephoneNumber],
-          // Phone numbers read left to right in Arabic too.
-          textDirection: TextDirection.ltr,
+          onChanged: (_) {
+            if (_invalid) setState(() => _invalid = false);
+            controller.dismissFailure();
+          },
           onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            labelText: text.phoneLabel,
-            hintText: text.phoneHint,
-            hintTextDirection: TextDirection.ltr,
-            errorText: _invalid ? text.phoneInvalid : null,
-            errorMaxLines: 5,
-          ),
         ),
       ],
     );
@@ -100,7 +107,6 @@ class _CodeForm extends ConsumerStatefulWidget {
 
 class _CodeFormState extends ConsumerState<_CodeForm> {
   final _code = TextEditingController();
-  bool _invalid = false;
 
   @override
   void dispose() {
@@ -110,7 +116,6 @@ class _CodeFormState extends ConsumerState<_CodeForm> {
 
   void _submit() {
     final code = parseLoginCode(_code.text);
-    setState(() => _invalid = code == null);
     if (code != null) {
       ref.read(signInControllerProvider.notifier).confirmCode(code);
     }
@@ -123,43 +128,47 @@ class _CodeFormState extends ConsumerState<_CodeForm> {
     final controller = ref.read(signInControllerProvider.notifier);
     // Isolates keep the number in order inside Arabic text.
     final phone = '\u2066${state.phone?.display ?? ''}\u2069';
-    return FormView(
-      title: text.codeTitle,
-      body: text.codeBody(phone),
-      submitLabel: text.confirmCode,
-      onSubmit: _submit,
-      busy: state.busy,
-      error: state.failure?.describe(text),
-      secondary: [
-        _ResendButton(
-          resendAt: state.resendAt,
-          onPressed: state.busy
-              ? null
-              : () => controller.requestCode(state.phone!),
-        ),
-        TextButton(
-          onPressed: state.busy ? null : controller.changeNumber,
-          child: Text(text.changeNumber),
-        ),
-      ],
-      children: [
-        TextField(
-          controller: _code,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.oneTimeCode],
-          enableSuggestions: false,
-          autocorrect: false,
-          textDirection: TextDirection.ltr,
-          onSubmitted: (_) => _submit(),
-          decoration: InputDecoration(
-            labelText: text.codeLabel,
-            errorText: _invalid ? text.codeFormat : null,
-            errorMaxLines: 5,
+    return ListenableBuilder(
+      listenable: _code,
+      builder: (context, _) => FormView(
+        title: text.signInTitle,
+        heading: text.codeTitle,
+        body: text.codeBody(phone),
+        submitLabel: text.confirmCode,
+        onSubmit: state.busy || parseLoginCode(_code.text) == null
+            ? null
+            : _submit,
+        onBack: controller.goBack,
+        error: state.failure?.describe(text),
+        secondary: [
+          const SizedBox(height: FourBSpacing.s8),
+          _ResendButton(
+            resendAt: state.resendAt,
+            onPressed: state.busy
+                ? null
+                : () => controller.requestCode(state.phone!),
           ),
-        ),
-      ],
+        ],
+        footer: [
+          TextButton(
+            onPressed: state.busy ? null : controller.goBack,
+            child: Text(text.changeNumber),
+          ),
+        ],
+        children: [
+          CodeField(
+            label: text.codeLabel,
+            controller: _code,
+            toWesternDigits: westernDigits,
+            hasError: switch (state.failure) {
+              AccountFailure.codeInvalid || AccountFailure.codeExpired => true,
+              _ => false,
+            },
+            onChanged: (_) => controller.dismissFailure(),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -224,9 +233,14 @@ class _ResendButtonState extends State<_ResendButton> {
       );
     }
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: controlHeight),
       child: Center(
-        child: Text(text.resendWait(_seconds), textAlign: TextAlign.center),
+        child: Text(
+          text.resendWait(_seconds),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: FourBColors.of(context).textSecondary),
+        ),
       ),
     );
   }

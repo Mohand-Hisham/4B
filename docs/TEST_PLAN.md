@@ -54,7 +54,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | T-AUTH-2 | Tokens are absent from logs and plain storage |
 | T-AUTH-3 | Suspended users and revoked staff lose access |
 | T-DOC-1 | Documents can't be opened by others, and links expire |
-| T-DOC-2 | Unapproved drivers and expired documents block going online |
+| T-DOC-2 | Unapproved drivers, vehicle changes waiting for review and expired documents block going online. Rejected drivers can't resubmit; staff can change that decision |
 | T-LOC-1 | Denied, disabled, stale and implausible GPS are handled |
 | T-LOC-2 | No position is shared before or after the trip |
 | T-REC-1 | Lost network and killed apps recover at each trip status |
@@ -65,7 +65,8 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | T-ADM-1 | Each staff action checks the role and writes the audit log |
 | T-RET-1 | Retention deletes expired data and keeps disputed data |
 | T-DEL-1 | Account deletion removes or anonymizes the listed data |
-| T-UI-1 | Main screens pass in RTL, LTR and 200% text, with screen reader labels |
+| T-UI-1 | Main screens pass in RTL, LTR and 200% text, in light and dark from Phase 1.5, with screen reader labels |
+| T-DES-1 | Theme values match `docs/DESIGN.md`, and each new or changed mobile screen is compared with its frame in `docs/design` on a real phone, with differences listed |
 | T-E2E-1 | Full simulated trip: request, accept, arrive, start, complete, pay, rate |
 | T-LOAD-1 | 100 simulated drivers and 20 active trips meet the PRD targets |
 | T-OPS-1 | Restore a backup and roll back a release on staging |
@@ -77,6 +78,12 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 |---|---|---|
 | ACC-1, ACC-2 | 1 | T-AUTH-1, T-AUTH-2, T-RLS-1 |
 | ACC-3, QLT-1 | 0 onwards | T-UI-1 |
+| QLT-2 | 1.5 onwards | T-DES-1 |
+| ACC-6 | 1.5 | T-UI-1, T-DES-1 |
+| ACC-7 | 7 | New test for the setting |
+| RID-13 | 3 | T-RLS-1, T-UI-1 |
+| RID-14, DRV-11 | 8 | T-RLS-1, T-ADM-1 |
+| DRV-12 | 5 | New test for the setting |
 | ACC-4 | 9 | T-DEL-1 |
 | ACC-5 | 1 | T-RLS-1 |
 | RID-1, RID-2 | 3 | T-LOC-1, T-FARE-1 |
@@ -90,7 +97,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | RID-10, PAY-6 | 6 | T-CONC-3, T-FARE-1, T-LEDG-1 |
 | RID-11 | 7 | T-CHAT-1 |
 | RID-12 | 5 | T-FARE-3 |
-| DRV-1, DRV-2, ADM-1 | 2 | T-DOC-1, T-DOC-2 |
+| DRV-1, DRV-2, ADM-1 | 2 | T-DOC-1, T-DOC-2, T-ADM-1 |
 | DRV-3 | 2, 6 | T-DOC-2, T-LEDG-2 |
 | DRV-4 | 4 | T-MATCH-1, T-MATCH-4 |
 | DRV-5 | 5 | Manual check on a real phone |
@@ -153,5 +160,7 @@ Gates start with the code they test: the concurrency script and T-E2E-1 don't ex
 Coverage targets are 90% for `packages/domain` and 80% for other logic. Coverage is a guide; the catalogue above is the requirement.
 
 ## 7. Not proven by automated tests
+
+The screen comparison in T-DES-1 is done by eye. Only its check of theme values is automated.
 
 Real GPS and battery use, maker-specific Android background limits, WhatsApp and SMS delivery in Egypt, Google fare accuracy in Cairo traffic, and staff response to SOS. These need the field checks in Phases 5, 9 and 11.

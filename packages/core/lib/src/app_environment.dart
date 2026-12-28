@@ -12,4 +12,11 @@ enum AppEnvironment {
       orElse: () => throw ArgumentError.value(flavor, 'flavor', 'Unknown'),
     );
   }
+
+  /// A placeholder until 4B has a real support address. It is null in [prod],
+  /// so a public build never shows it.
+  String? get supportEmail => switch (this) {
+    dev || staging => 'support@example.com',
+    prod => null,
+  };
 }

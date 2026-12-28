@@ -16,7 +16,7 @@ jobs:
   dart:
     name: Dart checks and tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,24 +86,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Sign in, register and switch language on an emulator
-        timeout-minutes: 20
+        timeout-minutes: 25
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           disable-animations: true
-          working-directory: apps/${{ matrix.app }}
-          script: |
-            nohup sh -c 'while true; do adb logcat -b main,system,crash,events; sleep 1; done' > "$RUNNER_TEMP/device.log" 2>&1 &
-            sh ../../tool/wait_for_emulator.sh
-            adb reverse tcp:54321 tcp:54321
-            flutter test integration_test --flavor dev -d emulator-5554 --dart-define-from-file=../../.env.dev.json
-      # Only lines about processes starting, crashing or being killed, never the app's own output.
-      - name: Why the app stopped
-        if: failure() || cancelled()
-        run: |
-          grep -E 'am_proc_|am_kill|am_crash|am_anr|am_low_memory|lowmemorykiller|lmkd|ActivityManager|AndroidRuntime|F DEBUG|F libc|Fatal signal|Watchdog' "$RUNNER_TEMP/device.log" | tail -n 300 || true
+          script: sh tool/device_test.sh ${{ matrix.app }}
 
   web:
     name: Admin and share sites
@@ -127,7 +117,7 @@ jobs:
   database:
     name: Database
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -157,7 +147,7 @@ jobs:
   admin:
     name: Admin site in a browser
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

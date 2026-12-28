@@ -72,7 +72,7 @@ Supabase's own default is 30 SMS messages per hour for the whole project, so it 
 
 ## 6. Privacy and retention
 
-**Collected:** phone, name, photo, trip details, location during use, chat, ratings, device push token. Drivers also provide identity, licence, vehicle and criminal record documents.
+**Collected:** phone, name, photo, trip details, location during use, chat, ratings, saved places, names and phone numbers of trusted contacts, device push token. Drivers also provide their full name, date of birth, area, identity, licence, vehicle and criminal record documents.
 
 **Location rules**
 
@@ -93,7 +93,7 @@ You chose to delete trails after 30 days. News coverage of Law 87 of 2018 report
 
 1. Available in the app and on a public web page, as Google Play requires.
 2. Not possible during an active trip.
-3. Signs the user out everywhere, then removes personal details, documents, contacts, devices and photos within 30 days.
+3. Signs the user out everywhere, then removes personal details, documents, contacts, saved places, devices and photos within 30 days.
 4. Trip and money records that must be kept lose the user's identity where the law allows. Outstanding debt doesn't block deletion.
 5. The privacy policy lists what is kept and why.
 

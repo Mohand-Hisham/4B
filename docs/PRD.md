@@ -6,7 +6,7 @@ Status: approved on 2026-12-26. [ROADMAP.md](ROADMAP.md) shows what is built.
 
 4B is a ride-hailing service for Cairo, Egypt, with a rider app, a driver app and a web admin dashboard. It starts as a portfolio/demo project built to production standards. It must not carry real passengers until the production gate in [ROADMAP.md](ROADMAP.md) is complete.
 
-Branding, copy and design are original. The direction is warm and local: deep teal, warm amber, rounded shapes, friendly Egyptian Arabic.
+Branding, copy and design are original. The brand colour is hibiscus, with rounded shapes, one typeface for both languages and friendly Egyptian Arabic. [DESIGN.md](DESIGN.md) defines how the apps look; this document decides what they do. The web apps still use the earlier teal and amber.
 
 ## 2. Users
 
@@ -33,9 +33,11 @@ Branding, copy and design are original. The direction is warm and local: deep te
 |---|---|
 | ACC-1 | Sign in with an Egyptian mobile number and a one-time code. WhatsApp is tried first, then SMS. Dev and staging use test numbers. |
 | ACC-2 | One phone number can hold separate rider and driver profiles. |
-| ACC-3 | Arabic (RTL) and English, switchable in the app. Arabic is the default when the device language is Arabic. |
+| ACC-3 | Arabic (RTL) and English, switchable in the app. Arabic is the default when the device language is Arabic. A welcome screen offers the choice before sign-in. |
 | ACC-4 | Users can delete their account in the app and through a public web page. |
 | ACC-5 | Consent to the terms and privacy policy is recorded with its version and time. |
+| ACC-6 | Light and dark themes. The app follows the device until the user chooses one in Settings. |
+| ACC-7 | Turn trip update notifications on or off. |
 
 ### Rider
 
@@ -53,6 +55,8 @@ Branding, copy and design are original. The direction is warm and local: deep te
 | RID-10 | Apply a promo code and see the discount before requesting. |
 | RID-11 | Chat with the driver during an active trip. Phone numbers stay hidden. |
 | RID-12 | Change the destination and accept the new price before it applies. |
+| RID-13 | Save places such as home and work, and choose them as a pickup or destination. |
+| RID-14 | Report a problem with a past trip, which opens a dispute for support staff. |
 
 ### Driver
 
@@ -60,7 +64,7 @@ Branding, copy and design are original. The direction is warm and local: deep te
 |---|---|
 | DRV-1 | Complete onboarding with personal and vehicle details, and save progress. |
 | DRV-2 | Upload documents, see each one's review status, and replace rejected or expiring ones. |
-| DRV-3 | Go online only when approved, with valid documents, below the debt limit and with no unconfirmed cash. |
+| DRV-3 | Go online only when approved, with an approved vehicle, with valid documents, below the debt limit and with no unconfirmed cash. |
 | DRV-4 | Receive an offer showing pickup distance, destination area, fare and net earnings. Accept or reject within 15 seconds. |
 | DRV-5 | Open turn-by-turn navigation in Google Maps for pickup and destination. |
 | DRV-6 | Mark arrived, start and complete the trip. |
@@ -68,6 +72,8 @@ Branding, copy and design are original. The direction is warm and local: deep te
 | DRV-8 | Cancel before the trip starts with a reason. The rider's trip returns to searching. |
 | DRV-9 | Confirm the cash collected or report non-payment. |
 | DRV-10 | Rate the rider, use SOS and chat, under the same rules as riders. |
+| DRV-11 | Report a problem with a past trip, under the same rules as riders. |
+| DRV-12 | Turn the trip offer sound on or off. |
 
 ### Trips and matching
 
@@ -96,7 +102,7 @@ Branding, copy and design are original. The direction is warm and local: deep te
 
 | ID | Requirement |
 |---|---|
-| ADM-1 | Review documents, then approve, reject with a reason, or suspend a driver. |
+| ADM-1 | Review documents, then approve, reject with a reason, or suspend a driver. Review vehicle changes: the driver can't go online until staff approve them. Change the decision on a rejected driver, with a reason. |
 | ADM-2 | View live trips on a map and a list. Cancel a trip with a required reason. |
 | ADM-3 | Manage versioned pricing, promo codes and settings. |
 | ADM-4 | Search users, and suspend or restore accounts. |
@@ -117,6 +123,7 @@ Branding, copy and design are original. The direction is warm and local: deep te
 | SEC-6 | Retention periods are enforced by scheduled jobs. |
 | SEC-7 | Review against OWASP MASVS and the OWASP API Security Top 10. |
 | QLT-1 | Usable with screen readers, large text and RTL, with tap targets of at least 48 dp. |
+| QLT-2 | Rider and driver screens follow [DESIGN.md](DESIGN.md), using shared values and components from `packages/design_system`. |
 | OPS-1 | Separate dev, staging and production configuration. |
 | OPS-2 | CI runs analysis, tests and security scans on every pull request. Nothing is merged unless all checks pass. GitHub branch protection enforces this once Phase 0 sets it up. |
 | OPS-3 | Versioned migrations, tested backups and a rehearsed rollback. |

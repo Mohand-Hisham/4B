@@ -22,11 +22,11 @@ void main() {
     final container = ProviderContainer.test();
     final controller = container.read(localeControllerProvider.notifier);
 
-    await controller.switchFrom(const Locale('en'));
+    await controller.choose(const Locale('ar'));
     expect(container.read(localeControllerProvider), const Locale('ar'));
     expect(await loadSavedLocale(), const Locale('ar'));
 
-    await controller.switchFrom(const Locale('ar'));
+    await controller.choose(const Locale('en'));
     expect(container.read(localeControllerProvider), const Locale('en'));
     expect(await loadSavedLocale(), const Locale('en'));
   });

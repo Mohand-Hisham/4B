@@ -26,10 +26,9 @@ class LocaleController extends Notifier<Locale?> {
   @override
   Locale? build() => ref.watch(savedLocaleProvider);
 
-  /// Switches from the language on screen to the other one and remembers it.
-  Future<void> switchFrom(Locale current) async {
-    final next = Locale(current.languageCode == 'ar' ? 'en' : 'ar');
-    state = next;
-    await SharedPreferencesAsync().setString(_key, next.languageCode);
+  /// Changes the language and remembers it.
+  Future<void> choose(Locale locale) async {
+    state = locale;
+    await SharedPreferencesAsync().setString(_key, locale.languageCode);
   }
 }

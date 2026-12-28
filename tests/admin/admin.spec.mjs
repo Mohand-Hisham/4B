@@ -235,9 +235,10 @@ test("keeps the session out of reach of the page", async ({ page }) => {
     if (message.type() === "error") problems.push(message.text());
   });
   const scripts = [];
-  page.on("response", async (response) => {
+  const collect = (response) => {
     if (response.url().endsWith(".js")) scripts.push(response.text());
-  });
+  };
+  page.on("response", collect);
   await enrol(page, await newStaff());
 
   const cookies = await sessionCookies(page);
@@ -249,6 +250,9 @@ test("keeps the session out of reach of the page", async ({ page }) => {
   expect(await page.evaluate(() => document.cookie)).toBe("");
 
   const response = await page.reload();
+  // Every script has to arrive before it can be checked.
+  await page.waitForLoadState("networkidle");
+  page.off("response", collect);
   const sources = [await response.text(), ...(await Promise.all(scripts))];
   const { access_token: accessToken, refresh_token: refreshToken } = JSON.parse(
     Buffer.from(
