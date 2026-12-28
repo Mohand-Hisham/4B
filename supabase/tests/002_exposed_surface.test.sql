@@ -4,13 +4,14 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(9);
 
 select is(
   (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
    from pg_class c
    where c.relnamespace = 'app'::regnamespace and c.relkind in ('r', 'p')),
-  array[]::text[],
+  array['app_settings', 'audit_log', 'consents', 'drivers', 'login_codes', 'profiles',
+        'riders', 'staff'],
   'app contains exactly the listed tables'
 );
 
@@ -18,7 +19,17 @@ select is(
   (select coalesce(array_agg(p.oid::regprocedure::text order by p.oid::regprocedure::text), '{}')
    from pg_proc p
    where p.pronamespace = 'api'::regnamespace),
-  array[]::text[],
+  array[
+    'api.admin_get_me()',
+    'api.admin_save_staff(uuid,text,boolean,text)',
+    'api.admin_set_driver_status(uuid,text,text)',
+    'api.admin_set_rider_status(uuid,text,text)',
+    'api.discard_login_code(text,text)',
+    'api.get_account()',
+    'api.issue_login_code(text,text,text)',
+    'api.redeem_login_code(text,text)',
+    'api.save_account(text,text,text,text,text)'
+  ],
   'api contains exactly the listed functions'
 );
 
@@ -53,6 +64,35 @@ select is(
    where p.pronamespace in ('api'::regnamespace, 'app'::regnamespace) and p.prosecdef),
   array[]::text[],
   'privileged functions live only in private'
+);
+
+-- Who may call each api function. Anything granted by accident shows up here.
+select is(
+  (select coalesce(array_agg(p.proname::text order by p.proname), '{}')
+   from pg_proc p
+   where p.pronamespace = 'api'::regnamespace
+     and has_function_privilege('anon', p.oid, 'execute')),
+  array['redeem_login_code'],
+  'anon can call only redeem_login_code'
+);
+
+select is(
+  (select coalesce(array_agg(p.proname::text order by p.proname), '{}')
+   from pg_proc p
+   where p.pronamespace = 'api'::regnamespace
+     and has_function_privilege('service_role', p.oid, 'execute')),
+  array['discard_login_code', 'issue_login_code'],
+  'service_role can call only the two send-otp functions'
+);
+
+select is(
+  (select coalesce(array_agg(p.proname::text order by p.proname), '{}')
+   from pg_proc p
+   where p.pronamespace = 'api'::regnamespace
+     and has_function_privilege('authenticated', p.oid, 'execute')),
+  array['admin_get_me', 'admin_save_staff', 'admin_set_driver_status', 'admin_set_rider_status',
+        'get_account', 'save_account'],
+  'authenticated can call exactly the listed functions'
 );
 
 select * from finish();

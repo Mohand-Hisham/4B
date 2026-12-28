@@ -9,11 +9,13 @@ environment:
 workspace:
   - apps/driver
   - apps/rider
+  - packages/account
   - packages/core
   - packages/data
   - packages/design_system
   - packages/domain
   - packages/l10n
+  - packages/testing
 
 dev_dependencies:
   flutter_lints: 6.0.0

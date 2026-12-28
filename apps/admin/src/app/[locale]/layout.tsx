@@ -1,20 +1,19 @@
 import "@4b/web-common/shell.css";
+import "../admin.css";
 
-import { direction, isLocale, locales } from "@4b/web-common/locale";
+import { direction, isLocale } from "@4b/web-common/locale";
 import { getText } from "@4b/web-common/text";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-type Params = { params: Promise<{ locale: string }> };
+import { type LocaleParams, readLocale } from "../../lib/locale";
 
-export const dynamicParams = false;
+// Every page depends on who is asking, and needs its own script nonce.
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: LocaleParams): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale) ? { title: getText(locale).adminName } : {};
 }
@@ -22,9 +21,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function Layout({
   children,
   params,
-}: Params & { children: ReactNode }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+}: LocaleParams & { children: ReactNode }) {
+  const locale = await readLocale(params);
   return (
     <html lang={locale} dir={direction(locale)}>
       <body>{children}</body>

@@ -41,9 +41,10 @@ flowchart LR
 
 Version notes, checked on 26 December 2026:
 
-- `supabase_flutter` v3 has only development releases (`3.0.0-dev.22`), so 4B pins the stable 2.18.6. Check again before Phase 1 builds on it.
+- `supabase_flutter` v3 has only development releases (`3.0.0-dev.22`), so 4B pins the stable 2.18.6. Phase 1 checked again and builds on it.
 - Supabase CLI v3 targets the local stack by default, and hosted changes need `--remote`, plus `--yes` in CI.
 - Flutter 3.50 moved Material into the `material_ui` package. Import that, not `package:flutter/material.dart`.
+- Supabase CLI 3.8.0 ignores `auth.sms.otp_length` and `auth.sms.otp_expiry` on the local stack. Nothing relies on them there.
 - TypeScript stays on 6.0 and ESLint on 9 until Next.js's lint rules support newer versions.
 
 ## 3. Repository
@@ -54,6 +55,7 @@ apps/admin        apps/share        Next.js apps, deployed separately
 packages/core          errors, results, logging, config (pure Dart)
 packages/domain        entities, money, trip states, interfaces (pure Dart)
 packages/data          Supabase implementations of domain interfaces
+packages/account       sign-in, registration and account state for both apps
 packages/design_system theme, widgets
 packages/l10n          Arabic and English strings for the apps and the web, language setting
 packages/web_common    language, page shell and security headers for both web apps
@@ -64,7 +66,7 @@ tool                   repository checks and scans
 tests                  checks against the running web apps and Data API
 ```
 
-Dart package names start with `fourb_`, because a name can't start with a digit. `maps`, `testing`, `supabase/functions` and `supabase/seed` are created in the phase that first needs them. `core` holds only configuration so far.
+Dart package names start with `fourb_`, because a name can't start with a digit. `maps` and `supabase/seed` are created in the phase that first needs them. `core` holds only configuration so far. `account` exists because sign-in is the same in both apps; it follows the same layers as a feature.
 
 Each feature has `presentation`, `application` and `domain` folders. Dependencies point inwards: `domain` imports neither Flutter nor Supabase, and only `packages/data` imports Supabase. CI checks the import rules with `tool/check_repo.dart`.
 
@@ -195,18 +197,23 @@ Clients can reach only the `api` schema.
 | `request_trip`, `cancel_trip`, `accept_destination_change`, `apply_promo` | Rider |
 | `set_online`, `report_location`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `confirm_cash`, `submit_onboarding` | Driver |
 | `get_active_trip`, `send_message`, `rate_trip`, `trigger_sos`, `create_share`, `request_account_deletion` | Rider or driver |
+| `redeem_login_code` | Anyone, before sign-in |
+| `get_account`, `save_account` | Any signed-in phone account |
+| `issue_login_code`, `discard_login_code` | Only the `send-otp` function |
 | `admin_*` | Staff, by role, with MFA |
 
 | Edge Function | Purpose |
 |---|---|
 | `quote-fare`, `places-search` | Google calls with a server-only key |
-| `send-otp` | Auth hook: WhatsApp, then SMS |
+| `send-otp` | Auth hook: issues the code and sends it by WhatsApp, then SMS |
 | `push-dispatch` | Sends the notification outbox to FCM |
 | `share-view` | Returns limited trip data for a valid share token |
 | `document-url` | Creates signed upload and view links, and logs staff views |
 | `account-deletion` | Handles the public deletion page and the deletion job |
 
 Errors have a stable code, such as `invalid_transition`, `quote_expired`, `trip_taken`, `debt_limit_reached` or `rate_limited`. Apps translate codes into Arabic or English.
+
+**Sign-in:** the app asks Supabase Auth for a code. Auth calls `send-otp`, which stores a six-digit code in `login_codes` and delivers it. The app gives the typed code to `redeem_login_code`, receives a one-time token, and passes that to Auth, which starts the session. [SECURITY.md](SECURITY.md#3-sign-in-and-sessions) explains why there are two steps.
 
 ## 11. Environments and deployment
 

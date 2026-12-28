@@ -1,0 +1,176 @@
+-- T-RLS-1, T-RLS-2 and T-RLS-3, run from one list of every table in app.
+-- Clients have no usage on app, so RLS is the second barrier. This test opens the
+-- schema inside its own transaction to prove that the second barrier holds alone.
+begin;
+create extension if not exists pgtap with schema extensions;
+
+select no_plan();
+
+create temp table people (name text primary key, id uuid not null, role text);
+insert into people values
+  ('rider_a',     '00000000-0000-4000-8000-000000000001', null),
+  ('rider_b',     '00000000-0000-4000-8000-000000000002', null),
+  ('driver_a',    '00000000-0000-4000-8000-000000000003', null),
+  ('driver_b',    '00000000-0000-4000-8000-000000000004', null),
+  ('super_admin', '00000000-0000-4000-8000-000000000011', 'super_admin'),
+  ('operations',  '00000000-0000-4000-8000-000000000012', 'operations'),
+  ('support',     '00000000-0000-4000-8000-000000000013', 'support'),
+  ('finance',     '00000000-0000-4000-8000-000000000014', 'finance'),
+  ('revoked',     '00000000-0000-4000-8000-000000000015', 'super_admin');
+
+insert into auth.users (id, phone, email)
+select id,
+       case when role is null then '20100000000' || right(id::text, 1) end,
+       case when role is not null then name || '@example.test' end
+from people;
+
+insert into app.profiles (id, display_name, locale)
+select id, name, 'en' from people where role is null;
+insert into app.riders (user_id) select id from people where name like 'rider%';
+insert into app.drivers (user_id) select id from people where name like 'driver%';
+insert into app.staff (user_id, role, active)
+select id, role, name <> 'revoked' from people where role is not null;
+insert into app.consents (user_id, document, version)
+select id, 'terms', 'test' from people where role is null;
+insert into app.audit_log (staff_id, role, action, target_type, target_id)
+select id, role, 'test', 'test', 'test' from people where role is not null;
+insert into app.login_codes (phone_hash, code_hash, sealed_token, expires_at)
+values ('\x00', 'x', '\x00', now() + interval '5 minutes');
+
+-- What each person must see. docs/DATABASE.md section 5 is the source.
+create temp table expected (
+  tbl text, owner_column text,
+  rider text, driver text, operations text, support text, finance text, super_admin text
+);
+insert into expected values
+  ('app_settings', null,       'none', 'none', 'all',  'all',  'all',  'all'),
+  ('audit_log',    'staff_id', 'none', 'none', 'none', 'none', 'none', 'all'),
+  ('consents',     'user_id',  'own',  'own',  'none', 'all',  'none', 'all'),
+  ('drivers',      'user_id',  'none', 'own',  'all',  'all',  'all',  'all'),
+  ('login_codes',  null,       'none', 'none', 'none', 'none', 'none', 'none'),
+  ('profiles',     'id',       'own',  'own',  'all',  'all',  'none', 'all'),
+  ('riders',       'user_id',  'own',  'none', 'all',  'all',  'none', 'all'),
+  ('staff',        'user_id',  'none', 'none', 'own',  'own',  'own',  'all');
+
+select is(
+  (select array_agg(tbl order by tbl) from expected),
+  (select array_agg(relname::text order by relname) from pg_class
+   where relnamespace = 'app'::regnamespace and relkind in ('r', 'p')),
+  'every table in app is in the isolation list'
+);
+
+create function pg_temp.act_as(person text, aal text, live boolean default true)
+returns void language plpgsql as $$
+declare
+  uid uuid := (select id from people where name = person);
+  sid uuid := gen_random_uuid();
+begin
+  if live then
+    insert into auth.sessions (id, user_id, created_at, updated_at) values (sid, uid, now(), now());
+  end if;
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', uid, 'role', 'authenticated', 'aal', aal, 'session_id', sid)::text, true);
+end
+$$;
+
+-- Reads a whole table as that person and names what came back.
+create function pg_temp.sees(tbl text, owner_column text, person text, aal text, live boolean default true)
+returns text language plpgsql as $$
+declare
+  uid uuid := (select id from people where name = person);
+  total bigint; own bigint := 0; seen bigint; seen_own bigint := 0;
+begin
+  perform pg_temp.act_as(person, aal, live);
+  execute format('select count(*) from app.%I', tbl) into total;
+  if owner_column is not null then
+    execute format('select count(*) from app.%I where %I = $1', tbl, owner_column) into own using uid;
+  end if;
+  perform set_config('role', 'authenticated', true);
+  begin
+    execute format('select count(*) from app.%I', tbl) into seen;
+    if owner_column is not null then
+      execute format('select count(*) from app.%I where %I = $1', tbl, owner_column) into seen_own using uid;
+    end if;
+  exception when insufficient_privilege then
+    seen := 0;
+  end;
+  perform set_config('role', 'postgres', true);
+  return case
+    when total = 0 then 'empty table, proves nothing'
+    when seen = 0 then 'none'
+    when seen = total then 'all'
+    when seen = own and seen_own = own then 'own'
+    else format('%s of %s rows', seen, total)
+  end;
+end
+$$;
+
+grant usage on schema app to anon, authenticated;
+
+-- T-RLS-1 and T-RLS-3 with MFA.
+select is(
+  pg_temp.sees(e.tbl, e.owner_column, p.person, 'aal2'),
+  p.expected, format('%s sees %s of %s', p.person, p.expected, e.tbl)
+)
+from expected e, lateral (values
+  ('rider_a', e.rider), ('rider_b', e.rider), ('driver_a', e.driver), ('driver_b', e.driver),
+  ('operations', e.operations), ('support', e.support), ('finance', e.finance),
+  ('super_admin', e.super_admin), ('revoked', 'none')
+) p (person, expected);
+
+-- T-RLS-3 without MFA: staff see nothing, riders and drivers are unaffected.
+select is(
+  pg_temp.sees(e.tbl, e.owner_column, p.person, 'aal1'),
+  p.expected, format('%s without MFA sees %s of %s', p.person, p.expected, e.tbl)
+)
+from expected e, lateral (values
+  ('rider_a', e.rider), ('driver_a', e.driver), ('operations', 'none'), ('support', 'none'),
+  ('finance', 'none'), ('super_admin', 'none')
+) p (person, expected);
+
+-- T-AUTH-3: a token whose session was revoked reads nothing, before it expires.
+select is(
+  pg_temp.sees(e.tbl, e.owner_column, p.person, 'aal2', false),
+  'none', format('%s with a revoked session sees none of %s', p.person, e.tbl)
+)
+from expected e, (values ('rider_a'), ('driver_a'), ('super_admin')) p (person);
+
+-- T-RLS-2: no direct writes, and anon and service_role can't even read.
+select ok(
+  not has_table_privilege(r, format('app.%I', e.tbl),
+    'insert, update, delete, truncate, references, trigger, maintain'),
+  format('%s cannot write to %s', r, e.tbl)
+)
+from expected e, unnest(array['anon', 'authenticated', 'service_role']) r;
+
+select ok(
+  not has_any_column_privilege(r, format('app.%I', e.tbl), 'insert, update, references'),
+  format('%s has no column-level write on %s', r, e.tbl)
+)
+from expected e, unnest(array['anon', 'authenticated', 'service_role']) r;
+
+select ok(
+  not has_table_privilege(r, format('app.%I', e.tbl), 'select'),
+  format('%s cannot read %s', r, e.tbl)
+)
+from expected e, unnest(array['anon', 'service_role']) r;
+
+-- Every policy names its role and only covers reading.
+select is(
+  (select count(*) from pg_policies
+   where schemaname = 'app' and (roles <> '{authenticated}' or cmd <> 'SELECT')),
+  0::bigint, 'app has only SELECT policies for authenticated'
+);
+
+-- Every foreign key in app starts an index.
+select is(
+  (select coalesce(array_agg(c.conrelid::regclass || '.' || c.conname), '{}')
+   from pg_constraint c
+   where c.contype = 'f' and c.connamespace = 'app'::regnamespace
+     and not exists (select from pg_index i
+       where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1])),
+  array[]::text[], 'every foreign key in app has an index'
+);
+
+select * from finish();
+rollback;

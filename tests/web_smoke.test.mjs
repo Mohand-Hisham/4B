@@ -10,16 +10,24 @@ const sites = [
   {
     name: "admin",
     port: 4310,
-    titles: { ar: "لوحة التشغيل", en: "Operations dashboard" },
+    // Home needs a signed-in staff member. tests/admin covers it with a real stack.
+    page: "/sign-in",
+    titles: { ar: "دخول الموظفين", en: "Staff sign-in" },
+    // Signed-out pages never contact the stack, so an unreachable address is enough.
+    env: {
+      SUPABASE_URL: "http://127.0.0.1:1",
+      SUPABASE_PUBLISHABLE_KEY: "sb_publishable_smoke",
+    },
   },
   {
     name: "share",
     port: 4311,
+    page: "",
     titles: { ar: "تابع مشوار", en: "Follow a trip" },
   },
 ];
 
-for (const { name, port, titles } of sites) {
+for (const { name, port, page, titles, env } of sites) {
   describe(name, () => {
     const origin = `http://127.0.0.1:${port}`;
     let server;
@@ -32,12 +40,12 @@ for (const { name, port, titles } of sites) {
       server = spawn(
         process.execPath,
         [next, "start", "--port", `${port}`, "--hostname", "127.0.0.1"],
-        { cwd, stdio: "inherit" },
+        { cwd, stdio: "inherit", env: { ...process.env, ...env } },
       );
       for (let attempt = 0; attempt < 60; attempt++) {
         assert.equal(server.exitCode, null, "the server stopped early");
         try {
-          await fetch(`${origin}/en`);
+          await fetch(`${origin}/en${page}`);
           return;
         } catch {
           await new Promise((resolve) => setTimeout(resolve, 500));
@@ -53,7 +61,7 @@ for (const { name, port, titles } of sites) {
       ["en", "ltr"],
     ]) {
       it(`serves ${locale} as ${dir}`, async () => {
-        const response = await fetch(`${origin}/${locale}`);
+        const response = await fetch(`${origin}/${locale}${page}`);
         const html = await response.text();
         assert.equal(response.status, 200);
         assert.match(html, new RegExp(`<html lang="${locale}" dir="${dir}"`));
@@ -76,7 +84,7 @@ for (const { name, port, titles } of sites) {
     });
 
     it("sends the security headers, and sets no cookie", async () => {
-      const { headers } = await fetch(`${origin}/en`);
+      const { headers } = await fetch(`${origin}/en${page}`);
       const policy = headers.get("content-security-policy");
       assert.match(policy, /frame-ancestors 'none'/);
       assert.doesNotMatch(policy, /unsafe-eval/);
@@ -86,5 +94,30 @@ for (const { name, port, titles } of sites) {
       assert.equal(headers.get("x-powered-by"), null);
       assert.equal(headers.get("set-cookie"), null);
     });
+
+    if (page) {
+      it("sends signed-out visitors from home to sign-in", async () => {
+        for (const locale of ["ar", "en"]) {
+          const response = await fetch(`${origin}/${locale}`, {
+            redirect: "manual",
+          });
+          assert.equal(response.status, 307);
+          const location = response.headers.get("location");
+          assert.equal(new URL(location, origin).pathname, `/${locale}${page}`);
+        }
+      });
+
+      it("allows only scripts with this response's nonce", async () => {
+        const response = await fetch(`${origin}/en${page}`);
+        const policy = response.headers.get("content-security-policy");
+        assert.doesNotMatch(policy, /script-src[^;]*unsafe/);
+        const [, nonce] = policy.match(/'nonce-([^']+)'/);
+        const scripts = (await response.text()).match(/<script\b[^>]*>/g);
+        assert.ok(scripts.length > 0);
+        for (const script of scripts) {
+          assert.ok(script.includes(`nonce="${nonce}"`), script);
+        }
+      });
+    }
   });
 }

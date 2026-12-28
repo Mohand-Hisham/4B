@@ -1,0 +1,10 @@
+name: fourb_testing
+description: Fakes and builders for tests. Never a dependency of a shipped app.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.14.3 <3.15.0"
+
+dependencies:
+  fourb_domain: any

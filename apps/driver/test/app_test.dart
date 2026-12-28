@@ -2,8 +2,11 @@
 import 'package:driver/app/app.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fourb_account/fourb_account.dart';
 import 'package:fourb_core/fourb_core.dart';
 import 'package:fourb_design_system/fourb_design_system.dart';
+import 'package:fourb_domain/fourb_domain.dart';
+import 'package:fourb_testing/fourb_testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -25,7 +28,15 @@ void main() {
     tester.platformDispatcher.localesTestValue = device;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
-      ProviderScope(child: DriverApp(environment: environment)),
+      ProviderScope(
+        overrides: [
+          accountAppProvider.overrideWithValue(AccountApp.driver),
+          accountRepositoryProvider.overrideWithValue(
+            FakeAccountRepository.ready(),
+          ),
+        ],
+        child: DriverApp(environment: environment),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -49,6 +60,17 @@ void main() {
       expect(find.text(_englishTitle), findsOneWidget);
       expect(direction(tester), TextDirection.ltr);
     }
+  });
+
+  testWidgets('greets the person, and signs out to the sign-in screen', (
+    tester,
+  ) async {
+    await open(tester, device: const [Locale('en')]);
+    expect(find.text('Hi Mona Ali'), findsOneWidget);
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text(_englishTitle), findsNothing);
   });
 
   testWidgets('switches language in the app, both ways', (tester) async {

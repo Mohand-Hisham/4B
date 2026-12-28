@@ -1,6 +1,6 @@
 # 4B: Product Requirements
 
-Status: approved on 2026-12-26. Nothing described here is built yet.
+Status: approved on 2026-12-26. [ROADMAP.md](ROADMAP.md) shows what is built.
 
 ## 1. Summary
 

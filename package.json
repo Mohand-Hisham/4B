@@ -6,18 +6,24 @@
     "node": ">=22.13.0 <23"
   },
   "scripts": {
-    "db:start": "supabase start",
+    "db:start": "node tool/local_secrets.mjs && supabase start && node tool/local_env.mjs",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:advisors": "supabase db advisors --level info --fail-on warn",
-    "db:api-test": "node --test tests/data_api.test.mjs",
+    "db:api-test": "node --test tests/data_api.test.mjs tests/auth_api.test.mjs",
+    "db:types": "supabase gen types typescript --schema api > apps/admin/src/lib/database.types.ts && prettier --write apps/admin/src/lib/database.types.ts",
+    "functions:test": "cd supabase/functions/send-otp && deno fmt --check && deno lint && deno test --frozen --allow-env",
+    "staff:add": "node tool/add_local_staff.mjs",
     "web:check": "prettier --check . && eslint . --max-warnings 0 && pnpm -r typecheck",
-    "web:test": "pnpm --filter @4b/web-common test",
+    "web:test": "pnpm --filter @4b/web-common --filter @4b/admin test",
     "web:build": "pnpm -r build",
-    "web:smoke": "node --test tests/web_smoke.test.mjs"
+    "web:smoke": "node --test tests/web_smoke.test.mjs",
+    "admin:test": "playwright test --config tests/admin/playwright.config.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "deno": "2.9.10",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "prettier": "3.10.3",

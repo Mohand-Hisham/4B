@@ -1,0 +1,84 @@
+form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin-block-start: 1.5rem;
+}
+
+label,
+dt {
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  margin-block-end: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: 1.5rem;
+  border: 2px solid var(--teal);
+  border-radius: 16px;
+  background: var(--teal);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.quiet {
+  background: transparent;
+  color: var(--teal);
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+[role="alert"] {
+  margin: 0;
+  color: light-dark(#a3261b, #ffb4a9);
+  font-weight: 600;
+}
+
+dl {
+  margin-block: 1.5rem;
+}
+
+dd {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Scanners need dark squares on white, in dark mode too. */
+.qr {
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: #fff;
+}
+
+code {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
