@@ -25,7 +25,7 @@ Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later 
 - A pull request with a deliberately failing test is blocked from merging by GitHub, then closed.
 - Secret and dependency scans run. Exact package versions are pinned.
 
-**Status:** built on `phase-0-foundation`. You asked for Phase 1 on 2026-12-26, before this branch was merged. Branch protection on `main` is on: it requires `All checks` on an up-to-date branch, for administrators too. CI has not run yet, because GitHub stops every job while the account has a billing issue (seen on 2026-12-26). Both phases need a passing run before they are merged.
+**Status:** built on `phase-0-foundation`. You asked for Phase 1 on 2026-12-26, before this branch was merged. Branch protection on `main` is on: it requires `All checks` on an up-to-date branch, for administrators too. GitHub stopped every CI job because of a billing issue on the account until 2026-12-28. Merged in pull request #1 on 2026-12-28, with every CI check passing.
 
 ## Phase 1: Identity
 
@@ -35,7 +35,7 @@ Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later 
 
 **Mocked:** WhatsApp and SMS delivery.
 
-**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, approved on 2026-12-26. Not merged.
+**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, approved on 2026-12-26. Merged in pull request #2 on 2026-12-28, with every CI check passing.
 
 **Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a real support contact (Phase 11), and going back to the code screen after Android closes the app.
 
@@ -56,7 +56,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 - The existing tests still pass, including T-AUTH-1 to T-AUTH-3. Tests that check wording or layout change only where the design changes it, and the report lists each one.
 - You have compared both apps with the frames on a real phone.
 
-**Status:** built on `phase-1-5-design`, approved on 2026-12-26. Not merged. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone. CI has not run.
+**Status:** built on `phase-1-5-design`, approved on 2026-12-26. Merged in pull request #3 on 2026-12-28, with every CI check passing. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone.
 
 ## Phase 2: Driver onboarding
 
@@ -66,7 +66,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 **Accept when** T-DOC-1 and T-DOC-2 pass, and a test driver goes from sign-up to approval through both apps.
 
-**Status:** built on `phase-2-driver-onboarding`, on top of `phase-1-5-design`, approved on 2026-12-27. Not merged, and CI has not run. The device tests passed for both apps on a real Android 15 phone on 2026-12-26: a new driver signs up, fills in everything and sends the application, with generated photos. Still open: the real camera, seeing the approval on the phone, and T-DES-1.
+**Status:** built on `phase-2-driver-onboarding`, on top of `phase-1-5-design`, approved on 2026-12-27. Merged in pull request #4 on 2026-12-28, with every CI check passing. The device tests passed for both apps on a real Android 15 phone on 2026-12-26: a new driver signs up, fills in everything and sends the application, with generated photos. Still open: the real camera, seeing the approval on the phone, and T-DES-1.
 
 **Added on your request:** the admin site can create test drivers, approved or waiting for review, where test numbers are on.
 
@@ -87,7 +87,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 **Accept when** T-FARE-1, T-FARE-2 and T-RLS-1 for saved places pass, manual location entry works with GPS denied, and no server key is found in the built apps.
 
-**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`, approved on 2026-12-28. Not merged, and CI has not run.
+**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`, approved on 2026-12-28. Merged in pull request #5 on 2026-12-28, with every CI check passing.
 
 **Results on 2026-12-27**, on this computer and one Android phone:
 
@@ -117,7 +117,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 **Accept when** T-STATE-1 and T-STATE-2, T-CONC-1 and T-CONC-2, T-IDEM-1 and T-IDEM-3, and T-MATCH-1 to T-MATCH-4 pass.
 
-**Status:** built on `phase-4-trip-engine`, on top of `phase-3-maps-and-fares`, approved on 2026-12-28. Not merged, and CI has not run.
+**Status:** built on `phase-4-trip-engine`, on top of `phase-3-maps-and-fares`, approved on 2026-12-28. Merged in pull request #6.
 
 **Results on 2026-12-28**, on this computer:
 
