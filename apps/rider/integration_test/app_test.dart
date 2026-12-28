@@ -91,7 +91,7 @@ void main() {
       matching: find.textContaining(name),
     );
     await waitFor(tester, result);
-    await tester.tap(result.first);
+    await tapOn(tester, result.first);
     await waitFor(tester, find.text(button));
     await tapText(tester, button);
     await tester.pump(const Duration(seconds: 1));
