@@ -80,6 +80,7 @@ class FourBColors {
     required this.rating,
     required this.mapLand,
     required this.mapRoad,
+    required this.mapRoadEdge,
     required this.mapWater,
     required this.mapPark,
     required this.mapRoute,
@@ -121,6 +122,7 @@ class FourBColors {
     rating: FourBPalette.saffron500,
     mapLand: FourBPalette.ink100,
     mapRoad: FourBPalette.ink0,
+    mapRoadEdge: FourBPalette.ink400,
     mapWater: FourBPalette.blue100,
     mapPark: FourBPalette.green100,
     mapRoute: FourBPalette.hibiscus600,
@@ -164,6 +166,7 @@ class FourBColors {
     rating: FourBPalette.saffron300,
     mapLand: FourBPalette.ink950,
     mapRoad: FourBPalette.ink700,
+    mapRoadEdge: FourBPalette.ink400,
     mapWater: FourBPalette.blue900,
     mapPark: FourBPalette.green900,
     mapRoute: FourBPalette.hibiscus300,
@@ -173,6 +176,9 @@ class FourBColors {
     // black at 50%, matched by eye
     sheetShadow: Color(0x80000000),
   );
+
+  /// The roles for what lies on a real map, which is light in both themes.
+  static const onMap = light;
 
   /// The roles for the theme around [context].
   static FourBColors of(BuildContext context) =>
@@ -209,6 +215,7 @@ class FourBColors {
   final Color rating;
   final Color mapLand;
   final Color mapRoad;
+  final Color mapRoadEdge;
   final Color mapWater;
   final Color mapPark;
   final Color mapRoute;

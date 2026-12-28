@@ -15,6 +15,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_offer: {
+        Args: { idempotency_key: string; offer_id: string };
+        Returns: Json;
+      };
+      admin_cancel_trip: {
+        Args: { idempotency_key: string; reason: string; trip_id: string };
+        Returns: Json;
+      };
+      admin_complete_trip: {
+        Args: { idempotency_key: string; reason: string; trip_id: string };
+        Returns: Json;
+      };
       admin_get_driver: { Args: { user_id: string }; Returns: Json };
       admin_get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_drivers: {
@@ -54,21 +66,48 @@ export type Database = {
         Args: { reason: string; status: string; user_id: string };
         Returns: undefined;
       };
+      cancel_trip: {
+        Args: { idempotency_key: string; reason: string; trip_id: string };
+        Returns: Json;
+      };
+      complete_trip: {
+        Args: { far_reason: string; idempotency_key: string; trip_id: string };
+        Returns: Json;
+      };
       delete_place: { Args: { id: string }; Returns: Json };
       discard_login_code: {
         Args: { code: string; phone: string };
         Returns: undefined;
       };
+      driver_cancel_trip: {
+        Args: { idempotency_key: string; reason: string; trip_id: string };
+        Returns: Json;
+      };
       get_account: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_active_trip: { Args: { app: string }; Returns: Json };
       get_driver_setup: { Args: Record<PropertyKey, never>; Returns: Json };
       get_saved_places: { Args: Record<PropertyKey, never>; Returns: Json };
       issue_login_code: {
         Args: { phone: string; test_code: string; token: string };
         Returns: string;
       };
+      mark_arrived: {
+        Args: { far_reason: string; idempotency_key: string; trip_id: string };
+        Returns: Json;
+      };
       points_in_area: { Args: { points: Json }; Returns: Json };
       redeem_login_code: {
         Args: { code: string; phone: string };
+        Returns: Json;
+      };
+      reject_offer: { Args: { offer_id: string }; Returns: Json };
+      request_trip: {
+        Args: {
+          destination_address: string;
+          idempotency_key: string;
+          pickup_address: string;
+          quote_id: string;
+        };
         Returns: Json;
       };
       save_account: {
@@ -141,6 +180,10 @@ export type Database = {
           pickup_lon: number;
         };
         Returns: string;
+      };
+      start_trip: {
+        Args: { idempotency_key: string; trip_id: string };
+        Returns: Json;
       };
       submit_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
     };

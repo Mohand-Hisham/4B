@@ -1,4 +1,4 @@
-import type { FoundPlace, Language, MapsProvider, Point } from "./maps.ts";
+import { type FoundPlace, type Language, type MapsProvider, metersBetween } from "./maps.ts";
 
 // A made-up map service for tests and CI: a few places in Cairo and straight roads. It is
 // used only where MAPS_PROVIDER is "fake", which must never be set in production.
@@ -18,12 +18,6 @@ const read = (place: typeof places[number], language: Language): FoundPlace => (
   lon: place[5],
 });
 
-function meters(a: Point, b: Point): number {
-  const rad = Math.PI / 180;
-  const x = (b.lon - a.lon) * rad * Math.cos((a.lat + b.lat) / 2 * rad);
-  return Math.hypot(x, (b.lat - a.lat) * rad) * 6371000;
-}
-
 export const fakeMaps: MapsProvider = {
   autocomplete: (text, language) =>
     Promise.resolve(
@@ -32,15 +26,15 @@ export const fakeMaps: MapsProvider = {
     ),
   geocode: async (address, language) => (await fakeMaps.autocomplete(address, language))[0] ?? null,
   reverseGeocode(point, language) {
-    const nearest =
-      places.toSorted((a, b) =>
-        meters(point, { lat: a[4], lon: a[5] }) - meters(point, { lat: b[4], lon: b[5] })
-      )[0];
+    const nearest = places.toSorted((a, b) =>
+      metersBetween(point, { lat: a[4], lon: a[5] }) -
+      metersBetween(point, { lat: b[4], lon: b[5] })
+    )[0];
     return Promise.resolve({ ...read(nearest, language), placeId: null, ...point });
   },
   route(from, to) {
     const corner = { lat: from.lat, lon: to.lon };
-    const distanceM = Math.round(meters(from, corner) + meters(corner, to));
+    const distanceM = Math.round(metersBetween(from, corner) + metersBetween(corner, to));
     // About 25 km/h.
     return Promise.resolve({
       distanceM,

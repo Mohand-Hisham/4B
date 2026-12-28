@@ -34,28 +34,49 @@ const square = {
   ...tahrir,
 };
 
-Deno.test("asks for Cairo first, then a few places in the rest of Egypt", async () => {
-  const sokhna = {
+const sokhna = {
+  name: "Ain Sokhna",
+  address_line1: "Ain Sokhna",
+  city: "Ain Sokhna",
+  result_type: "city",
+  place_id: "51def",
+  lat: 29.6396,
+  lon: 32.3057,
+};
+const isNearby = (url: URL) => url.searchParams.get("filter")!.startsWith("rect:");
+/** Places called [name], each a little further north of Maadi than the one before. */
+const branches = (name: string, count: number) =>
+  Array.from({ length: count }, (_, i) => ({
     ...square,
-    name: "Ain Sokhna",
-    address_line1: "Ain Sokhna",
-    city: "Ain Sokhna",
-    suburb: undefined,
-  };
+    name,
+    address_line1: name,
+    street: `Street ${i}`,
+    lat: maadi.lat + i / 100,
+    lon: maadi.lon,
+  }));
+
+Deno.test("asks for Cairo first, then a few places in the rest of Egypt", async () => {
   const { maps, asked } = geoapify((url) =>
-    url.searchParams.get("filter")!.startsWith("rect:")
-      ? results(square, square, { ...square, result_type: "country" })
-      : results(square, sokhna, { ...sokhna, city: "Suez" }, { ...sokhna, city: "Third" })
+    isNearby(url)
+      ? results(...branches("Sokhna Cafe", 4), { ...square, result_type: "country" })
+      : results(square, sokhna, { ...sokhna, city: "Suez", lat: 29.4 }, {
+        ...sokhna,
+        city: "Third",
+      })
   );
-  assertEquals(await maps.autocomplete("tahr", "en", maadi), [
-    {
-      placeId: "51abc",
-      name: "Tahrir Square",
-      address: "Bab al Luq, Cairo",
-      ...tahrir,
-    },
-    { placeId: "51abc", name: "Ain Sokhna", address: "", ...tahrir },
-    { placeId: "51abc", name: "Ain Sokhna", address: "Suez", ...tahrir },
+  const found = await maps.autocomplete("sokhna", "en", maadi);
+  assertEquals(found.length, 7);
+  assertEquals(found[0], {
+    placeId: "51abc",
+    name: "Sokhna Cafe",
+    address: "Street 0, Bab al Luq, Cairo",
+    ...maadi,
+  });
+  const point = { lat: sokhna.lat, lon: sokhna.lon };
+  assertEquals(found.slice(4), [
+    { placeId: "51abc", name: "Tahrir Square", address: "Bab al Luq, Cairo", ...tahrir },
+    { placeId: "51def", name: "Ain Sokhna", address: "", ...point },
+    { placeId: "51def", name: "Ain Sokhna", address: "Suez", ...point, lat: 29.4 },
   ]);
   assertEquals(asked.map((url) => url.searchParams.get("filter")), [
     "rect:30.75,29.70,31.85,30.35",
@@ -68,29 +89,123 @@ Deno.test("asks for Cairo first, then a few places in the rest of Egypt", async 
   }
 });
 
-Deno.test("still finds places in Cairo when the second question fails", async () => {
-  const { maps } = geoapify((url) =>
-    url.searchParams.get("filter")!.startsWith("rect:")
-      ? results(square)
-      : Response.json({}, { status: 429 })
+Deno.test("names the place that was found, not the city around it", async () => {
+  // What Geoapify really answers for this district.
+  const { maps } = geoapify(() =>
+    results({
+      ...maadi,
+      name: "التجمع الخامس",
+      district: "التجمع الخامس",
+      city: "مدينة القاهرة الجديدة",
+      address_line1: "مدينة القاهرة الجديدة",
+      address_line2: "التجمع الخامس, مصر",
+      result_type: "suburb",
+    })
   );
+  const [place] = await maps.autocomplete("التجمع الخامس", "ar");
+  assertEquals([place.name, place.address], ["التجمع الخامس", "مدينة القاهرة الجديدة"]);
+});
+
+Deno.test("puts the nearest branch first, and shows at most eight around Cairo", async () => {
+  const { maps } = geoapify((url) =>
+    isNearby(url) ? results(...branches("Starbucks", 12).reverse()) : results()
+  );
+  const found = await maps.autocomplete("starb", "en", maadi);
+  assertEquals(
+    found.map((p) => p.address.split(",")[0]),
+    [
+      ...Array(8).keys(),
+    ].map((i) => `Street ${i}`),
+  );
+});
+
+Deno.test("puts names that match before nearer places that don't", async () => {
+  const at = (name: string, lat: number) => ({
+    ...square,
+    name,
+    address_line1: name,
+    lat,
+    lon: maadi.lon,
+  });
+  const { maps } = geoapify((url) =>
+    isNearby(url)
+      ? results(
+        at("Something else", 29.961),
+        at("Burger - City Stars", 29.962),
+        at("City Stars Mall", 30.07),
+        // An exact name is worth a few kilometres.
+        at("El CityStars", 30.09),
+      )
+      : results()
+  );
+  assertEquals((await maps.autocomplete("city stars", "en", maadi)).map((p) => p.name), [
+    "El CityStars",
+    "City Stars Mall",
+    "Burger - City Stars",
+    "Something else",
+  ]);
+});
+
+Deno.test("shows a place once when the map has it twice", async () => {
+  const twice = { ...square, street: "Other Street", lat: tahrir.lat + 0.0005 };
+  const { maps } = geoapify(() => results(square, twice, { ...twice, lat: tahrir.lat + 0.02 }));
+  assertEquals((await maps.autocomplete("tahrir", "en")).length, 2);
+});
+
+Deno.test("asks in other ways when few names match, and keeps only names that match", async () => {
+  const named = (name: string, lat: number) => ({ ...square, name, address_line1: name, lat });
+  const { maps, asked } = geoapify((url) => {
+    if (!isNearby(url)) return results();
+    if (url.pathname.endsWith("/search")) {
+      return results(named("زهراء المعادي", 29.97), named("حلوان", 29.85));
+    }
+    return url.searchParams.get("text") === "المعادى"
+      ? results(named("مترو المعادى", 29.96), named("السعادة", 30.01))
+      : results(named("المعادي الجديدة", 29.98));
+  });
+  assertEquals((await maps.autocomplete("المعادي", "ar", maadi)).map((p) => p.name), [
+    "المعادي الجديدة",
+    "مترو المعادى",
+    "زهراء المعادي",
+  ]);
+  assertEquals(
+    asked.map((url) => [url.pathname.split("/").at(-1), url.searchParams.get("text")]),
+    [
+      ["autocomplete", "المعادي"],
+      ["autocomplete", "المعادي"],
+      ["search", "المعادي"],
+      ["autocomplete", "المعادى"],
+    ],
+  );
+});
+
+Deno.test("still finds places in Cairo when the other questions fail", async () => {
+  let first = true;
+  const { maps, asked } = geoapify((url) => {
+    if (!isNearby(url) || !first) return Response.json({}, { status: 429 });
+    first = false;
+    return results(square);
+  });
   assertEquals((await maps.autocomplete("tahr", "ar")).length, 1);
+  assertEquals(asked.length, 3);
 });
 
 Deno.test("asks again after half an answer", async () => {
-  let broken = true;
-  const { maps, asked } = geoapify((url) =>
-    broken && !url.searchParams.get("filter")!.startsWith("rect:")
-      ? Response.json({}, { status: 429 })
-      : results(square)
-  );
-  const remembered = cached(maps);
-  await remembered.autocomplete("tahr", "en");
-  broken = false;
-  await remembered.autocomplete("tahr", "en");
-  assertEquals(asked.length, 4);
-  await remembered.autocomplete("tahr", "en");
-  assertEquals(asked.length, 4);
+  for (
+    const fails of [(url: URL) => !isNearby(url), (url: URL) => url.pathname.endsWith("/search")]
+  ) {
+    let broken = true;
+    const { maps, asked } = geoapify((url) =>
+      broken && fails(url) ? Response.json({}, { status: 429 }) : results(square)
+    );
+    const remembered = cached(maps);
+    await remembered.autocomplete("tahr", "en");
+    broken = false;
+    await remembered.autocomplete("tahr", "en");
+    assertEquals(asked.length, 6);
+    await remembered.autocomplete("tahr", "en");
+    assertEquals(asked.length, 6);
+  }
 });
 
 Deno.test("text can't add parameters to the address that is called", async () => {
@@ -102,7 +217,7 @@ Deno.test("text can't add parameters to the address that is called", async () =>
 
 Deno.test("removes hidden characters, and skips results without a place", async () => {
   const { maps } = geoapify(() =>
-    results({ ...square, address_line1: "Tah\u202erir\u200b  Square" }, { name: "x" }, {
+    results({ ...square, name: "Tah\u202erir\u200b  Square" }, { name: "x", address_line1: "x" }, {
       ...square,
       lat: "30",
     })

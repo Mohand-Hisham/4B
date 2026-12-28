@@ -11,69 +11,61 @@ final _address = Uri.https('tiles.openfreemap.org', '/styles/liberty');
 String hexColor(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
-/// Turns the Liberty style into the 4B map: the colour roles from
-/// docs/DESIGN.md, the language of the app, and only what helps to find a way.
-///
-/// It goes by what a layer draws and not by its name, so a new layer upstream
-/// is either recognised or left out, and never appears in the wrong colour.
+/// How much larger names are than in the original, which is hard to read on a
+/// phone.
+const _largerText = 2;
+
+/// Adds [_largerText] to a size, or to the sizes of `interpolate`: those come
+/// after the zoom levels, from the fifth value on.
+Object? _larger(Object? size) => switch (size) {
+  final num size => size + _largerText,
+  ['interpolate', ...] => [
+    for (final (i, part) in (size as List).indexed)
+      i > 3 && i.isEven ? _larger(part) : part,
+  ],
+  _ => size,
+};
+
+/// Turns the Liberty style into the 4B map: names in the language of the app,
+/// larger and darker, streets with a clear edge, and flat buildings. It leaves
+/// out the relief, road shields and buildings in 3D.
 Map<String, Object?> brandedMapStyle(
   Map<String, dynamic> style, {
   required FourBColors colors,
   required String languageCode,
 }) {
-  final land = hexColor(colors.mapLand);
-  final road = hexColor(colors.mapRoad);
-  final water = hexColor(colors.mapWater);
-  final park = hexColor(colors.mapPark);
-  final label = hexColor(colors.textSecondary);
-  final line = hexColor(colors.borderSubtle);
-
   Map<String, Object?>? restyle(Map<String, dynamic> layer) {
     final id = layer['id'] as String;
-    final kind = layer['source-layer'];
-    Map<String, Object?> paint(Map<String, Object?> paint) => {
-      ...layer,
-      'paint': paint,
-    };
-    // Keeps how wide a line is at each zoom.
-    Map<String, Object?> stroke(String color) => paint({
-      'line-color': color,
-      'line-width': ?(layer['paint'] as Map?)?['line-width'],
-    });
-
+    final paint = {...?(layer['paint'] as Map<String, dynamic>?)};
     switch (layer['type']) {
-      case 'background':
-        return paint({'background-color': land});
-      case 'fill':
-        final color = switch (kind) {
-          'water' => water,
-          'park' => park,
-          'landcover' when id.contains('wood') || id.contains('grass') => park,
-          _ => null,
+      case 'raster' || 'fill-extrusion':
+        return null;
+      case 'fill' when layer['source-layer'] == 'building':
+        // The original goes on in 3D from this zoom.
+        return {...layer}..remove('maxzoom');
+      case 'line' when id.contains('minor') && id.contains('casing'):
+        return {
+          ...layer,
+          'paint': {
+            ...paint,
+            // Further out, a small street is nothing but its edge, and a dark
+            // one would hide everything else.
+            'line-color': [
+              'interpolate',
+              ['linear'],
+              ['zoom'],
+              14,
+              ?paint['line-color'],
+              15,
+              hexColor(colors.mapRoadEdge),
+            ],
+          },
         };
-        return color == null ? null : paint({'fill-color': color});
-      case 'line':
-        return switch (kind) {
-          'waterway' => stroke(water),
-          // The frames draw roads without an outline.
-          'transportation' when id.contains('casing') => null,
-          'transportation' when id.contains('rail') =>
-            id.contains('hatching') ? null : stroke(line),
-          'transportation' => stroke(road),
-          'boundary' => stroke(line),
-          _ => null,
-        };
+      case 'symbol' when id.contains('shield'):
+        return null;
       case 'symbol':
-        const labelled = {
-          'place',
-          'water_name',
-          'waterway',
-          'transportation_name',
-          'aerodrome_label',
-        };
-        if (!labelled.contains(kind) || id.contains('shield')) return null;
-        final layout = {...?(layer['layout'] as Map<String, dynamic>?)}
-          ..removeWhere((key, _) => key.startsWith('icon-'));
+        final layout = {...?(layer['layout'] as Map<String, dynamic>?)};
+        if (!layout.containsKey('text-field')) return layer;
         return {
           ...layer,
           'layout': {
@@ -83,15 +75,16 @@ Map<String, Object?> brandedMapStyle(
               ['get', 'name:$languageCode'],
               ['get', 'name'],
             ],
+            'text-size': ?_larger(layout['text-size']),
           },
           'paint': {
-            'text-color': label,
-            'text-halo-color': land,
+            'text-color': hexColor(colors.textPrimary),
+            'text-halo-color': hexColor(colors.surfaceSheet),
             'text-halo-width': 1.5,
           },
         };
       default:
-        return null;
+        return layer;
     }
   }
 
@@ -103,6 +96,7 @@ Map<String, Object?> brandedMapStyle(
   return {
     'version': 8,
     'glyphs': ?style['glyphs'],
+    'sprite': ?style['sprite'],
     'sources': {
       for (final MapEntry(:key, :value)
           in (style['sources'] as Map<String, dynamic>).entries)
@@ -112,7 +106,7 @@ Map<String, Object?> brandedMapStyle(
   };
 }
 
-/// Loads the map style once, and draws it for each theme and language.
+/// Loads the map style once, and draws it for each language.
 class MapStyleLoader {
   MapStyleLoader({this.client});
 

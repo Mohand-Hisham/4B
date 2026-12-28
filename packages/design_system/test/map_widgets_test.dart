@@ -120,7 +120,8 @@ void main() {
         await show(tester, sheet(), dark: dark);
         expect(
           SystemChrome.latestStyle!.statusBarIconBrightness,
-          dark ? Brightness.light : Brightness.dark,
+          // The map is light in both themes.
+          Brightness.dark,
         );
       }
     });

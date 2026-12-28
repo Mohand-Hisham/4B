@@ -1,6 +1,6 @@
 # 4B: Test Plan
 
-Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff. Phase 2 adds T-DOC-1, T-DOC-2, the driver part of T-ADM-1, and the driver pages of the admin site in Playwright. T-DOC-2 tests the rule that going online will use, because going online itself arrives in Phase 5. Phase 3 adds T-FARE-1, T-FARE-2, T-RLS-1 to T-RLS-4 for its tables, and the rider app's part of T-LOC-1: denied, turned off, vague and old positions. T-FARE-2 tests the function that a trip request will use, because requesting arrives in Phase 4. T-MAP-1 searches the built apps for the key and for the map service's address (`sh tool/scan.sh app`), and checks errors and logs in the function tests. `FourBMap` itself has no automated widget test, because the map needs a real device; the phone test opens it.
+Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff. Phase 2 adds T-DOC-1, T-DOC-2, the driver part of T-ADM-1, and the driver pages of the admin site in Playwright. T-DOC-2 tests the rule that going online will use, because going online itself arrives in Phase 5. Phase 3 adds T-FARE-1, T-FARE-2, T-RLS-1 to T-RLS-4 for its tables, and the rider app's part of T-LOC-1: denied, turned off, vague and old positions. T-FARE-2 tests the function that a trip request will use, because requesting arrives in Phase 4. T-MAP-1 searches the built apps for the key and for the map service's address (`sh tool/scan.sh app`), and checks errors and logs in the function tests. `FourBMap` itself has no automated widget test, because the map needs a real device; the phone test opens it. Phase 4 adds T-STATE-1 and T-STATE-2, T-CONC-1 and T-CONC-2, T-IDEM-1 and T-IDEM-3, T-MATCH-1 to T-MATCH-4, the trip part of T-IDEM-2, and T-RLS-1 to T-RLS-4 for its tables. `010_trip_places.test.sql` covers addresses, districts and what an offer may show. T-E2E-1 runs through the API up to completion (`tests/trip_api.test.mjs`); payment and rating join in Phases 6 and 7. The tests write driver positions with SQL, because going online arrives in Phase 5.
 
 ## 1. Rules
 
@@ -17,7 +17,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | Unit | `dart test`, Vitest | Money, state logic, parsing, controllers |
 | Widget | `flutter test` | Screens in Arabic and English, errors, large text |
 | Database | pgTAP through `supabase test db` | Constraints, functions, RLS, grants |
-| Concurrency | Node script with many real connections | Races that a single connection can't reproduce |
+| Concurrency | `tests/trip_races.test.mjs`, with a real connection for each person | Races that a single connection can't reproduce |
 | Edge Functions | Deno tests with a fake map service and fake message providers | Validation, limits, failures |
 | Integration | Flutter `integration_test` on a real Android phone, and on an emulator in CI, where they run again only if the emulator lost its connection | Key flows against the local stack |
 | Admin | Playwright | Roles, approvals, pricing, disputes |
@@ -42,7 +42,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | T-IDEM-3 | The same key with different input is rejected |
 | T-MATCH-1 | Only eligible drivers get offers; batches, radius and expiry follow the settings |
 | T-MATCH-2 | No drivers for 180 s ends as `no_drivers_found` |
-| T-MATCH-3 | A driver who cancels is excluded; the trip searches again, at most 3 times |
+| T-MATCH-3 | A driver who cancels is excluded; the trip searches again, and ends after the third driver who cancels |
 | T-MATCH-4 | An expired offer can't be accepted, even when the cron job is stopped |
 | T-FARE-1 | Fare, waiting, rounding and discount examples, including boundaries |
 | T-FARE-2 | Expired, used, altered or another user's quote is rejected |
@@ -156,7 +156,7 @@ Android integration tests run on every pull request, which is stricter than firs
 
 Branch protection requires one check, `All checks`. It passes only if every other job succeeded, because GitHub alone treats a skipped job as passing.
 
-Gates start with the code they test: the concurrency script and T-E2E-1 don't exist yet, and staging arrives in Phase 9.
+Gates start with the code they test: staging arrives in Phase 9.
 
 Coverage targets are 90% for `packages/domain` and 80% for other logic. Coverage is a guide; the catalogue above is the requirement.
 

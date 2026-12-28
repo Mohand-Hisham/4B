@@ -25,7 +25,7 @@ Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later 
 - A pull request with a deliberately failing test is blocked from merging by GitHub, then closed.
 - Secret and dependency scans run. Exact package versions are pinned.
 
-**Status:** built on `phase-0-foundation`. You asked for Phase 1 on 2026-12-26, before this branch was merged. Branch protection on `main` is on: it requires `All checks` on an up-to-date branch, for administrators too. CI has not run yet, because GitHub stops every job while the account has a billing issue (seen on 2026-12-26). Both phases need a passing run before they are merged.
+**Status:** built on `phase-0-foundation`. You asked for Phase 1 on 2026-12-26, before this branch was merged. Branch protection on `main` is on: it requires `All checks` on an up-to-date branch, for administrators too. GitHub stopped every CI job because of a billing issue on the account until 2026-12-28. Merged in pull request #1 on 2026-12-28, with every CI check passing.
 
 ## Phase 1: Identity
 
@@ -35,7 +35,7 @@ Status: approved on 2026-12-26. Phase 1.5 and the design rules were added later 
 
 **Mocked:** WhatsApp and SMS delivery.
 
-**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, approved on 2026-12-26. Not merged.
+**Status:** built on `phase-1-identity`, on top of `phase-0-foundation`, approved on 2026-12-26. Merged in pull request #2 on 2026-12-28, with every CI check passing.
 
 **Left for later:** inviting staff from the admin site and the screens for suspending people (Phase 8), CAPTCHA and real message providers (Phase 11), the real terms and privacy policy (Phase 11), a real support contact (Phase 11), and going back to the code screen after Android closes the app.
 
@@ -56,7 +56,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 - The existing tests still pass, including T-AUTH-1 to T-AUTH-3. Tests that check wording or layout change only where the design changes it, and the report lists each one.
 - You have compared both apps with the frames on a real phone.
 
-**Status:** built on `phase-1-5-design`, approved on 2026-12-26. Not merged. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone. CI has not run.
+**Status:** built on `phase-1-5-design`, approved on 2026-12-26. Merged in pull request #3 on 2026-12-28, with every CI check passing. The device tests passed for both apps on a real Android 15 phone on 2026-12-26. You compared the screens with the frames the same day and confirmed that they match. The support contact was added after that and hasn't been on the phone.
 
 ## Phase 2: Driver onboarding
 
@@ -66,7 +66,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 **Accept when** T-DOC-1 and T-DOC-2 pass, and a test driver goes from sign-up to approval through both apps.
 
-**Status:** built on `phase-2-driver-onboarding`, on top of `phase-1-5-design`, approved on 2026-12-27. Not merged, and CI has not run. The device tests passed for both apps on a real Android 15 phone on 2026-12-26: a new driver signs up, fills in everything and sends the application, with generated photos. Still open: the real camera, seeing the approval on the phone, and T-DES-1.
+**Status:** built on `phase-2-driver-onboarding`, on top of `phase-1-5-design`, approved on 2026-12-27. Merged in pull request #4 on 2026-12-28, with every CI check passing. The device tests passed for both apps on a real Android 15 phone on 2026-12-26: a new driver signs up, fills in everything and sends the application, with generated photos. Still open: the real camera, seeing the approval on the phone, and T-DES-1.
 
 **Added on your request:** the admin site can create test drivers, approved or waiting for review, where test numbers are on.
 
@@ -87,7 +87,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 **Accept when** T-FARE-1, T-FARE-2 and T-RLS-1 for saved places pass, manual location entry works with GPS denied, and no server key is found in the built apps.
 
-**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`. Waiting for your approval. Not merged, and CI has not run.
+**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`, approved on 2026-12-28. Merged in pull request #5 on 2026-12-28, with every CI check passing.
 
 **Results on 2026-12-27**, on this computer and one Android phone:
 
@@ -107,8 +107,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 **Mocked:** the prices and the service area are samples. New checkouts, CI and the API tests use made-up places and routes. Widget tests replace the map. The phone test loads the real map, and uses the map service that the local stack is set to.
 
 **Left for later**
-- Phase 4: using a quote, which must call `private.use_quote` inside the trip request.
-- Phase 5: the request button, minutes to pickup, recent places, and prices for a changed destination.
+- Phase 5: the request button (Phase 4 built the server side of it), minutes to pickup, recent places, and prices for a changed destination.
 - Phase 8: a map in the admin site, and changing prices and the service area there. Until then they are changed with SQL.
 - Phase 9: deleting old quotes.
 
@@ -117,6 +116,36 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 **Build:** state machine, matching, offers, idempotency and cancellation. Mostly server work, with the simulator.
 
 **Accept when** T-STATE-1 and T-STATE-2, T-CONC-1 and T-CONC-2, T-IDEM-1 and T-IDEM-3, and T-MATCH-1 to T-MATCH-4 pass.
+
+**Status:** built on `phase-4-trip-engine`, on top of `phase-3-maps-and-fares`, approved on 2026-12-28. Merged in pull request #6.
+
+**Results on 2026-12-28**, on this computer:
+
+| Check | Result |
+|---|---|
+| Database tests, on a database built from zero | 1,959 passed, 910 of them new |
+| API and race tests | 60 passed, 15 of them new |
+| T-CONC-1: 50 drivers, 100 times | one winner each time |
+| Everybody acting at once for 12 seconds | no deadlock, no wrong step |
+| Race tests with a row lock taken out on purpose | fail, as they should |
+| Security advisor | no warning |
+
+The apps didn't change, so nothing was run on a phone.
+
+**Mocked:** driver positions and test approvals are written with SQL in the simulator and the API tests, because going online arrives in Phase 5. The simulator uses a made-up route.
+
+**Left for later**
+- Phase 5: every screen, going online and reporting positions, live updates, `trip_locations`, the driver's photo and position for the rider, what a rider sees after a search ends, and a job that puts unseen drivers offline.
+- Phase 6: the debt limit and unconfirmed cash as reasons not to offer a trip, payments, the ledger and promo codes.
+- Phase 7: push messages for offers and changes.
+- Phase 8: the admin pages. `admin_cancel_trip` and `admin_complete_trip` exist on the server already.
+- Phase 9: deleting old trips, offers and idempotency keys, and an alert when the matching job stops or logs `matching_failed`.
+
+**Decided on 2026-12-28, after the first report**
+- The waiting fee is limited to 10 paid minutes. The length was picked during the build and is a setting.
+- If the driver who won a trip cancels, the drivers who lost it are asked again. Those who rejected it or didn't answer aren't.
+- An offer doesn't show the pickup address or point, although D19 does. The driver sees them after accepting.
+- A trip stores both addresses, and Cairo has districts, so an offer says "Downtown" and not "Greater Cairo". The 19 districts are samples with approximate centres.
 
 ## Phase 5: Live trip
 
@@ -170,7 +199,7 @@ No real passengers until every item is complete:
 - [ ] WhatsApp and SMS accounts, delivery tested on Egyptian networks, spending cap set
 - [ ] Real support contact in place of the placeholder
 - [ ] Test numbers off: `OTP_TEST_*` on the server and `TEST_*` on the admin site are not set
-- [ ] Real prices and the real service area approved and loaded, without the samples in `supabase/seed`
+- [ ] Real prices, the real service area and its districts approved and loaded, without the samples in `supabase/seed`
 - [ ] Map service: `MAPS_PROVIDER` not set, a production `GEOAPIFY_KEY`, a plan with enough credits, and an alert on usage. The free plan has 3,000 credits a day and 5 requests a second
 - [ ] Map tiles: decide whether OpenFreeMap, which has no guarantee, is good enough or 4B needs its own or paid tiles
 - [ ] SOS staffed, emergency numbers verified, response rehearsed

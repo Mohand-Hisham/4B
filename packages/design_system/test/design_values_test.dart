@@ -36,6 +36,7 @@ Map<String, Color> _roles(FourBColors c) => {
   'status/rating': c.rating,
   'map/land': c.mapLand,
   'map/road': c.mapRoad,
+  'map/road-edge': c.mapRoadEdge,
   'map/water': c.mapWater,
   'map/park': c.mapPark,
   'map/route': c.mapRoute,

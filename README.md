@@ -2,7 +2,7 @@
 
 A ride-hailing platform for Cairo: Flutter rider and driver apps, a Next.js admin dashboard and trip-sharing page, and a Supabase backend. It is a portfolio project built to production standards, and it must not carry real passengers yet.
 
-Phone sign-in, profiles, staff sign-in, driver onboarding, and place search, saved places and prices for riders exist so far. Nobody can request a trip yet. See the [roadmap](docs/ROADMAP.md) for progress and the [architecture](docs/ARCHITECTURE.md) for the design.
+Phone sign-in, profiles, staff sign-in, driver onboarding, place search, saved places and prices for riders, and the server side of trips exist so far. The apps can't request a trip yet. See the [roadmap](docs/ROADMAP.md) for progress and the [architecture](docs/ARCHITECTURE.md) for the design.
 
 ## Requirements
 
@@ -43,7 +43,9 @@ pnpm --filter @4b/admin dev         # or @4b/share; http://localhost:3000
 
 **Sign in to the admin site:** run `pnpm staff:add you@example.test super_admin`, which prints a password, then scan the QR code with an authenticator app.
 
-**Check a price:** sign in to the rider app, then allow location or choose **Enter pickup myself**. Choose a pickup and a destination by search or on the map, and the app shows the prices. Booking arrives in Phase 5. **Saved places** is in the Account tab.
+**Check a price:** sign in to the rider app, then allow location or choose **Enter pickup myself**. Choose a pickup and a destination by search or on the map, and the app shows the prices. The request button arrives in Phase 5. **Saved places** is in the Account tab.
+
+**Play a trip:** `pnpm trip:simulate` signs in a made-up rider and two drivers, plays two trips through the real API and prints each step. Nothing shows in the apps yet.
 
 **Create test drivers:** in the admin site, open **Drivers**, then **New test driver**. It makes a driver with a test number, and approves everything unless you untick that. You can add your own photos; the rest are placeholders. The page shows the number and code to sign in to the driver app. Each number gets one code a minute, in both apps together, so wait a minute first. It needs `TEST_PHONE_PREFIX` and `TEST_SIGN_IN_CODE`, which `pnpm db:start` writes to `apps/admin/.env.local`.
 

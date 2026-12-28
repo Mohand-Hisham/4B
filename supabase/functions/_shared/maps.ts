@@ -34,6 +34,13 @@ export interface MapsProvider {
 /** Answers that miss a part because something failed. They are used once and not kept. */
 export const incomplete = new WeakSet<object>();
 
+/** Close enough for the size of a city. */
+export function metersBetween(a: Point, b: Point): number {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos((a.lat + b.lat) / 2 * rad);
+  return Math.hypot(x, (b.lat - a.lat) * rad) * 6371000;
+}
+
 export function readPoint(value: unknown): Point | null {
   const { lat, lon } = (value ?? {}) as Record<string, unknown>;
   return typeof lat === "number" && typeof lon === "number" && Math.abs(lat) <= 90 &&
