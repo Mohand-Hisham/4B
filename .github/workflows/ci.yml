@@ -48,7 +48,7 @@ jobs:
   android:
     name: Android (${{ matrix.app }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -88,12 +88,14 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Sign in, register and switch language on an emulator
-        timeout-minutes: 25
+        timeout-minutes: 45
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
+          # With the default, Android ran out of memory and closed other apps.
+          ram-size: 4096M
           disable-animations: true
           script: sh tool/device_test.sh ${{ matrix.app }}
 

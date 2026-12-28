@@ -19,7 +19,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | Database | pgTAP through `supabase test db` | Constraints, functions, RLS, grants |
 | Concurrency | Node script with many real connections | Races that a single connection can't reproduce |
 | Edge Functions | Deno tests with a fake map service and fake message providers | Validation, limits, failures |
-| Integration | Flutter `integration_test` on a real Android phone, and on an emulator in CI | Key flows against the local stack |
+| Integration | Flutter `integration_test` on a real Android phone, and on an emulator in CI, where they run again only if the emulator lost its connection | Key flows against the local stack |
 | Admin | Playwright | Roles, approvals, pricing, disputes |
 | End to end | Trip simulator with a simulated rider and driver | A full trip through the real API |
 
