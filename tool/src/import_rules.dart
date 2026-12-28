@@ -59,6 +59,14 @@ List<String> checkImports(String path, String source) {
     if (isSupabase && inPackage != 'data') {
       reject('only packages/data may import Supabase');
     }
+    if (const {
+          'maplibre_gl',
+          'maplibre_gl_platform_interface',
+          'geolocator',
+        }.contains(package) &&
+        inPackage != 'maps') {
+      reject('only packages/maps may import the map and location libraries');
+    }
     if ((pureDart || isDomain) &&
         (isUi || (package?.startsWith('flutter') ?? false))) {
       reject('domain and core must not import Flutter');

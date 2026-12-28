@@ -54,16 +54,19 @@ export type Database = {
         Args: { reason: string; status: string; user_id: string };
         Returns: undefined;
       };
+      delete_place: { Args: { id: string }; Returns: Json };
       discard_login_code: {
         Args: { code: string; phone: string };
         Returns: undefined;
       };
       get_account: { Args: Record<PropertyKey, never>; Returns: Json };
       get_driver_setup: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_saved_places: { Args: Record<PropertyKey, never>; Returns: Json };
       issue_login_code: {
         Args: { phone: string; test_code: string; token: string };
         Returns: string;
       };
+      points_in_area: { Args: { points: Json }; Returns: Json };
       redeem_login_code: {
         Args: { code: string; phone: string };
         Returns: Json;
@@ -91,6 +94,30 @@ export type Database = {
         Args: { area: string; date_of_birth: string; full_name: string };
         Returns: Json;
       };
+      save_place: {
+        Args: {
+          address: string;
+          id: string;
+          kind: string;
+          lat: number;
+          lon: number;
+          name: string;
+          place_id: string;
+        };
+        Returns: Json;
+      };
+      save_quotes: {
+        Args: {
+          destination_lat: number;
+          destination_lon: number;
+          distance_m: number;
+          duration_s: number;
+          pickup_lat: number;
+          pickup_lon: number;
+          rider_id: string;
+        };
+        Returns: Json;
+      };
       save_vehicle: {
         Args: {
           colour: string;
@@ -102,6 +129,19 @@ export type Database = {
         Returns: Json;
       };
       start_document_upload: { Args: { kind: string }; Returns: Json };
+      start_place_search: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
+      start_quote: {
+        Args: {
+          destination_lat: number;
+          destination_lon: number;
+          pickup_lat: number;
+          pickup_lon: number;
+        };
+        Returns: string;
+      };
       submit_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {

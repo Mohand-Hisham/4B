@@ -9,17 +9,17 @@ import 'tokens.dart';
 /// Looks like a text field, but opens a list or a calendar.
 class PickerField extends StatelessWidget {
   const PickerField({
-    required this.label,
     required this.icon,
     required this.placeholder,
     required this.onTap,
+    this.label,
     this.value,
     this.helper,
     this.error,
     super.key,
   });
 
-  final String label;
+  final String? label;
   final IconData icon;
   final String placeholder;
   final String? value;
@@ -41,8 +41,10 @@ class PickerField extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(label, style: text.labelMedium),
-                const SizedBox(height: FourBSpacing.s8),
+                if (label case final label?) ...[
+                  Text(label, style: text.labelMedium),
+                  const SizedBox(height: FourBSpacing.s8),
+                ],
                 Material(
                   color: colors.surfaceField,
                   shape: RoundedRectangleBorder(
@@ -66,7 +68,14 @@ class PickerField extends StatelessWidget {
                         child: Row(
                           spacing: FourBSpacing.s12,
                           children: [
-                            Icon(icon, size: 20, color: colors.textSecondary),
+                            Icon(
+                              icon,
+                              size: 20,
+                              // The search field on home has no label.
+                              color: label == null
+                                  ? colors.textPrimary
+                                  : colors.textSecondary,
+                            ),
                             Expanded(
                               child: Text(
                                 value ?? placeholder,

@@ -1,6 +1,6 @@
 # 4B: Test Plan
 
-Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff. Phase 2 adds T-DOC-1, T-DOC-2, the driver part of T-ADM-1, and the driver pages of the admin site in Playwright. T-DOC-2 tests the rule that going online will use, because going online itself arrives in Phase 5.
+Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff. Phase 2 adds T-DOC-1, T-DOC-2, the driver part of T-ADM-1, and the driver pages of the admin site in Playwright. T-DOC-2 tests the rule that going online will use, because going online itself arrives in Phase 5. Phase 3 adds T-FARE-1, T-FARE-2, T-RLS-1 to T-RLS-4 for its tables, and the rider app's part of T-LOC-1: denied, turned off, vague and old positions. T-FARE-2 tests the function that a trip request will use, because requesting arrives in Phase 4. T-MAP-1 searches the built apps for the key and for the map service's address (`sh tool/scan.sh app`), and checks errors and logs in the function tests. `FourBMap` itself has no automated widget test, because the map needs a real device; the phone test opens it.
 
 ## 1. Rules
 
@@ -18,7 +18,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | Widget | `flutter test` | Screens in Arabic and English, errors, large text |
 | Database | pgTAP through `supabase test db` | Constraints, functions, RLS, grants |
 | Concurrency | Node script with many real connections | Races that a single connection can't reproduce |
-| Edge Functions | Deno tests with fake Google and message providers | Validation, limits, failures |
+| Edge Functions | Deno tests with a fake map service and fake message providers | Validation, limits, failures |
 | Integration | Flutter `integration_test` on a real Android phone, and on an emulator in CI | Key flows against the local stack |
 | Admin | Playwright | Roles, approvals, pricing, disputes |
 | End to end | Trip simulator with a simulated rider and driver | A full trip through the real API |
@@ -54,6 +54,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | T-AUTH-2 | Tokens are absent from logs and plain storage |
 | T-AUTH-3 | Suspended users and revoked staff lose access |
 | T-DOC-1 | Documents can't be opened by others, and links expire |
+| T-MAP-1 | The key of the map service is absent from the built apps, the logs and every answer to an app |
 | T-DOC-2 | Unapproved drivers, vehicle changes waiting for review and expired documents block going online. Rejected drivers can't resubmit; staff can change that decision |
 | T-LOC-1 | Denied, disabled, stale and implausible GPS are handled |
 | T-LOC-2 | No position is shared before or after the trip |
@@ -81,7 +82,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | QLT-2 | 1.5 onwards | T-DES-1 |
 | ACC-6 | 1.5 | T-UI-1, T-DES-1 |
 | ACC-7 | 7 | New test for the setting |
-| RID-13 | 3 | T-RLS-1, T-UI-1 |
+| RID-13 | 3 | T-RLS-1, T-UI-1, T-DES-1 |
 | RID-14, DRV-11 | 8 | T-RLS-1, T-ADM-1 |
 | DRV-12 | 5 | New test for the setting |
 | ACC-4 | 9 | T-DEL-1 |
@@ -121,7 +122,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | ADM-2, ADM-3, ADM-4, ADM-5, ADM-6 | 8 | T-ADM-1 |
 | ADM-7 | 1, 8 | T-RLS-3, T-AUTH-3 |
 | SEC-1 | 1 onwards | T-RLS-1, T-RLS-2, T-RLS-3, T-RLS-4 |
-| SEC-2 | 0 onwards | T-AUTH-2, secret scan |
+| SEC-2 | 0 onwards | T-AUTH-2, T-MAP-1, secret scan |
 | SEC-3 | 1, 3, 4 | T-AUTH-1, T-FARE-2, T-IDEM-3 |
 | SEC-4 | 2 | T-DOC-1 |
 | SEC-5 | 5 | T-LOC-2, T-RLS-5 |
@@ -161,6 +162,8 @@ Coverage targets are 90% for `packages/domain` and 80% for other logic. Coverage
 
 ## 7. Not proven by automated tests
 
+Widget tests replace the map with a plain box, because the real one needs a phone. Its colours are tested as data.
+
 The screen comparison in T-DES-1 is done by eye. Only its check of theme values is automated.
 
-Real GPS and battery use, maker-specific Android background limits, WhatsApp and SMS delivery in Egypt, Google fare accuracy in Cairo traffic, and staff response to SOS. These need the field checks in Phases 5, 9 and 11.
+Real GPS and battery use, maker-specific Android background limits, WhatsApp and SMS delivery in Egypt, how close the routes and times of Geoapify come to real Cairo traffic, search quality in Arabic, whether OpenFreeMap keeps working (it promises nothing), and staff response to SOS. These need the field checks in Phases 5, 9 and 11.

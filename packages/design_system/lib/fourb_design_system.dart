@@ -1,6 +1,8 @@
 export 'src/environment_banner.dart';
 export 'src/fields.dart';
+export 'src/map_marker.dart';
 export 'src/map_picture.dart';
+export 'src/map_sheet.dart';
 export 'src/page.dart';
 export 'src/pickers.dart';
 export 'src/rows.dart';
@@ -8,3 +10,4 @@ export 'src/status.dart';
 export 'src/status_view.dart';
 export 'src/theme.dart';
 export 'src/tokens.dart';
+export 'src/vehicle_option.dart';

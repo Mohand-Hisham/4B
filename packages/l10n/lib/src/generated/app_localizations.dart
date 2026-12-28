@@ -113,12 +113,6 @@ abstract class AppLocalizations {
   /// **'Your way across Cairo'**
   String get riderHomeTitle;
 
-  /// Text on the rider's placeholder home screen
-  ///
-  /// In en, this message translates to:
-  /// **'We\'re still getting the road ready. Booking a trip will start here.'**
-  String get riderHomeBody;
-
   /// Heading on the driver's placeholder home screen
   ///
   /// In en, this message translates to:
@@ -242,7 +236,7 @@ abstract class AppLocalizations {
   /// First section of the privacy policy
   ///
   /// In en, this message translates to:
-  /// **'Your phone number, your name and the fact that you agreed. For drivers, also your date of birth, your area, your vehicle and your documents.'**
+  /// **'Your phone number, your name and the fact that you agreed. For drivers, also your date of birth, your area, your vehicle and your documents. For riders, also the places you save, and the start and end of trips you ask a price for.'**
   String get privacySavedBody;
 
   /// Heading in the privacy policy
@@ -1384,6 +1378,486 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your application has changed. Go back and check it.'**
   String get errorOutOfDate;
+
+  /// Read aloud for a map
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapLabel;
+
+  /// List of map data sources
+  ///
+  /// In en, this message translates to:
+  /// **'Where the map comes from'**
+  String get mapSourcesTitle;
+
+  /// Location permission
+  ///
+  /// In en, this message translates to:
+  /// **'Find your pickup point'**
+  String get locationTitle;
+
+  /// Location permission
+  ///
+  /// In en, this message translates to:
+  /// **'Your location helps us place your pickup on the map. You can also search or drop a pin.'**
+  String get locationBody;
+
+  /// Location permission
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location'**
+  String get allowLocation;
+
+  /// Location permission
+  ///
+  /// In en, this message translates to:
+  /// **'Enter pickup myself'**
+  String get enterPickupMyself;
+
+  /// Round button on a map
+  ///
+  /// In en, this message translates to:
+  /// **'Show my location'**
+  String get showMyLocation;
+
+  /// Row when choosing a pickup
+  ///
+  /// In en, this message translates to:
+  /// **'Use my location'**
+  String get useMyLocation;
+
+  /// Pickup field while the phone looks for its position
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get findingLocation;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get locationOffTitle;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location in your phone\'s settings, or search for your pickup instead.'**
+  String get locationOffBody;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'4B can\'t use your location'**
+  String get locationBlockedTitle;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location for 4B in your phone\'s settings, or search for your pickup instead.'**
+  String get locationBlockedBody;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find you'**
+  String get locationNotFoundTitle;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Try again near a window or outside, or search for your pickup instead.'**
+  String get locationNotFoundBody;
+
+  /// Sheet button
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// Sheet button
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// Rider home
+  ///
+  /// In en, this message translates to:
+  /// **'Where are you going, {name}?'**
+  String whereTo(String name);
+
+  /// Search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place or address'**
+  String get searchPlaceHint;
+
+  /// Page title
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your ride'**
+  String get planTitle;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup'**
+  String get pickup;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get destination;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Pick on the map'**
+  String get pickOnMap;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'See prices'**
+  String get seePrices;
+
+  /// Search results
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get searching;
+
+  /// Search results
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found. Try another name, or pick on the map.'**
+  String get noPlacesFound;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Is this the right place?'**
+  String get confirmPlaceTitle;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Is this your pickup point?'**
+  String get confirmPickupTitle;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to change it.'**
+  String get moveMapHint;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Set destination'**
+  String get setDestination;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Set pickup'**
+  String get setPickup;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Use this place'**
+  String get usePlace;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Search instead'**
+  String get searchInstead;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Finding the address…'**
+  String get findingAddress;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find the address. You can still use this point.'**
+  String get addressNotFound;
+
+  /// Name of a place without an address
+  ///
+  /// In en, this message translates to:
+  /// **'Pin on the map'**
+  String get pinnedPlace;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t go there yet'**
+  String get outsideTitle;
+
+  /// Map sheet
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t pick up there yet'**
+  String get outsidePickupTitle;
+
+  /// Under a place name
+  ///
+  /// In en, this message translates to:
+  /// **'Outside our Cairo service area'**
+  String get outsideArea;
+
+  /// Notice
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a destination inside Cairo.'**
+  String get outsideDestinationNotice;
+
+  /// Notice
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a pickup inside Cairo.'**
+  String get outsidePickupNotice;
+
+  /// Notice
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a place inside Cairo.'**
+  String get outsidePlaceNotice;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another place'**
+  String get chooseAnotherPlace;
+
+  /// Page title
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a ride'**
+  String get chooseRide;
+
+  /// Ride option
+  ///
+  /// In en, this message translates to:
+  /// **'Economy'**
+  String get rideEconomy;
+
+  /// Ride option
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort'**
+  String get rideComfort;
+
+  /// Ride option
+  ///
+  /// In en, this message translates to:
+  /// **'Motorbike'**
+  String get rideMotorbike;
+
+  /// Ride option
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 seat} other{{count} seats}}'**
+  String seats(int count);
+
+  /// An amount of money
+  ///
+  /// In en, this message translates to:
+  /// **'EGP {amount}'**
+  String price(String amount);
+
+  /// Ride options
+  ///
+  /// In en, this message translates to:
+  /// **'Getting prices…'**
+  String get loadingPrices;
+
+  /// Notice
+  ///
+  /// In en, this message translates to:
+  /// **'These are test prices. You can\'t request a ride yet.'**
+  String get testPrices;
+
+  /// Notice
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Prices are held for 1 minute. These have run out.} other{Prices are held for {minutes} minutes. These have run out.}}'**
+  String pricesExpired(int minutes);
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Get new prices'**
+  String get getNewPrices;
+
+  /// Ride options
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t get the prices'**
+  String get pricesErrorTitle;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Change places'**
+  String get changePlaces;
+
+  /// Page title and Account row
+  ///
+  /// In en, this message translates to:
+  /// **'Saved places'**
+  String get savedPlaces;
+
+  /// Saved places
+  ///
+  /// In en, this message translates to:
+  /// **'Save home, work and other places you go to often.'**
+  String get savedPlacesEmpty;
+
+  /// Read aloud while loading
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your places'**
+  String get savedPlacesLoading;
+
+  /// Button and page title
+  ///
+  /// In en, this message translates to:
+  /// **'Add a place'**
+  String get addPlace;
+
+  /// Page title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit place'**
+  String get editPlace;
+
+  /// Saved place
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get placeHome;
+
+  /// Saved place
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get placeWork;
+
+  /// Saved place
+  ///
+  /// In en, this message translates to:
+  /// **'Another place'**
+  String get placeOther;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get placeNameLabel;
+
+  /// Field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Gym, for example'**
+  String get placeNameHint;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name with 1 to 40 characters.'**
+  String get placeNameInvalid;
+
+  /// Field label
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLabel;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the address.'**
+  String get addressMissing;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Save place'**
+  String get savePlace;
+
+  /// Button while a place is being saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get saving;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Delete place'**
+  String get deletePlace;
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deletePlaceTitle(String name);
+
+  /// Sheet
+  ///
+  /// In en, this message translates to:
+  /// **'You can add it again later.'**
+  String get deletePlaceBody;
+
+  /// Button
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepPlace;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'Your pickup and destination are almost the same place. Choose a different pickup or destination.'**
+  String get errorPlacesTooClose;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find a route between these places.'**
+  String get errorNoRoute;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'There are no prices for this trip right now.'**
+  String get errorNoPrices;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'You have saved as many places as you can. Delete one first.'**
+  String get errorPlaceLimit;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'This place is no longer saved.'**
+  String get errorPlaceNotFound;
+
+  /// Error
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t working right now. Try again in a moment.'**
+  String get errorUnavailable;
 }
 
 class _AppLocalizationsDelegate

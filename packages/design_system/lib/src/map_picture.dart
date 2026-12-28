@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'map_marker.dart';
 import 'tokens.dart';
 
 /// A drawing of Cairo for screens that need no real map: a route with place
@@ -138,16 +139,8 @@ class _MapPainter extends CustomPainter {
 
     final labels = this.labels;
     if (labels == null) {
-      const position = Offset(148, 274);
-      canvas
-        ..drawCircle(
-          position,
-          24,
-          Paint()..color = colors.mapRoute.withValues(alpha: 0.2),
-        )
-        ..drawCircle(position, 11, Paint()..color = colors.surfaceSheet)
-        ..drawCircle(position, 8, Paint()..color = colors.mapRoute)
-        ..restore();
+      MapMarker.position.paint(canvas, const Offset(148, 274), colors);
+      canvas.restore();
       return;
     }
 
@@ -161,21 +154,8 @@ class _MapPainter extends CustomPainter {
         ..strokeWidth = 6
         ..strokeJoin = StrokeJoin.round,
     );
-    final edge = Paint()..color = colors.surfaceSheet;
-    canvas
-      ..drawCircle(pickup, 13, edge)
-      ..drawCircle(pickup, 11, Paint()..color = colors.mapPickup)
-      ..drawCircle(pickup, 4, edge);
-    void square(double side, double radius, Paint paint) => canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromCenter(center: destination, width: side, height: side),
-        Radius.circular(radius),
-      ),
-      paint,
-    );
-    square(26, 8, edge);
-    square(22, 6, Paint()..color = colors.mapRoute);
-    square(8, 2, edge);
+    MapMarker.pickup.paint(canvas, pickup, colors);
+    MapMarker.destination.paint(canvas, destination, colors);
 
     for (final (label, center) in labels) {
       final painter = TextPainter(

@@ -89,7 +89,7 @@ Readex Pro in every style, for Latin and Arabic. The font is bundled with the ap
 | Card | 2 down | 8 | ink/900 at 8% | black at 30% |
 | Sheet | 4 up | 24 | ink/900 at 12% | black at 50% |
 
-Flutter spreads a shadow slightly further, so the sheet uses a blur of 20 there. The card shadow is not in the code until a screen needs it.
+Flutter spreads a shadow slightly further, so the sheet uses a blur of 20 there. The card shadow keeps its blur of 8, and is on the round buttons over the map.
 
 ## 4. Components
 
@@ -189,6 +189,23 @@ A row, button or sentence for something that isn't built yet is left out, not sh
 
 **Screens without a frame**, built from the same components: the list of areas and the choice between camera and photos (bottom sheets), the calendar (Flutter's own, in 4B colours), and an expired document in D42. These home screens use the layout of D11: "We're checking your vehicle", "We couldn't approve your vehicle", "A document needs your attention", and "We're checking your documents" for an approved driver whose expired document has a replacement waiting.
 
+### Differences from the frames in Phase 3
+
+- **All maps:** these are real maps in the map roles, so they show more streets and names than the frames. They leave out shops, buildings and road shields. A line at the lower edge names the sources of the map, which their licences require. It opens a list with links. However long the sheet is, room for the back button and the credits stays free above it, and the sheet scrolls.
+- **Location permission:** appears until the rider answers once, and has no navigation bar.
+- **Home:** the navigation bar has no Trips tab until Phase 5. The sheet shows up to three saved places, and none until some are saved.
+- **Plan your ride:** saved places show as quick choices before anything is typed. The pickup has a "Use my location" row. "See prices" appears once both places are set. Every result has the pin icon, because recent places aren't kept yet.
+- **Confirm destination and outside the area:** the pin stays in the middle and the map moves under it, so the same screen also picks a place on the map. In the frames the pin is off-centre.
+- **Choose a ride:** shows only the seats, as you decided; the minutes to pickup arrive in Phase 5. The promo code row arrives in Phase 6 and the request button in Phase 5. A notice says that these are test prices.
+
+**Screens without a frame**, built from the same components, as you decided on 2026-12-27:
+
+- Bottom sheets: location turned off, location blocked, position not found, delete a saved place, and the sources of the map.
+- The confirm screen for a pickup and for a saved place, also outside the area.
+- Prices loading, not available, and run out after 5 minutes.
+- Add, edit and find a saved place, and the empty list.
+- Search results loading, empty and failed.
+
 ## 6. Added by the design
 
 These were not in the PRD before the design. They are now requirements.
@@ -210,7 +227,7 @@ These were not in the PRD before the design. They are now requirements.
 |---|---|---|
 | 1 | The driver setup has no criminal record document, but SECURITY.md lists one. Is it needed? **Answered 2026-12-26: yes.** Drivers upload one. Its frame is D46 | Phase 2 |
 | 2 | "Contact support" needs a real address or number. For now it uses the placeholder `support@example.com`, as you asked, and public builds hide it | Phase 11 |
-| 3 | Ride options show minutes to pickup, and trips show minutes left. Nothing in the backend calculates either. A rough figure from distance is free; an accurate one needs paid Google calls | Phases 3 and 5 |
+| 3 | Ride options show minutes to pickup, and trips show minutes left. Nothing in the backend calculates either. A rough figure from distance is free; an accurate one needs a call to the map service for each driver. **Answered 2026-12-27 for ride options:** they show only the seats, and Phase 5 adds the minutes to pickup | Phase 5 |
 | 4 | "Share with Mona" and "Tell my trusted contacts" imply that 4B sends the message. That needs a paid provider. The alternative opens the phone's own messaging app | Phase 7 |
 | 5 | D07 has no field for the vehicle's year, which the database plans to store and Comfort's "newer model" needs. Add the field? **Answered 2026-12-26: yes.** The vehicle form gets a year field | Phase 2 |
 | 6 | D38 shows a driver the exact addresses of a finished trip. The privacy rules hide them after the trip, so it will show area names, like D37, unless you decide otherwise | Phase 6 |
@@ -222,7 +239,7 @@ These were not in the PRD before the design. They are now requirements.
 
 - Phase 1.5: loading, invalid phone number, missing name or consent, too many requests. Built from the same components.
 - Phase 2: see [the differences above](#differences-from-the-frames-in-phase-2).
-- Phase 3: location turned off, price couldn't load, pickup outside the area, add or edit a place.
+- Phase 3: see [the differences above](#differences-from-the-frames-in-phase-3).
 - Phase 5: rider cancelled (driver app), driver cancelled and searching again, driver "last seen", waiting fee running, rider temporarily blocked.
 - Phase 6: rejected promo code, waiting fee on the receipt.
 - Phase 7: add or edit a contact, notification permission.

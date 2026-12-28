@@ -19,9 +19,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get riderHomeTitle => 'طريقك في القاهرة';
 
   @override
-  String get riderHomeBody => 'لسه بنجهّز الطريق. حجز مشوارك هيبدأ من هنا.';
-
-  @override
   String get driverHomeTitle => 'أهلًا بيك يا كابتن';
 
   @override
@@ -85,7 +82,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacySavedBody =>
-      'رقم موبايلك واسمك وموافقتك. ولو إنت كابتن، كمان تاريخ ميلادك ومنطقتك وعربيتك وأوراقك.';
+      'رقم موبايلك واسمك وموافقتك. ولو إنت كابتن، كمان تاريخ ميلادك ومنطقتك وعربيتك وأوراقك. ولو إنت راكب، كمان الأماكن اللي بتحفظها، وبداية ونهاية أي رحلة بتسأل عن سعرها.';
 
   @override
   String get privacyUse => 'بنستخدمه في إيه';
@@ -723,4 +720,277 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorOutOfDate => 'طلبك اتغيّر. ارجع وراجعه.';
+
+  @override
+  String get mapLabel => 'خريطة';
+
+  @override
+  String get mapSourcesTitle => 'مصادر الخريطة';
+
+  @override
+  String get locationTitle => 'حدد مكان ركوبك';
+
+  @override
+  String get locationBody =>
+      'مكانك بيساعدنا نحدد نقطة الركوب على الخريطة. وتقدر كمان تدوّر أو تحط علامة بنفسك.';
+
+  @override
+  String get allowLocation => 'اسمح بالموقع';
+
+  @override
+  String get enterPickupMyself => 'هحدد مكان الركوب بنفسي';
+
+  @override
+  String get showMyLocation => 'وريني مكاني';
+
+  @override
+  String get useMyLocation => 'استخدم مكاني';
+
+  @override
+  String get findingLocation => 'بندوّر على مكانك…';
+
+  @override
+  String get locationOffTitle => 'الموقع مقفول';
+
+  @override
+  String get locationOffBody =>
+      'افتح الموقع من إعدادات الموبايل، أو دوّر على مكان الركوب بنفسك.';
+
+  @override
+  String get locationBlockedTitle => '4B مش مسموح له يستخدم موقعك';
+
+  @override
+  String get locationBlockedBody =>
+      'اسمح لـ 4B بالموقع من إعدادات الموبايل، أو دوّر على مكان الركوب بنفسك.';
+
+  @override
+  String get locationNotFoundTitle => 'ماعرفناش نحدد مكانك';
+
+  @override
+  String get locationNotFoundBody =>
+      'جرّب تاني جنب شباك أو بره، أو دوّر على مكان الركوب بنفسك.';
+
+  @override
+  String get openSettings => 'افتح الإعدادات';
+
+  @override
+  String get notNow => 'مش دلوقتي';
+
+  @override
+  String whereTo(String name) {
+    return 'على فين يا $name؟';
+  }
+
+  @override
+  String get searchPlaceHint => 'دوّر على مكان أو عنوان';
+
+  @override
+  String get planTitle => 'خطّط رحلتك';
+
+  @override
+  String get pickup => 'مكان الركوب';
+
+  @override
+  String get destination => 'الوجهة';
+
+  @override
+  String get pickOnMap => 'اختار من الخريطة';
+
+  @override
+  String get seePrices => 'شوف الأسعار';
+
+  @override
+  String get searching => 'بندوّر…';
+
+  @override
+  String get noPlacesFound => 'مفيش نتايج. جرّب اسم تاني، أو اختار من الخريطة.';
+
+  @override
+  String get confirmPlaceTitle => 'هو ده المكان؟';
+
+  @override
+  String get confirmPickupTitle => 'هو ده مكان الركوب؟';
+
+  @override
+  String get moveMapHint => 'حرّك الخريطة عشان تغيّره.';
+
+  @override
+  String get setDestination => 'حدد الوجهة';
+
+  @override
+  String get setPickup => 'حدد مكان الركوب';
+
+  @override
+  String get usePlace => 'استخدم المكان ده';
+
+  @override
+  String get searchInstead => 'دوّر بدل كده';
+
+  @override
+  String get findingAddress => 'بندوّر على العنوان…';
+
+  @override
+  String get addressNotFound =>
+      'ماعرفناش نلاقي العنوان. تقدر تستخدم النقطة دي برضه.';
+
+  @override
+  String get pinnedPlace => 'علامة على الخريطة';
+
+  @override
+  String get outsideTitle => 'لسه ما بنوصلش هناك';
+
+  @override
+  String get outsidePickupTitle => 'لسه ما بناخدش ركاب من هناك';
+
+  @override
+  String get outsideArea => 'بره منطقة خدمتنا في القاهرة';
+
+  @override
+  String get outsideDestinationNotice => 'اختار وجهة جوه القاهرة.';
+
+  @override
+  String get outsidePickupNotice => 'اختار مكان ركوب جوه القاهرة.';
+
+  @override
+  String get outsidePlaceNotice => 'اختار مكان جوه القاهرة.';
+
+  @override
+  String get chooseAnotherPlace => 'اختار مكان تاني';
+
+  @override
+  String get chooseRide => 'اختار رحلتك';
+
+  @override
+  String get rideEconomy => 'اقتصادي';
+
+  @override
+  String get rideComfort => 'مريح';
+
+  @override
+  String get rideMotorbike => 'موتوسيكل';
+
+  @override
+  String seats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كرسي',
+      few: '$count كراسي',
+      two: 'كرسيين',
+      one: 'كرسي واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String price(String amount) {
+    return '$amount جنيه';
+  }
+
+  @override
+  String get loadingPrices => 'بنجيب الأسعار…';
+
+  @override
+  String get testPrices => 'دي أسعار تجريبية. لسه مش ممكن تطلب رحلة.';
+
+  @override
+  String pricesExpired(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'الأسعار بتفضل ثابتة $minutes دقيقة، والوقت خلص.',
+      few: 'الأسعار بتفضل ثابتة $minutes دقايق، والوقت خلص.',
+      two: 'الأسعار بتفضل ثابتة دقيقتين، والوقت خلص.',
+      one: 'الأسعار بتفضل ثابتة دقيقة واحدة، والوقت خلص.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get getNewPrices => 'هات أسعار جديدة';
+
+  @override
+  String get pricesErrorTitle => 'ماعرفناش نجيب الأسعار';
+
+  @override
+  String get changePlaces => 'غيّر الأماكن';
+
+  @override
+  String get savedPlaces => 'الأماكن المحفوظة';
+
+  @override
+  String get savedPlacesEmpty =>
+      'احفظ البيت والشغل والأماكن اللي بتروحها كتير.';
+
+  @override
+  String get savedPlacesLoading => 'بنجيب أماكنك';
+
+  @override
+  String get addPlace => 'ضيف مكان';
+
+  @override
+  String get editPlace => 'تعديل المكان';
+
+  @override
+  String get placeHome => 'البيت';
+
+  @override
+  String get placeWork => 'الشغل';
+
+  @override
+  String get placeOther => 'مكان تاني';
+
+  @override
+  String get placeNameLabel => 'الاسم';
+
+  @override
+  String get placeNameHint => 'الجيم مثلًا';
+
+  @override
+  String get placeNameInvalid => 'اكتب اسم من حرف لـ 40 حرف.';
+
+  @override
+  String get addressLabel => 'العنوان';
+
+  @override
+  String get addressMissing => 'اختار العنوان.';
+
+  @override
+  String get savePlace => 'احفظ المكان';
+
+  @override
+  String get saving => 'بنحفظ…';
+
+  @override
+  String get deletePlace => 'امسح المكان';
+
+  @override
+  String deletePlaceTitle(String name) {
+    return 'تمسح $name؟';
+  }
+
+  @override
+  String get deletePlaceBody => 'تقدر تضيفه تاني بعدين.';
+
+  @override
+  String get keepPlace => 'خلّيه محفوظ';
+
+  @override
+  String get errorPlacesTooClose =>
+      'مكان الركوب والوجهة تقريبًا نفس المكان. اختار مكان تاني.';
+
+  @override
+  String get errorNoRoute => 'ما لقيناش طريق بين المكانين دول.';
+
+  @override
+  String get errorNoPrices => 'مفيش أسعار للرحلة دي دلوقتي.';
+
+  @override
+  String get errorPlaceLimit => 'وصلت لأقصى عدد أماكن. امسح واحد الأول.';
+
+  @override
+  String get errorPlaceNotFound => 'المكان ده مابقاش محفوظ.';
+
+  @override
+  String get errorUnavailable => 'الخدمة مش شغالة دلوقتي. جرّب تاني بعد شوية.';
 }

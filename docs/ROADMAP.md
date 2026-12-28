@@ -79,11 +79,38 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 ## Phase 3: Maps and fares
 
-**Needs from you:** a Google Cloud project with billing, restricted keys and a budget alert.
+**Needs from you:** a free Geoapify key, for real places and routes. Without one, the local stack uses made-up places.
+
+**Decided on 2026-12-27:** no Google Maps, so no billing account is needed. The map is MapLibre with OpenFreeMap tiles. Search, addresses and routes come from Geoapify, called only from the server. Ride options show only the seats for now, and screens without a frame are built from existing parts.
 
 **Build:** maps in the 4B colours, location permission, rider home, place search, saved places, service area, versioned pricing, quotes and the ride options.
 
 **Accept when** T-FARE-1, T-FARE-2 and T-RLS-1 for saved places pass, manual location entry works with GPS denied, and no server key is found in the built apps.
+
+**Status:** built on `phase-3-maps-and-fares`, on top of `phase-2-driver-onboarding`. Waiting for your approval. Not merged, and CI has not run.
+
+**Results on 2026-12-27**, on this computer and one Android phone:
+
+| Check | Result |
+|---|---|
+| Database tests, on a database built from zero | 1,049 passed |
+| Edge Function tests | 42 passed |
+| API tests | 45 passed |
+| App and package tests | 279 passed |
+| Admin site in a browser | 35 passed |
+| Rider test on a phone, with the real map, search and prices, and no location | passed |
+| No server key in the rider and driver apps (T-MAP-1) | passed, in debug builds |
+| Secret and dependency scans | nothing found |
+
+**T-DES-1:** the location, plan, confirm, home and saved places screens were compared with their frames on the phone, some in dark and some in Arabic. **Not checked on a phone:** the location prompt and the rider's own position, the outside-area screen, and moving the map by hand.
+
+**Mocked:** the prices and the service area are samples. New checkouts, CI and the API tests use made-up places and routes. Widget tests replace the map. The phone test loads the real map, and uses the map service that the local stack is set to.
+
+**Left for later**
+- Phase 4: using a quote, which must call `private.use_quote` inside the trip request.
+- Phase 5: the request button, minutes to pickup, recent places, and prices for a changed destination.
+- Phase 8: a map in the admin site, and changing prices and the service area there. Until then they are changed with SQL.
+- Phase 9: deleting old quotes.
 
 ## Phase 4: Trip engine
 
@@ -143,7 +170,9 @@ No real passengers until every item is complete:
 - [ ] WhatsApp and SMS accounts, delivery tested on Egyptian networks, spending cap set
 - [ ] Real support contact in place of the placeholder
 - [ ] Test numbers off: `OTP_TEST_*` on the server and `TEST_*` on the admin site are not set
-- [ ] Real prices approved
+- [ ] Real prices and the real service area approved and loaded, without the samples in `supabase/seed`
+- [ ] Map service: `MAPS_PROVIDER` not set, a production `GEOAPIFY_KEY`, a plan with enough credits, and an alert on usage. The free plan has 3,000 credits a day and 5 requests a second
+- [ ] Map tiles: decide whether OpenFreeMap, which has no guarantee, is good enough or 4B needs its own or paid tiles
 - [ ] SOS staffed, emergency numbers verified, response rehearsed
 - [ ] Independent security test
 - [ ] On-call contact and incident plan

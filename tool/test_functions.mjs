@@ -14,7 +14,10 @@ for (const name of functions) {
     "fmt --check",
     "lint",
     "test --frozen --allow-env",
-    "check --frozen index.ts",
+    // _shared has no index.ts: the functions that import it check it.
+    ...(existsSync(`${root}${name}/index.ts`)
+      ? ["check --frozen index.ts"]
+      : []),
   ]) {
     execSync(`deno ${step}`, { cwd: `${root}${name}`, stdio: "inherit" });
   }

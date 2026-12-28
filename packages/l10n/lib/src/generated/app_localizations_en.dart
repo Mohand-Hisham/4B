@@ -19,10 +19,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riderHomeTitle => 'Your way across Cairo';
 
   @override
-  String get riderHomeBody =>
-      'We\'re still getting the road ready. Booking a trip will start here.';
-
-  @override
   String get driverHomeTitle => 'Welcome behind the wheel';
 
   @override
@@ -88,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacySavedBody =>
-      'Your phone number, your name and the fact that you agreed. For drivers, also your date of birth, your area, your vehicle and your documents.';
+      'Your phone number, your name and the fact that you agreed. For drivers, also your date of birth, your area, your vehicle and your documents. For riders, also the places you save, and the start and end of trips you ask a price for.';
 
   @override
   String get privacyUse => 'How we use it';
@@ -743,4 +739,277 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorOutOfDate =>
       'Your application has changed. Go back and check it.';
+
+  @override
+  String get mapLabel => 'Map';
+
+  @override
+  String get mapSourcesTitle => 'Where the map comes from';
+
+  @override
+  String get locationTitle => 'Find your pickup point';
+
+  @override
+  String get locationBody =>
+      'Your location helps us place your pickup on the map. You can also search or drop a pin.';
+
+  @override
+  String get allowLocation => 'Allow location';
+
+  @override
+  String get enterPickupMyself => 'Enter pickup myself';
+
+  @override
+  String get showMyLocation => 'Show my location';
+
+  @override
+  String get useMyLocation => 'Use my location';
+
+  @override
+  String get findingLocation => 'Finding your location…';
+
+  @override
+  String get locationOffTitle => 'Location is off';
+
+  @override
+  String get locationOffBody =>
+      'Turn on location in your phone\'s settings, or search for your pickup instead.';
+
+  @override
+  String get locationBlockedTitle => '4B can\'t use your location';
+
+  @override
+  String get locationBlockedBody =>
+      'Allow location for 4B in your phone\'s settings, or search for your pickup instead.';
+
+  @override
+  String get locationNotFoundTitle => 'We couldn\'t find you';
+
+  @override
+  String get locationNotFoundBody =>
+      'Try again near a window or outside, or search for your pickup instead.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String whereTo(String name) {
+    return 'Where are you going, $name?';
+  }
+
+  @override
+  String get searchPlaceHint => 'Search for a place or address';
+
+  @override
+  String get planTitle => 'Plan your ride';
+
+  @override
+  String get pickup => 'Pickup';
+
+  @override
+  String get destination => 'Destination';
+
+  @override
+  String get pickOnMap => 'Pick on the map';
+
+  @override
+  String get seePrices => 'See prices';
+
+  @override
+  String get searching => 'Searching…';
+
+  @override
+  String get noPlacesFound =>
+      'Nothing found. Try another name, or pick on the map.';
+
+  @override
+  String get confirmPlaceTitle => 'Is this the right place?';
+
+  @override
+  String get confirmPickupTitle => 'Is this your pickup point?';
+
+  @override
+  String get moveMapHint => 'Move the map to change it.';
+
+  @override
+  String get setDestination => 'Set destination';
+
+  @override
+  String get setPickup => 'Set pickup';
+
+  @override
+  String get usePlace => 'Use this place';
+
+  @override
+  String get searchInstead => 'Search instead';
+
+  @override
+  String get findingAddress => 'Finding the address…';
+
+  @override
+  String get addressNotFound =>
+      'We couldn\'t find the address. You can still use this point.';
+
+  @override
+  String get pinnedPlace => 'Pin on the map';
+
+  @override
+  String get outsideTitle => 'We don\'t go there yet';
+
+  @override
+  String get outsidePickupTitle => 'We don\'t pick up there yet';
+
+  @override
+  String get outsideArea => 'Outside our Cairo service area';
+
+  @override
+  String get outsideDestinationNotice => 'Choose a destination inside Cairo.';
+
+  @override
+  String get outsidePickupNotice => 'Choose a pickup inside Cairo.';
+
+  @override
+  String get outsidePlaceNotice => 'Choose a place inside Cairo.';
+
+  @override
+  String get chooseAnotherPlace => 'Choose another place';
+
+  @override
+  String get chooseRide => 'Choose a ride';
+
+  @override
+  String get rideEconomy => 'Economy';
+
+  @override
+  String get rideComfort => 'Comfort';
+
+  @override
+  String get rideMotorbike => 'Motorbike';
+
+  @override
+  String seats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '1 seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String price(String amount) {
+    return 'EGP $amount';
+  }
+
+  @override
+  String get loadingPrices => 'Getting prices…';
+
+  @override
+  String get testPrices =>
+      'These are test prices. You can\'t request a ride yet.';
+
+  @override
+  String pricesExpired(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Prices are held for $minutes minutes. These have run out.',
+      one: 'Prices are held for 1 minute. These have run out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get getNewPrices => 'Get new prices';
+
+  @override
+  String get pricesErrorTitle => 'We couldn\'t get the prices';
+
+  @override
+  String get changePlaces => 'Change places';
+
+  @override
+  String get savedPlaces => 'Saved places';
+
+  @override
+  String get savedPlacesEmpty =>
+      'Save home, work and other places you go to often.';
+
+  @override
+  String get savedPlacesLoading => 'Loading your places';
+
+  @override
+  String get addPlace => 'Add a place';
+
+  @override
+  String get editPlace => 'Edit place';
+
+  @override
+  String get placeHome => 'Home';
+
+  @override
+  String get placeWork => 'Work';
+
+  @override
+  String get placeOther => 'Another place';
+
+  @override
+  String get placeNameLabel => 'Name';
+
+  @override
+  String get placeNameHint => 'Gym, for example';
+
+  @override
+  String get placeNameInvalid => 'Enter a name with 1 to 40 characters.';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get addressMissing => 'Choose the address.';
+
+  @override
+  String get savePlace => 'Save place';
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get deletePlace => 'Delete place';
+
+  @override
+  String deletePlaceTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deletePlaceBody => 'You can add it again later.';
+
+  @override
+  String get keepPlace => 'Keep it';
+
+  @override
+  String get errorPlacesTooClose =>
+      'Your pickup and destination are almost the same place. Choose a different pickup or destination.';
+
+  @override
+  String get errorNoRoute => 'We couldn\'t find a route between these places.';
+
+  @override
+  String get errorNoPrices => 'There are no prices for this trip right now.';
+
+  @override
+  String get errorPlaceLimit =>
+      'You have saved as many places as you can. Delete one first.';
+
+  @override
+  String get errorPlaceNotFound => 'This place is no longer saved.';
+
+  @override
+  String get errorUnavailable =>
+      'This isn\'t working right now. Try again in a moment.';
 }

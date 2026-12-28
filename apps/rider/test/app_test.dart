@@ -1,6 +1,5 @@
 // T-UI-1 for the rider home, account and settings screens: RTL, LTR, light, dark, 200%
 // text and screen reader labels.
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fourb_account/fourb_account.dart';
 import 'package:fourb_core/fourb_core.dart';
@@ -8,12 +7,13 @@ import 'package:fourb_design_system/fourb_design_system.dart';
 import 'package:fourb_domain/fourb_domain.dart';
 import 'package:fourb_testing/fourb_testing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rider/app/app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-const _arabicTitle = 'أهلًا Mona Ali';
-const _englishTitle = 'Hi Mona Ali';
+import 'support/rider.dart';
+
+const _arabicTitle = 'على فين يا Mona؟';
+const _englishTitle = 'Where are you going, Mona?';
 
 void main() {
   // A tap that hits nothing would let a test pass on the wrong screen.
@@ -28,25 +28,18 @@ void main() {
     WidgetTester tester, {
     required List<Locale> device,
     AppEnvironment environment = AppEnvironment.dev,
-  }) async {
-    tester.platformDispatcher.localesTestValue = device;
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          accountAppProvider.overrideWithValue(AccountApp.rider),
-          accountRepositoryProvider.overrideWithValue(
-            FakeAccountRepository.ready(),
-          ),
-        ],
-        child: RiderApp(environment: environment),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+  }) => openRider(
+    tester,
+    device: device,
+    environment: environment,
+    location: FakeDeviceLocation(
+      access: LocationAccess.granted,
+      position: maadi,
+    ),
+  );
 
   TextDirection direction(WidgetTester tester) =>
-      Directionality.of(tester.element(find.byType(StatusView)));
+      Directionality.of(tester.element(find.byType(MapSheetView)));
 
   testWidgets('opens in Arabic, right to left, on an Arabic device', (
     tester,

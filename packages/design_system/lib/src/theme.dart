@@ -162,7 +162,7 @@ abstract final class FourBTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: c.surfaceCard,
+        backgroundColor: c.surfaceSheet,
         elevation: 0,
         height: 72,
         indicatorColor: Colors.transparent,

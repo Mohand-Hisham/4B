@@ -1,6 +1,6 @@
 # 4B: Database
 
-Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. Phase 2 created `vehicles`, `driver_documents` and `rate_limits`. The other tables are still planned. Column lists show the important fields, not every timestamp.
+Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. Phase 2 created `vehicles`, `driver_documents` and `rate_limits`. Phase 3 created `service_areas`, `pricing_rules`, `fare_quotes` and `saved_places`. The other tables are still planned. Column lists show the important fields, not every timestamp.
 
 ## 1. Schemas
 
@@ -22,6 +22,7 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 - **IDs:** `uuid`, except high-volume append-only tables, which use `bigint` identity.
 - **Time:** `timestamptz`, always set by the server.
 - **Places:** `geography(Point, 4326)` with a GiST index where searched.
+- **Extensions:** PostGIS and `btree_gist` live in the `extensions` schema.
 - **Fixed values:** `text` with a check constraint, which is easier to migrate than an enum.
 - Every foreign key has an index.
 
@@ -38,7 +39,7 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 | `vehicles` | `driver_id`, `type` (`economy`, `comfort`, `motorbike`), `make_model`, `year`, `colour`, `plate`, `status` (`pending`, `approved`, `rejected`, `replaced`), `reviewed_by`, `reject_reason`. One vehicle per driver that isn't replaced; an approved plate is unique |
 | `driver_documents` | `driver_id`, `vehicle_id` (vehicle licence only), `kind` (`national_id`, `driving_licence`, `vehicle_licence`, `criminal_record`, `photo`), `storage_path`, `back_storage_path`, `status` (as for vehicles), `issued_on` (criminal record only), `expires_on`, `reviewed_by`, `reject_reason`. For each kind, one approved and one that is pending or rejected |
 | `trusted_contacts` | `user_id`, `name`, `phone`. Maximum 3 |
-| `saved_places` | `rider_id`, `kind` (`home`, `work`, `other`), `name`, `place_id`, address and location. One home and one work per rider. Check how long Google's terms allow address and location to be kept before building it |
+| `saved_places` | `rider_id`, `kind` (`home`, `work`, `other`), `name` (only for `other`), `place_id` (null when the map service gave none, as for a pin without an address), address and location. One home and one work per rider, 20 places in all. No staff role can read it |
 | `devices` | `user_id`, `app`, `push_token` (unique), `trip_updates`, `last_seen_at` |
 | `consents` | `user_id`, `document`, `version`, `accepted_at`. Append-only |
 | `deletion_requests` | `user_id`, `status`, `requested_at`, `completed_at` |
@@ -48,8 +49,8 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 
 | Table | Key fields and rules |
 |---|---|
-| `service_areas` | `name_ar`, `name_en`, `boundary`, `active` |
-| `pricing_rules` | `service_area_id`, `vehicle_type`, `base`, `per_km`, `per_min`, `minimum`, `waiting_per_min`, `commission_rate`, `effective_from`, `effective_to`. Versions can't overlap or be edited once used |
+| `service_areas` | `name_ar`, `name_en`, `boundary`, `active`. Riders can't read it; `points_in_area` answers for given points |
+| `pricing_rules` | `service_area_id`, `vehicle_type`, `base`, `per_km`, `per_min`, `minimum`, `waiting_per_min`, `commission_rate`, `effective_from`, `effective_to`. Versions can't overlap. Nothing in a version can change except its end, which can't be set in the past. A version that has ended can't be extended or reopened; add a new one |
 | `app_settings` | `key`, `value`, `updated_by`. Holds the limits listed in the PRD |
 | `promo_codes` | `code` (unique, case-insensitive), `kind` (`percent`, `fixed`), `value`, `max_discount`, `starts_at`, `ends_at`, `total_limit`, `per_rider_limit`, `active` |
 
@@ -57,7 +58,7 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 
 | Table | Key fields and rules |
 |---|---|
-| `fare_quotes` | `rider_id`, `purpose` (`new_trip`, `destination_change`), `trip_id`, `vehicle_type`, pickup, destination, distance, duration, `fare`, `pricing_rule_id`, `expires_at`, `used_at` |
+| `fare_quotes` | `rider_id`, `vehicle_type`, pickup, destination, distance, duration, `fare`, `pricing_rule_id`, `expires_at`, `used_at`. Nothing in it can change except `used_at`, once. Phase 5 adds `purpose` and `trip_id` for destination changes |
 | `trips` | `rider_id`, `driver_id`, `vehicle_id`, `quote_id`, `status`, `assignment_no`, `redispatch_count`, pickup, destination, `pickup_area_id`, `destination_area_id`, `fare`, `waiting_fee`, `discount`, `commission_rate`, `commission`, `total_due`, one time per status, `cancelled_by`, `cancel_reason`, `flags` |
 | `trip_events` | `trip_id`, `from_status`, `to_status`, `actor_id`, `actor_role`, `reason`, `created_at`. Append-only |
 | `trip_offers` | `trip_id`, `driver_id`, `round`, `status` (`pending`, `accepted`, `rejected`, `expired`, `superseded`), `expires_at` |
@@ -130,6 +131,15 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 - Every change locks the driver's row first, so a driver and a reviewer can't overtake each other.
 - Settings: `driver_min_age` 21, `criminal_record_valid_months` 3, `document_warning_days` 30.
 
+**Places and quotes** (Phase 3)
+
+- Only `save_quotes` creates a quote, and only the server's key can call it. It checks the trip again and works out the fare from the current prices.
+- `private.use_quote` marks a quote as used. It refuses another rider's, a used and an expired quote. No role can call it: `request_trip` will, inside its transaction, in Phase 4.
+- Saving home or work again replaces it. Saving a place locks the rider's row, so the limit of 20 can't be passed by saving many at once.
+- The route line goes to the app and isn't stored.
+- `quote_valid_seconds` is a setting, 300 by default.
+- The seed has one sample area and sample prices. A database without an active area and prices answers `pickup_outside_area` or `no_prices`.
+
 ## 5. Access by role
 
 **R** = can read, — = no access. "Own" means rows belonging to the caller. All writes go through functions. Staff access also requires an MFA-verified session (`aal2`). `super_admin` can read everything that any staff role can.
@@ -147,7 +157,7 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 | `devices` | R own | R own | — | — | — |
 | `consents` | R own | R own | — | R | — |
 | `deletion_requests` | R own | R own | — | R | — |
-| `service_areas` | R active | R active | R | R | R |
+| `service_areas` | — | — | R | R | R |
 | `pricing_rules` | — | — | R | R | R |
 | `app_settings` | — | — | R | R | R |
 | `promo_codes` | — | — | — | R | R |
@@ -210,7 +220,7 @@ Private buckets are `driver-documents` and `profile-photos`. Files are stored as
 | `notification_outbox` | 7 days after sending |
 | `trips` summary, payments, ledger, `audit_log` | To be set by legal and tax advice |
 
-The 30-day limit on quotes and exact places also reflects Google's terms, which allow Routes API coordinates to be cached for up to 30 days. Older trips in history therefore show 4B's own area names. Whether other route values, such as distance, may be kept longer still needs checking.
+Nothing deletes old quotes yet: the retention job arrives in Phase 9. Saved places stay until the rider deletes them or the account. Older trips in history show 4B's own area names, because their exact places are gone. Geoapify allows its results to be stored, so these limits are for privacy and not for its terms.
 
 Periods are settings, not fixed code, because a possible 180-day legal requirement could override them. See [SECURITY.md](SECURITY.md#7-privacy-and-retention).
 
@@ -219,9 +229,9 @@ Periods are settings, not fixed code, because a possible 180-day legal requireme
 - Files are created with `supabase migration new` and never edited after merging.
 - CI builds the database from zero, runs the tests and the Supabase advisors, then checks that generated types match. The generated types are in `apps/admin/src/lib/database.types.ts`; run `pnpm db:types` after a change.
 - Nothing is created inside the `realtime` schema, which Supabase has locked. Only policies on `realtime.messages` are allowed.
-- Sample data lives in `supabase/seed` and never runs in production.
+- Sample data lives in `supabase/seed` and never runs in production. `pnpm db:reset` loads it, and loading it twice changes nothing.
 
 ## 10. Sources
 
 - [Securing your API](https://supabase.com/docs/guides/api/securing-your-api), [Realtime schema restrictions](https://supabase.com/changelog/realtime-schema-locked-down-against-modification)
-- [Google Maps Platform Service Specific Terms](https://cloud.google.com/maps-platform/terms/maps-service-terms)
+- [Geoapify pricing details](https://www.geoapify.com/pricing-details), which cover storing results

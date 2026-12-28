@@ -21,7 +21,8 @@ flowchart LR
   R <--> RT
   D <--> RT
   A <--> RT
-  EF --> GM[Google Maps]
+  EF --> GEO[Geoapify]
+  R --> OFM[OpenFreeMap]
   EF --> FCM[FCM]
   EF --> OTP[WhatsApp / SMS]
 ```
@@ -36,6 +37,8 @@ flowchart LR
 | Monorepo | Dart pub workspaces | Built into Dart. Add Melos only if scripting needs it |
 | Backend | Supabase | Transactions and row locks suit matching and ledgers |
 | Admin, share page | Next.js + TypeScript | Server-side access control and strong tables |
+| Map | MapLibre with OpenFreeMap tiles | Free, and needs no key or billing account |
+| Search, addresses, routes | Geoapify, behind the `MapsProvider` interface | Free plan without a card. Another service can replace it; in the apps, only the credits on the map change |
 | Decimals in Dart | `decimal`, wrapped by `Money` in `packages/domain` | Money never passes through `double` |
 | Errors | Sentry | Mobile, web and Edge Functions |
 
@@ -59,18 +62,25 @@ packages/account       sign-in, registration, account, settings and shared route
 packages/design_system theme, widgets
 packages/l10n          Arabic and English strings for the apps and the web, language setting
 packages/web_common    language, page shell and security headers for both web apps
-packages/maps          map widgets, location service
+packages/maps          the map widget, its colours and attribution, the phone's location
 packages/testing       fakes, builders, trip simulator
 supabase/migrations    supabase/functions    supabase/tests    supabase/seed
 tool                   repository checks and scans
 tests                  checks against the running web apps and Data API
 ```
 
-Dart package names start with `fourb_`, because a name can't start with a digit. `maps` and `supabase/seed` are created in the phase that first needs them. `core` holds only configuration so far. `account` exists because sign-in is the same in both apps; it follows the same layers as a feature.
+Dart package names start with `fourb_`, because a name can't start with a digit. `supabase/seed` holds sample data that never runs in production. `core` holds only configuration so far. `account` exists because sign-in is the same in both apps; it follows the same layers as a feature.
 
 **Design:** [DESIGN.md](DESIGN.md) is the source for the mobile look. `packages/design_system` is the only place its values and shared components are written in code; features use them through the theme and shared widgets.
 
-Each feature has `presentation`, `application` and `domain` folders. Dependencies point inwards: `domain` imports neither Flutter nor Supabase, and only `packages/data` imports Supabase. CI checks the import rules with `tool/check_repo.dart`.
+Each feature has `presentation`, `application` and `domain` folders. Dependencies point inwards: `domain` imports neither Flutter nor Supabase, and only `packages/data` imports Supabase. Only `packages/maps` imports `maplibre_gl` and `geolocator`. CI checks these rules with `tool/check_repo.dart`.
+
+**Maps:** two places know which company 4B uses, so a change stays there.
+
+- `packages/maps` is the only package that imports the map library and the location plugin. A screen gives it a `MapScene` with a position, a pickup, a destination and a route. The app downloads OpenFreeMap's Liberty style, gives it the 4B colours and the app's language, and leaves out shops, buildings and road shields. Without a connection it shows a plain background, still with the route and the pins, and tries again every 10 seconds. The rider app sets `maplibre_gl.playServicesLocation=false`, because the map never reads the location itself. `geolocator` does, and it uses Google Play services where the phone has them.
+- `supabase/functions/_shared` has the `MapsProvider` interface: `autocomplete`, `geocode`, `reverseGeocode` and `route`. Geoapify implements it. Nothing calls `geocode` yet. Tests use a fake one with made-up places, chosen with `MAPS_PROVIDER=fake`. `pnpm db:start` also chooses it when `supabase/functions/.env` has neither setting. Without that setting or a key, the functions fail instead of falling back to the fake.
+
+Every map names OpenStreetMap, OpenMapTiles, OpenFreeMap and Geoapify, with links, as their licences ask. The admin site has no map until Phase 8, which will use the same tiles through `maplibre-gl`.
 
 ## 4. Trip state machine
 
@@ -124,7 +134,13 @@ Because expiry is checked at acceptance, a slow cron job can delay the next batc
 
 ## 6. Fares
 
-The `quote-fare` Edge Function checks the service area, calls Google Routes, and stores one quote per vehicle type.
+The app sends two points to the `quote-fare` Edge Function, which:
+
+1. calls `start_quote` as the rider. The database checks the rider, that both points are in the same service area, that they are at least 100 m apart, and then the limits;
+2. asks the map service for the route;
+3. calls `save_quotes` with the server's key. The database works out one fare for each vehicle type that has a price, and stores each as a quote that lasts 5 minutes.
+
+The app gets the quote IDs, the fares and the line to draw. A trip request sends only a quote ID, so an app never sends a distance or a fare. All vehicle types get the route and time of a car. Traffic is an estimate, not live.
 
 ```
 fare       = max(minimum, base + km × per_km + min × per_min), rounded to whole EGP
@@ -138,6 +154,10 @@ driver net = gross − commission
 `round` is Postgres `numeric` rounding (half away from zero). Waiting fees start after the free period and are fixed when the trip starts.
 
 **Changing destination:** the server prices the route from pickup, through the car's current position, to the new destination. The new fare applies only when the rider accepts it.
+
+**Finding places:** `places-search` finds places by name, and says what is at a point. It counts each question, asks the map service, then asks the database which answers are inside the service area. It puts up to five answers around Cairo first, then up to two from the rest of Egypt, so the app can say that 4B doesn't go there. The rider's position is rounded to about 1 km before it is sent for a search. If only the search of the rest of Egypt fails, the places around Cairo still show. Each worker reuses complete answers from memory for 10 minutes. It doesn't keep failures or partial answers. The app waits for a pause in typing and at least three letters.
+
+Search by a single Arabic word is weak: "المعادي" finds Cairo but not Maadi. The rider can add a word, search in English or move the pin.
 
 ## 7. Payments and driver balance
 
@@ -185,7 +205,9 @@ Entries are written when the trip completes, not when cash is confirmed, so a dr
 | Transition made offline | Store one pending action with its key; the server decides when it arrives |
 | Driver unseen for 5 min with no trip | Set offline |
 | Driver unseen for 3 min on a trip | Alert operations; never cancel automatically |
-| Google Routes unavailable | Show a retry; never guess a fare |
+| Map service unavailable | Say so, with a retry button for prices; never guess a fare |
+| Address not found, or its lookup failed | The rider can still use the point on the map |
+| Map tiles unavailable | A plain background; search and prices still work |
 | Push fails | The outbox retries; in-app state is unaffected |
 
 Trip and transition data is cached locally only to display the last known state. The server's answer always replaces it.
@@ -196,7 +218,10 @@ Clients can reach only the `api` schema.
 
 | Functions in `api` | Caller |
 |---|---|
-| `request_trip`, `cancel_trip`, `accept_destination_change`, `apply_promo`, `save_place`, `delete_place` | Rider |
+| `request_trip`, `cancel_trip`, `accept_destination_change`, `apply_promo` | Rider |
+| `get_saved_places`, `save_place`, `delete_place` | Rider, for their own places |
+| `start_place_search`, `points_in_area`, `start_quote` | Rider, through `places-search` and `quote-fare` |
+| `save_quotes` | Only the `quote-fare` function, with the server's key |
 | `set_online`, `report_location`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `confirm_cash` | Driver |
 | `get_driver_setup`, `save_driver_details`, `save_vehicle`, `start_document_upload`, `save_document`, `submit_onboarding` | Driver, for their own application |
 | `get_active_trip`, `send_message`, `rate_trip`, `trigger_sos`, `create_share`, `save_trusted_contact`, `delete_trusted_contact`, `set_trip_updates`, `report_problem`, `request_account_deletion` | Rider or driver |
@@ -208,7 +233,8 @@ Clients can reach only the `api` schema.
 
 | Edge Function | Purpose |
 |---|---|
-| `quote-fare`, `places-search` | Google calls with a server-only key |
+| `places-search` | Finds places and addresses, with a server-only key |
+| `quote-fare` | Gets the route, with the same key, and stores the quotes |
 | `send-otp` | Auth hook: issues the code and sends it by WhatsApp, then SMS |
 | `push-dispatch` | Sends the notification outbox to FCM |
 | `share-view` | Returns limited trip data for a valid share token |
@@ -227,7 +253,7 @@ Errors have a stable code, such as `invalid_transition`, `quote_expired`, `trip_
 |---|---|---|---|
 | Supabase | Local Docker | New hosted project | Scripted; created before launch |
 | Sign-in codes | Fixed test numbers | Fixed test numbers | WhatsApp and SMS |
-| Google Maps | Real key, low quota | Separate key | Separate key |
+| Search and routes | Made-up places, or your own Geoapify key | Separate key | Separate key |
 | App ID suffix | `.dev` | `.staging` | None |
 
 Each environment is an Android flavor: `dev`, `staging` or `prod`. App IDs are `com.fourb.rider` and `com.fourb.driver`. They can't change after the first Play Store upload, so confirm them before then. Release builds are unsigned until signing is set up for staging.
@@ -240,10 +266,11 @@ Each environment is an Android flavor: `dev`, `staging` or `prod`. App IDs are `
 
 ## 12. Monitoring
 
-Alerts cover SOS unacknowledged for 60 seconds, a stalled matching job, a balance that doesn't equal its ledger, a rise in `no_drivers_found`, code delivery failures, Maps spending, app crashes and database load. Logs carry a request ID and trip ID, and never codes, tokens, phone numbers, chat text or exact coordinates.
+Alerts cover SOS unacknowledged for 60 seconds, a stalled matching job, a balance that doesn't equal its ledger, a rise in `no_drivers_found`, code delivery failures, map service usage, app crashes and database load. Logs carry a request ID and trip ID, and never codes, tokens, phone numbers, chat text or exact coordinates.
 
 ## 13. Sources
 
+- [Geoapify pricing](https://www.geoapify.com/pricing) and [its details](https://www.geoapify.com/pricing-details): 3,000 credits a day and 5 requests a second on the free plan
 - [Realtime Authorization](https://supabase.com/docs/guides/realtime/authorization), [Send SMS hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook), [Cron](https://supabase.com/docs/guides/cron), [Backups](https://supabase.com/docs/guides/platform/backups)
 - [supabase-flutter v3](https://supabase.com/changelog/supabase-flutter-v3), [CLI v3](https://supabase.com/changelog/supabase-cli-v3)
 - [Android foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types), [while-in-use location](https://developer.android.com/codelabs/while-in-use-location)

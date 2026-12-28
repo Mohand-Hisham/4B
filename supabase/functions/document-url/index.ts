@@ -1,38 +1,10 @@
 // Signed links for driver documents: uploads for drivers, and views for reviewers.
-import { createHandler, type Result } from "./handler.ts";
-
-function required(name: string): string {
-  const value = Deno.env.get(name);
-  if (!value) throw new Error(`${name} is not set`);
-  return value;
-}
+import { databaseAt, required } from "../_shared/database.ts";
+import { createHandler } from "./handler.ts";
 
 const url = required("SUPABASE_URL");
 const key = required("SUPABASE_SERVICE_ROLE_KEY");
 const viewSeconds = 60;
-
-async function callAsUser(
-  name: string,
-  parameters: Record<string, string>,
-  caller: { authorization: string; apikey: string },
-): Promise<Result> {
-  const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
-    method: "POST",
-    headers: {
-      apikey: caller.apikey,
-      Authorization: caller.authorization,
-      "Content-Type": "application/json",
-      "Content-Profile": "api",
-    },
-    body: JSON.stringify(parameters),
-    signal: AbortSignal.timeout(5000),
-  });
-  const body = await response.json();
-  if (response.ok) return { data: body };
-  // The token was refused, or its role may not call this function.
-  if (response.status === 401 || body?.code === "42501") return { error: "not_authenticated" };
-  return { error: `${body?.message}` };
-}
 
 async function sign(address: string, body: unknown): Promise<Record<string, unknown>> {
   const response = await fetch(`${url}/storage/v1/object/${address}`, {
@@ -47,7 +19,7 @@ async function sign(address: string, body: unknown): Promise<Record<string, unkn
 }
 
 Deno.serve(createHandler({
-  callAsUser,
+  callAsUser: databaseAt(url),
   // Without x-upsert, the link can add a file but never replace one that staff may have seen.
   signUpload: async (bucket, path) => {
     const { url: signed } = await sign(`upload/sign/${bucket}/${path}`, {});

@@ -41,7 +41,7 @@ jobs:
           for package in packages/core packages/domain; do
             (cd "$package" && dart test)
           done
-          for package in packages/data packages/account packages/design_system packages/l10n apps/rider apps/driver; do
+          for package in packages/data packages/account packages/design_system packages/l10n packages/maps apps/rider apps/driver; do
             (cd "$package" && flutter test)
           done
 
@@ -69,6 +69,8 @@ jobs:
       - name: Build
         working-directory: apps/${{ matrix.app }}
         run: flutter build apk --debug --flavor dev
+      - name: No server key in the app
+        run: sh tool/scan.sh app apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-dev-debug.apk
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
