@@ -2,7 +2,7 @@
 
 A ride-hailing platform for Cairo: Flutter rider and driver apps, a Next.js admin dashboard and trip-sharing page, and a Supabase backend. It is a portfolio project built to production standards, and it must not carry real passengers yet.
 
-Phone sign-in, profiles and staff sign-in exist so far. Nobody can request a trip yet. See the [roadmap](docs/ROADMAP.md) for progress and the [architecture](docs/ARCHITECTURE.md) for the design.
+Phone sign-in, profiles, staff sign-in and driver onboarding exist so far. Nobody can request a trip yet. See the [roadmap](docs/ROADMAP.md) for progress and the [architecture](docs/ARCHITECTURE.md) for the design.
 
 ## Requirements
 
@@ -32,7 +32,11 @@ pnpm --filter @4b/admin dev         # or @4b/share; http://localhost:3000
 
 **Sign in to the admin site:** run `pnpm staff:add you@example.test super_admin`, which prints a password, then scan the QR code with an authenticator app.
 
-Docker Desktop must be open for all of this. After closing Docker or restarting the computer, run `pnpm db:stop && pnpm db:start`, because `db:start` alone can leave the function that issues sign-in codes stopped. Your local data is kept.
+**Create test drivers:** in the admin site, open **Drivers**, then **New test driver**. It makes a driver with a test number, and approves everything unless you untick that. You can add your own photos; the rest are placeholders. The page shows the number and code to sign in to the driver app. Each number gets one code a minute, in both apps together, so wait a minute first. It needs `TEST_PHONE_PREFIX` and `TEST_SIGN_IN_CODE`, which `pnpm db:start` writes to `apps/admin/.env.local`.
+
+**Approve a driver by hand:** sign in to the driver app with a test number and follow the three steps. Any photo will do. Then open **Drivers** in the admin site as `super_admin` or `operations`, approve the vehicle and each document, and approve the driver. Bring the driver app back to the front to see the result. An approval can be withdrawn on the same page. The search box finds a driver by either name, in every list. `pnpm db:api-test` and `pnpm admin:test` leave sample drivers in the local lists.
+
+Docker Desktop must be open for all of this. After closing Docker or restarting the computer, run `pnpm db:stop && pnpm db:start`, because `db:start` alone can leave the Edge Functions stopped. Your local data is kept.
 
 Supabase Studio runs at http://127.0.0.1:54323 while the local stack is up.
 

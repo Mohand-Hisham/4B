@@ -1,6 +1,6 @@
 # 4B: Database
 
-Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. The other tables are still planned. Column lists show the important fields, not every timestamp.
+Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. Phase 2 created `vehicles`, `driver_documents` and `rate_limits`. The other tables are still planned. Column lists show the important fields, not every timestamp.
 
 ## 1. Schemas
 
@@ -33,10 +33,10 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 |---|---|
 | `profiles` | `id` = auth user, `display_name`, `locale`, `photo_path`, `deleted_at`. Phone stays in `auth.users` |
 | `riders` | `user_id`, `status` (`active`, `suspended`), `blocked_until`, `rating_avg` |
-| `drivers` | `user_id`, `status` (`draft`, `submitted`, `approved`, `rejected`, `suspended`), `suspended_from` (the status to restore), `full_name`, `date_of_birth`, `area`, `rating_avg` |
+| `drivers` | `user_id`, `status` (`draft`, `submitted`, `approved`, `rejected`, `suspended`), `suspended_from` (the status to restore), `full_name`, `date_of_birth`, `area` (from a fixed list), `submitted_at`, `approved_at`, `review_note` (why staff rejected it or sent it back), `rating_avg` |
 | `staff` | `user_id`, `role` (`super_admin`, `operations`, `support`, `finance`), `active` |
-| `vehicles` | `driver_id`, `type` (`economy`, `comfort`, `motorbike`), make, model, year, colour, `plate`, `status`. One active vehicle per driver; an active plate is unique |
-| `driver_documents` | `driver_id`, `vehicle_id`, `kind`, `storage_path`, `back_storage_path`, `status`, `expires_on`, `reviewed_by`, `reject_reason` |
+| `vehicles` | `driver_id`, `type` (`economy`, `comfort`, `motorbike`), `make_model`, `year`, `colour`, `plate`, `status` (`pending`, `approved`, `rejected`, `replaced`), `reviewed_by`, `reject_reason`. One vehicle per driver that isn't replaced; an approved plate is unique |
+| `driver_documents` | `driver_id`, `vehicle_id` (vehicle licence only), `kind` (`national_id`, `driving_licence`, `vehicle_licence`, `criminal_record`, `photo`), `storage_path`, `back_storage_path`, `status` (as for vehicles), `issued_on` (criminal record only), `expires_on`, `reviewed_by`, `reject_reason`. For each kind, one approved and one that is pending or rejected |
 | `trusted_contacts` | `user_id`, `name`, `phone`. Maximum 3 |
 | `saved_places` | `rider_id`, `kind` (`home`, `work`, `other`), `name`, `place_id`, address and location. One home and one work per rider. Check how long Google's terms allow address and location to be kept before building it |
 | `devices` | `user_id`, `app`, `push_token` (unique), `trip_updates`, `last_seen_at` |
@@ -117,6 +117,19 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 
 **Idempotency:** the same key with the same input returns the saved response. The same key with different input is rejected as `idempotency_conflict`. Keys last 24 hours.
 
+**Vehicles and documents** (Phase 2)
+
+- A reviewed row keeps its content. A new version replaces it, and an approved document stays valid while its replacement waits for review.
+- A changed vehicle blocks going online until staff approve it. A new plate also needs a new vehicle licence. Sending the same vehicle again changes nothing.
+- Name, date of birth and area are fixed once the application is sent. Staff can send it back, which makes it a draft again. If the driver then changes the name or birth date, every approved document goes back to review.
+- Staff can approve a driver only when the vehicle and all five documents are approved and in date.
+- Staff can withdraw an approval, with a reason, even from a suspended or rejected driver. The part then counts as rejected, and a vehicle's plate is free for its new owner.
+- Staff can also approve a rejected vehicle or document after all, with a reason that only the audit log keeps, unless it has expired or another approved vehicle has the plate.
+- Staff can't open an application that was never sent, or a document that was replaced.
+- Expiry is worked out whenever a status is read, using the date in Cairo, so no job can be late. `private.driver_blockers` lists why a driver can't go online. Phase 5 must use it.
+- Every change locks the driver's row first, so a driver and a reviewer can't overtake each other.
+- Settings: `driver_min_age` 21, `criminal_record_valid_months` 3, `document_warning_days` 30.
+
 ## 5. Access by role
 
 **R** = can read, — = no access. "Own" means rows belonging to the caller. All writes go through functions. Staff access also requires an MFA-verified session (`aal2`). `super_admin` can read everything that any staff role can.
@@ -170,7 +183,7 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 
 ## 6. Storage
 
-Private buckets are `driver-documents` and `profile-photos`. Files are stored as `{user_id}/{uuid}`. Allowed types are JPEG, PNG and PDF for documents, up to 10 MB. Upload links are for a single path, and view links last 60 seconds. Clients can't list a bucket.
+Private buckets are `driver-documents` and `profile-photos`. Files are stored as `{user_id}/{uuid}`. Only JPEG is allowed, up to 10 MB: the app turns every photo into one, and a PDF could carry scripts to a staff browser. There are no policies on `storage.objects`, so clients can't list, read, add or replace a file. The `document-url` function signs an upload link for one new path, which lasts 2 hours and can't overwrite, or a view link for staff, which lasts 60 seconds.
 
 ## 7. Scheduled jobs
 
@@ -180,7 +193,7 @@ Private buckets are `driver-documents` and `profile-photos`. Files are stored as
 | Send the notification outbox | 5 s |
 | Set unseen drivers offline; flag lost drivers on trips | 1 min |
 | Check that balances equal their ledgers | Hourly |
-| Document expiry reminders (30, 7 and 1 days) and enforcement | Daily |
+| Document expiry reminders (30, 7 and 1 days), from Phase 7. Expiry itself needs no job | Daily |
 | Retention and account deletion | Daily |
 
 ## 8. Retention
@@ -199,7 +212,7 @@ Private buckets are `driver-documents` and `profile-photos`. Files are stored as
 
 The 30-day limit on quotes and exact places also reflects Google's terms, which allow Routes API coordinates to be cached for up to 30 days. Older trips in history therefore show 4B's own area names. Whether other route values, such as distance, may be kept longer still needs checking.
 
-Periods are settings, not fixed code, because a possible 180-day legal requirement could override them. See [SECURITY.md](SECURITY.md#6-privacy-and-retention).
+Periods are settings, not fixed code, because a possible 180-day legal requirement could override them. See [SECURITY.md](SECURITY.md#7-privacy-and-retention).
 
 ## 9. Migrations
 

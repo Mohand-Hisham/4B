@@ -8,6 +8,7 @@ import 'package:fourb_l10n/fourb_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'features/onboarding/application/driver_setup_controller.dart';
 
 /// Needs `--dart-define-from-file`, see the README. Without it, the app stops here
 /// with an error that names the missing setting.
@@ -30,6 +31,7 @@ Future<void> main() async {
         savedThemeModeProvider.overrideWithValue(savedThemeMode),
         accountAppProvider.overrideWithValue(AccountApp.driver),
         accountRepositoryProvider.overrideWithValue(repository),
+        driverRepositoryProvider.overrideWithValue(openDriverRepository()),
       ],
       child: DriverApp(environment: config.environment),
     ),

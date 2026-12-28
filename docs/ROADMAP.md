@@ -60,11 +60,22 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 ## Phase 2: Driver onboarding
 
-**Needs from you:** what date the criminal record certificate shows, question 9 in [DESIGN.md](DESIGN.md#7-open-questions).
+**Decided on 2026-12-26:** the criminal record certificate shows an issue date and is accepted for 3 months. The national ID and both licences need a photo of each side.
 
 **Build:** driver and vehicle details, document upload, admin review of drivers and vehicle changes, changing a rejection from the admin site, expiry handling.
 
 **Accept when** T-DOC-1 and T-DOC-2 pass, and a test driver goes from sign-up to approval through both apps.
+
+**Status:** built on `phase-2-driver-onboarding`, on top of `phase-1-5-design`, approved on 2026-12-27. Not merged, and CI has not run. The device tests passed for both apps on a real Android 15 phone on 2026-12-26: a new driver signs up, fills in everything and sends the application, with generated photos. Still open: the real camera, seeing the approval on the phone, and T-DES-1.
+
+**Added on your request:** the admin site can create test drivers, approved or waiting for review, where test numbers are on.
+
+**Mocked:** nothing on the server. The device test and the widget tests supply photos instead of the camera.
+
+**Left for later**
+- Phase 5: going online, which must ask `private.driver_blockers`, and forcing a driver offline when a document expires.
+- Phase 7: push reminders 30, 7 and 1 days before a document expires, and a message when a review is finished. Until then the driver opens the app to see it.
+- Phase 9: deleting replaced documents, and photos that were uploaded but never saved.
 
 ## Phase 3: Maps and fares
 
@@ -131,6 +142,7 @@ No real passengers until every item is complete:
 - [ ] Production project with paid backups and Point-in-Time Recovery
 - [ ] WhatsApp and SMS accounts, delivery tested on Egyptian networks, spending cap set
 - [ ] Real support contact in place of the placeholder
+- [ ] Test numbers off: `OTP_TEST_*` on the server and `TEST_*` on the admin site are not set
 - [ ] Real prices approved
 - [ ] SOS staffed, emergency numbers verified, response rehearsed
 - [ ] Independent security test

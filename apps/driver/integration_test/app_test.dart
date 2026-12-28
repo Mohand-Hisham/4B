@@ -14,8 +14,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _arabicTitle = 'أهلًا Test Person';
-const _englishTitle = 'Hi Test Person';
+// A driver who has just registered starts with the setup.
+const _arabicTitle = 'تلات خطوات وتبدأ أول رحلة';
+const _englishTitle = 'Three steps to your first trip';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -77,7 +78,7 @@ void main() {
   }
 
   void expectDirection(WidgetTester tester, TextDirection direction) => expect(
-    Directionality.of(tester.element(find.byType(StatusView))),
+    Directionality.of(tester.element(find.byType(ProgressCard))),
     direction,
   );
 
@@ -128,6 +129,7 @@ void main() {
     }
     expect(files, greaterThan(0));
 
+    await tapText(tester, 'Finish later');
     await chooseLanguage(tester, [
       'Account',
       'Settings',
@@ -144,6 +146,7 @@ void main() {
     await waitFor(tester, find.text(_arabicTitle));
     expectDirection(tester, TextDirection.rtl);
 
+    await tapText(tester, 'أكمّل بعدين');
     await chooseLanguage(tester, ['حسابي', 'الإعدادات', 'اللغة'], 'English');
     await tester.tap(find.byTooltip('Back'));
     await waitFor(tester, find.text('Sign out'));
@@ -162,8 +165,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Other Person');
     await tapOn(tester, find.byType(Checkbox));
     await tapText(tester, 'Start');
-    await waitFor(tester, find.text('Hi Other Person'));
-    await tapText(tester, 'Account');
+    await waitFor(tester, find.text(_englishTitle));
+    await tapText(tester, 'Finish later');
     await waitFor(tester, find.text('Sign out'));
     await tapText(tester, 'Sign out');
     await waitFor(tester, find.text('Continue in English'));

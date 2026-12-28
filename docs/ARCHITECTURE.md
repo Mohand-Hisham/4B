@@ -197,12 +197,14 @@ Clients can reach only the `api` schema.
 | Functions in `api` | Caller |
 |---|---|
 | `request_trip`, `cancel_trip`, `accept_destination_change`, `apply_promo`, `save_place`, `delete_place` | Rider |
-| `set_online`, `report_location`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `confirm_cash`, `submit_onboarding` | Driver |
+| `set_online`, `report_location`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `confirm_cash` | Driver |
+| `get_driver_setup`, `save_driver_details`, `save_vehicle`, `start_document_upload`, `save_document`, `submit_onboarding` | Driver, for their own application |
 | `get_active_trip`, `send_message`, `rate_trip`, `trigger_sos`, `create_share`, `save_trusted_contact`, `delete_trusted_contact`, `set_trip_updates`, `report_problem`, `request_account_deletion` | Rider or driver |
 | `redeem_login_code` | Anyone, before sign-in |
 | `get_account`, `save_account` | Any signed-in phone account |
 | `issue_login_code`, `discard_login_code` | Only the `send-otp` function |
-| `admin_*` | Staff, by role, with MFA |
+| `admin_list_drivers`, `admin_get_driver`, `admin_open_document`, `admin_review_vehicle`, `admin_review_document`, `admin_review_driver` | Operations and super admin, with MFA |
+| Other `admin_*` | Staff, by role, with MFA |
 
 | Edge Function | Purpose |
 |---|---|
@@ -214,6 +216,8 @@ Clients can reach only the `api` schema.
 | `account-deletion` | Handles the public deletion page and the deletion job |
 
 Errors have a stable code, such as `invalid_transition`, `quote_expired`, `trip_taken`, `debt_limit_reached` or `rate_limited`. Apps translate codes into Arabic or English.
+
+**Driver documents:** the app asks `document-url` for an upload link. The function calls `start_document_upload` as the driver, so the database checks the caller, counts the request and picks the path. The app sends the photo to that link, then calls `save_document`, which checks that the file belongs to the driver and hasn't been used before. When staff open a photo, the admin server gets a view link in the same way, through `admin_open_document`, which writes the audit log first. It passes the photo on, so the browser never sees the link.
 
 **Sign-in:** the app asks Supabase Auth for a code. Auth calls `send-otp`, which stores a six-digit code in `login_codes` and delivers it. The app gives the typed code to `redeem_login_code`, receives a one-time token, and passes that to Auth, which starts the session. [SECURITY.md](SECURITY.md#3-sign-in-and-sessions) explains why there are two steps.
 

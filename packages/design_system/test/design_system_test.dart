@@ -95,4 +95,88 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getBottomLeft(find.text(message)).dy, lessThanOrEqualTo(480));
   });
+
+  for (final (name, theme, _) in [
+    ('light', FourBTheme.light(), FourBColors.light),
+    ('dark', FourBTheme.dark(), FourBColors.dark),
+  ]) {
+    testWidgets(
+      '$name status, picker and photo widgets are accessible at 200%',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.physicalSize = const Size(360, 2400);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final tapped = <String>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: ListView(
+                children: [
+                  for (final tone in Tone.values) ...[
+                    Notice('Notice ${tone.name}', tone: tone),
+                    StatusChip(tone.name, tone: tone),
+                  ],
+                  ProgressCard(
+                    current: 1,
+                    steps: [
+                      (
+                        label: 'Your details',
+                        value: 'Done',
+                        onTap: () => tapped.add('step'),
+                      ),
+                      (label: 'Your vehicle', value: '3 min', onTap: null),
+                      (label: 'Your documents', value: '5 min', onTap: null),
+                    ],
+                  ),
+                  ListRow(
+                    icon: Icons.description,
+                    title: 'Driving licence',
+                    subtitle: const Text('Sent today'),
+                    chip: const StatusChip('In review', tone: Tone.info),
+                    onTap: () => tapped.add('row'),
+                  ),
+                  PickerField(
+                    label: 'Expiry date',
+                    icon: Icons.calendar_today,
+                    placeholder: 'Choose a date',
+                    onTap: () => tapped.add('picker'),
+                  ),
+                  PhotoBox(
+                    title: 'Front side',
+                    hint: 'Take a photo or choose one',
+                    added: false,
+                    onTap: () => tapped.add('photo'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        for (final text in [
+          'Your details',
+          'Driving licence',
+          'Choose a date',
+          'Front side',
+        ]) {
+          await tester.ensureVisible(find.text(text));
+          await tester.tap(find.text(text));
+        }
+        expect(tapped, ['step', 'row', 'picker', 'photo']);
+        // One stop for a screen reader, with the state in it.
+        expect(
+          tester.getSemantics(find.text('Driving licence')).label,
+          allOf(contains('Sent today'), contains('In review')),
+        );
+        semantics.dispose();
+      },
+    );
+  }
 }

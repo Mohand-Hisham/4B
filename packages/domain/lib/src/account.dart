@@ -100,19 +100,28 @@ String? parseLoginCode(String text) {
 }
 
 /// Tidies the spaces in a name, or returns null if the server would refuse it.
-String? tidyDisplayName(String text) {
-  final name = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+String? tidyDisplayName(String text) =>
+    tidyText(text, minLength: 2, maxLength: 60);
+
+/// Tidies the spaces in [text]. Returns null if the length is wrong, if it has
+/// no letter, or if it holds a hidden character that could disguise it.
+String? tidyText(
+  String text, {
+  required int minLength,
+  required int maxLength,
+}) {
+  final tidy = text.trim().replaceAll(RegExp(r'\s+'), ' ');
   final hidden = RegExp(
     '[\u0001-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060\u2066-\u2069\ufeff]',
   );
-  final length = name.runes.length;
+  final length = tidy.runes.length;
   final letter = RegExp(r'\p{L}', unicode: true);
-  return length < 2 ||
-          length > 60 ||
-          hidden.hasMatch(name) ||
-          !letter.hasMatch(name)
+  return length < minLength ||
+          length > maxLength ||
+          hidden.hasMatch(tidy) ||
+          !letter.hasMatch(tidy)
       ? null
-      : name;
+      : tidy;
 }
 
 /// Replaces Arabic and Persian digits with 0-9.

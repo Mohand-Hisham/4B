@@ -3,65 +3,22 @@ import { randomUUID } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
 
-import { addLocalStaff, runLocalSql } from "../../tool/local_staff.mjs";
+import { runLocalSql } from "../../tool/local_staff.mjs";
 import { localStack } from "../../tool/local_stack.mjs";
 import { totp } from "../totp.mjs";
+import {
+  alert,
+  enrol,
+  newStaff,
+  sessionCookies,
+  sessionTokens,
+  signIn,
+  startEnrolment,
+  submitCode,
+  submitSignIn,
+} from "./staff_pages.mjs";
 
 const { url, publishableKey, secretKey } = localStack();
-
-async function newStaff(role = "support") {
-  const account = {
-    email: `${randomUUID()}@example.test`,
-    password: `${randomUUID()}a1`,
-  };
-  const id = await addLocalStaff({ ...account, role });
-  return { ...account, id };
-}
-
-async function submitSignIn(page, { email, password }) {
-  await page.getByLabel("Work email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-async function signIn(page, account) {
-  await page.goto("/en/sign-in");
-  await submitSignIn(page, account);
-  await expect(page).toHaveURL("/en/mfa");
-}
-
-async function startEnrolment(page) {
-  await page.getByRole("button", { name: "Set up the app" }).click();
-  const image = page.getByRole("img", {
-    name: "QR code for your authenticator app",
-  });
-  await expect(image).toBeVisible();
-  // `next dev` crashes on an address that ends with a space or a line break. Only the
-  // result is compared, so a failure doesn't print the secret inside the image.
-  const source = await image.getAttribute("src");
-  expect(source === source.trim()).toBe(true);
-  const secret = await page.getByTestId("totp-secret").textContent();
-  return secret.replaceAll(/\s/g, "");
-}
-
-async function submitCode(page, code) {
-  await page.getByLabel("6-digit code").fill(code);
-  await page.getByRole("button", { name: "Confirm" }).click();
-}
-
-async function enrol(page, account) {
-  await signIn(page, account);
-  const secret = await startEnrolment(page);
-  await submitCode(page, totp(secret));
-  await expect(page).toHaveURL("/en");
-  return secret;
-}
-
-// Next.js adds an empty alert of its own outside the page content.
-const alert = (page) => page.getByRole("main").getByRole("alert");
-
-const sessionCookies = async (page) =>
-  (await page.context().cookies()).filter((c) => c.name.startsWith("sb-"));
 
 test("sends signed-out visitors to sign-in, in both languages", async ({
   page,
@@ -254,20 +211,9 @@ test("keeps the session out of reach of the page", async ({ page }) => {
   await page.waitForLoadState("networkidle");
   page.off("response", collect);
   const sources = [await response.text(), ...(await Promise.all(scripts))];
-  const { access_token: accessToken, refresh_token: refreshToken } = JSON.parse(
-    Buffer.from(
-      cookies
-        .sort((a, b) => a.name.localeCompare(b.name))
-        .map((c) => c.value)
-        .join("")
-        .replace("base64-", ""),
-      "base64url",
-    ),
-  );
   for (const source of sources) {
     for (const secret of [
-      accessToken,
-      refreshToken,
+      ...sessionTokens(cookies),
       publishableKey,
       secretKey,
     ]) {

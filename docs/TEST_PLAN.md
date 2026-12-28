@@ -1,6 +1,6 @@
 # 4B: Test Plan
 
-Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff.
+Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exist for the Phase 1 tables, and T-UI-1 covers every app screen so far. Playwright covers admin sign-in, MFA, roles and revoked staff. Phase 2 adds T-DOC-1, T-DOC-2, the driver part of T-ADM-1, and the driver pages of the admin site in Playwright. T-DOC-2 tests the rule that going online will use, because going online itself arrives in Phase 5.
 
 ## 1. Rules
 
@@ -19,7 +19,7 @@ Status: approved on 2026-12-26. T-AUTH-1 to T-AUTH-3 and T-RLS-1 to T-RLS-4 exis
 | Database | pgTAP through `supabase test db` | Constraints, functions, RLS, grants |
 | Concurrency | Node script with many real connections | Races that a single connection can't reproduce |
 | Edge Functions | Deno tests with fake Google and message providers | Validation, limits, failures |
-| Integration | Flutter `integration_test` on an Android emulator | Key flows against the local stack |
+| Integration | Flutter `integration_test` on a real Android phone, and on an emulator in CI | Key flows against the local stack |
 | Admin | Playwright | Roles, approvals, pricing, disputes |
 | End to end | Trip simulator with a simulated rider and driver | A full trip through the real API |
 

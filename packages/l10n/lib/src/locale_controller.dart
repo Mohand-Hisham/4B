@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'dates.dart';
 import 'generated/app_localizations.dart';
 
 const _key = 'language';
@@ -24,7 +25,11 @@ final localeControllerProvider = NotifierProvider<LocaleController, Locale?>(
 
 class LocaleController extends Notifier<Locale?> {
   @override
-  Locale? build() => ref.watch(savedLocaleProvider);
+  Locale? build() {
+    // Runs before the app formats its first date.
+    useWesternDigitsInDates();
+    return ref.watch(savedLocaleProvider);
+  }
 
   /// Changes the language and remembers it.
   Future<void> choose(Locale locale) async {

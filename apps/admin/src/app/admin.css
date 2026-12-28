@@ -10,16 +10,31 @@ dt {
   font-weight: 600;
 }
 
-input {
+input,
+select,
+textarea {
   width: 100%;
   min-height: 48px;
   margin-block-end: 0.5rem;
-  padding-inline: 0.75rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--ink);
   border-radius: 12px;
   background: transparent;
   color: inherit;
   font: inherit;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+}
+
+.check input {
+  width: 24px;
+  min-height: 24px;
+  margin: 0;
 }
 
 button,
@@ -81,4 +96,189 @@ code {
   margin-block-start: 0.25rem;
   font-size: 1.1rem;
   overflow-wrap: anywhere;
+}
+
+.search {
+  grid-template-columns: 1fr auto;
+  max-width: 32rem;
+}
+
+.search label,
+.search .hint {
+  grid-column: 1 / -1;
+}
+
+.search input {
+  margin-block-end: 0;
+}
+
+/* Lists and reviews need more room than a form. */
+main:has(.tabs, .facts) {
+  max-width: 60rem;
+}
+
+h2,
+h3 {
+  color: var(--teal);
+  line-height: 1.3;
+}
+
+h2 {
+  margin-block: 2.5rem 0.75rem;
+}
+
+h3 {
+  margin-block: 0 0.5rem;
+}
+
+.link,
+summary {
+  min-height: 48px;
+  color: var(--teal);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tabs,
+.pages,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.tabs {
+  gap: 0.5rem;
+  margin-block: 1.5rem;
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 1rem;
+  border: 2px solid var(--teal);
+  border-radius: 16px;
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs [aria-current] {
+  background: var(--teal);
+  color: var(--surface);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  text-align: start;
+}
+
+td:first-child {
+  min-width: 10rem;
+  overflow-wrap: anywhere;
+}
+
+.pages {
+  margin-block-start: 1rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin-block: 0.75rem;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.reason {
+  white-space: pre-wrap;
+}
+
+article {
+  margin-block-end: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 16px;
+}
+
+/* The words say the status. The colour only repeats it. */
+.badge {
+  display: inline-block;
+  margin-block: 0;
+  margin-inline-end: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 2px solid var(--amber);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.badge.approved {
+  border-color: var(--teal);
+}
+
+.badge.rejected {
+  border-color: light-dark(#a3261b, #ffb4a9);
+}
+
+.saved {
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--teal);
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.decisions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.decisions form {
+  margin-block-start: 0;
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 1.5rem;
+  border: 2px solid var(--teal);
+  border-radius: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* An open reason gets its own row, so the other buttons don't move around it. */
+details[open] {
+  flex-basis: 100%;
+}
+
+details form {
+  max-width: 32rem;
+  padding-block-start: 0.75rem;
+}
+
+.hint {
+  margin: 0;
 }

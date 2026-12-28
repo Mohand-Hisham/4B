@@ -79,7 +79,7 @@ class _DocumentPage extends StatelessWidget {
       onBack: () => Navigator.of(context).pop(),
       backTooltip: text.back,
       children: [
-        WarningNotice(text.draftNotice),
+        Notice(text.draftNotice, tone: Tone.warning),
         for (final (heading, body) in sections) ...[
           const SizedBox(height: FourBSpacing.s24),
           Semantics(

@@ -172,9 +172,22 @@ A row, button or sentence for something that isn't built yet is left out, not sh
 
 [driver-additions](design/driver-additions.png) was drawn from the app's components on 2026-12-26, at your request, and isn't in Figma. Its D07 and D08 replace the ones in the driver PDF, and D42 gets the same criminal record row. You settled these points the same day:
 
-- D46 asks for an expiry date, like the other documents. Whether the certificate shows one is still open, see question 9.
+- D46 asks for the issue date instead of an expiry date, and says how old the certificate may be.
 - D47: a driver can't go online until staff approve the vehicle change in the admin site.
 - D48 shows the reviewer's reason. The driver can't apply again in the app, but staff can change the decision in the admin site.
+
+### Differences from the frames in Phase 2
+
+- **D05:** a finished step can be tapped to correct it, and a returned application shows the reviewer's note. The first step says 2 min, because the frames only show it as done.
+- **D08:** a document that is saved but not sent shows "Added". The frame shows review results there, but nobody reviews an application before it is sent.
+- **D10:** has two photo boxes, front and back, like D09.
+- **D11:** keeps the navigation bar, so the driver can reach Account. It doesn't promise a message when the review is finished, because push arrives in Phase 7.
+- **D12:** says that trips haven't started and offers "Continue", because going online arrives in Phase 5. It appears once for each approval.
+- **D41:** the Vehicle and Documents rows appear once the application is sent.
+- **D42:** lists the documents in the same order as D08.
+- **D47:** "Send for review" is off until something changes, and a line under the plate says that a new plate needs a new licence.
+
+**Screens without a frame**, built from the same components: the list of areas and the choice between camera and photos (bottom sheets), the calendar (Flutter's own, in 4B colours), and an expired document in D42. These home screens use the layout of D11: "We're checking your vehicle", "We couldn't approve your vehicle", "A document needs your attention", and "We're checking your documents" for an approved driver whose expired document has a replacement waiting.
 
 ## 6. Added by the design
 
@@ -203,11 +216,12 @@ These were not in the PRD before the design. They are now requirements.
 | 6 | D38 shows a driver the exact addresses of a finished trip. The privacy rules hide them after the trip, so it will show area names, like D37, unless you decide otherwise | Phase 6 |
 | 7 | D33 offers "The rider paid part of it". Payments have no partial state yet. How should 4B record it? | Phase 6 |
 | 8 | Help and Promo codes in Account have no screen behind them | Phase 6 |
-| 9 | Does the criminal record certificate show an expiry date, or only an issue date? If only an issue date, how long does 4B accept it? | Phase 2 |
+| 9 | Does the criminal record certificate show an expiry date, or only an issue date? If only an issue date, how long does 4B accept it? **Answered 2026-12-26:** an issue date, accepted for 3 months | Phase 2 |
 
 **States without a frame**, designed or approved before their phase:
 
 - Phase 1.5: loading, invalid phone number, missing name or consent, too many requests. Built from the same components.
+- Phase 2: see [the differences above](#differences-from-the-frames-in-phase-2).
 - Phase 3: location turned off, price couldn't load, pickup outside the area, add or edit a place.
 - Phase 5: rider cancelled (driver app), driver cancelled and searching again, driver "last seen", waiting fee running, rider temporarily blocked.
 - Phase 6: rejected promo code, waiting fee on the receipt.

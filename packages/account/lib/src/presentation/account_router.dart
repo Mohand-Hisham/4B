@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fourb_core/fourb_core.dart';
 import 'package:fourb_design_system/fourb_design_system.dart';
 import 'package:fourb_l10n/fourb_l10n.dart';
@@ -11,10 +12,16 @@ import 'settings_view.dart';
 
 /// The routes both apps share: [home] and Account as tabs, and Settings.
 ///
+/// Each app can add its own [routes] and [accountRows]. While [homeFillsScreen]
+/// answers true, home has no navigation bar.
+///
 /// Every screen sits behind the gate, so no route opens without an account.
 GoRouter createAccountRouter({
   required AppEnvironment environment,
   required Widget home,
+  List<RouteBase> routes = const [],
+  List<Widget> accountRows = const [],
+  bool Function(WidgetRef ref)? homeFillsScreen,
 }) {
   late final GoRouter router;
   return router = GoRouter(
@@ -28,7 +35,8 @@ GoRouter createAccountRouter({
         ),
         routes: [
           StatefulShellRoute.indexedStack(
-            builder: (context, state, shell) => _Tabs(shell: shell),
+            builder: (context, state, shell) =>
+                _Tabs(shell: shell, homeFillsScreen: homeFillsScreen),
             branches: [
               StatefulShellBranch(
                 routes: [GoRoute(path: '/', builder: (_, _) => home)],
@@ -38,6 +46,7 @@ GoRouter createAccountRouter({
                   GoRoute(
                     path: '/account',
                     builder: (context, _) => AccountView(
+                      rows: accountRows,
                       onOpenSettings: () => context.push('/settings'),
                     ),
                   ),
@@ -52,20 +61,25 @@ GoRouter createAccountRouter({
                   context.canPop() ? context.pop() : context.go('/account'),
             ),
           ),
+          ...routes,
         ],
       ),
     ],
   );
 }
 
-class _Tabs extends StatelessWidget {
-  const _Tabs({required this.shell});
+class _Tabs extends ConsumerWidget {
+  const _Tabs({required this.shell, required this.homeFillsScreen});
 
   final StatefulNavigationShell shell;
+  final bool Function(WidgetRef ref)? homeFillsScreen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = AppLocalizations.of(context);
+    if (shell.currentIndex == 0 && (homeFillsScreen?.call(ref) ?? false)) {
+      return Scaffold(body: shell);
+    }
     return Scaffold(
       body: shell,
       bottomNavigationBar: DecoratedBox(

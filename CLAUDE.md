@@ -1,6 +1,6 @@
 # 4B
 
-Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and approved, but not merged. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and approved, but not merged. Phase 2 has not started; wait for the go-ahead.
+Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and approved, but not merged. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and approved, but not merged. Phase 2 (driver onboarding) is built on `phase-2-driver-onboarding` and approved, but not merged. Phase 3 has not started; wait for the go-ahead.
 
 Read before working: [PRD](docs/PRD.md), [DESIGN](docs/DESIGN.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
 

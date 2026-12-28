@@ -487,6 +487,10 @@
   },
 
   "functions": {
+    "document-url": {
+      // Signed-in people only. The database then checks who may upload or open what.
+      "verify_jwt": true
+    },
     "send-otp": {
       // Supabase Auth calls it before there is a user. The signature proves the caller instead.
       "verify_jwt": false

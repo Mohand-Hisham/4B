@@ -2,6 +2,8 @@
 
 Status: approved on 2026-12-26. These are planned controls. Nothing here is legal advice.
 
+**Added in Phase 2:** private buckets that no client can reach directly, single-path upload links, logged document views, limits on uploads and vehicle changes, photos without camera data, and document screens that can't be captured.
+
 **Added in Phase 1:** phone sign-in with limited codes, staff roles with MFA, immediate session revocation, RLS with isolation tests, the audit log, secure session storage, and script nonces on the admin site.
 
 **In place after Phase 0:** closed default privileges, one exposed schema, secret and dependency scans, exact versions, web security headers, and cleartext traffic and backups turned off in the Android apps. Everything else is still planned.
@@ -38,6 +40,7 @@ Live and past locations, identity documents, phone numbers, chat, driver balance
 - An account has a phone number or an email, never both. A database trigger enforces it, because an email link would be a way in that skips the code.
 - **Known limits of Supabase Auth:** its answers reveal whether a phone number or staff email has an account. CAPTCHA and strict IP limits before launch reduce this. If the access token hook is turned off in a hosted project, passwords on phone accounts work, so the launch checklist must include trying one and seeing it refused.
 - Test numbers (`OTP_TEST_PREFIX`, `OTP_TEST_CODE`) let anyone sign in as those users. They must never be set in production. They live in `supabase/functions/.env`, not in `config.jsonc`, because `supabase secrets set` uploads every secret listed there to the hosted project.
+- The admin site can create drivers for testing when it has `TEST_PHONE_PREFIX` and `TEST_SIGN_IN_CODE`. It takes the same steps as the driver app and then reviews as the staff member who asked, so it has no extra rights and the audit log is complete. The page is missing without both settings, and the sign-in fails unless the server has test numbers on too. Neither may be set in production.
 - Access tokens last 1 hour at most. Refresh tokens are kept in Android Keystore-backed or iOS Keychain storage.
 - Roles are read from `staff`, `drivers` and `riders` tables. User-editable metadata is never used for access decisions.
 - Suspending a user or revoking staff deletes their sessions. Every policy and function checks that the caller's session still exists, so an unexpired token stops working at once. A suspended person can sign in again, but only to see that they are suspended.
@@ -57,12 +60,24 @@ Live and past locations, identity documents, phone numbers, chat, driver balance
 | Chat | 20 per min per user |
 | Position report | 1 per 2 s per driver |
 | Share page | 60 per min per IP |
+| Upload link for a document | 40 per hour per driver |
+| Vehicle change | 20 per hour per driver |
 
 Phase 1 enforces the code limits for each phone in the database. The IP and project limits are Supabase Auth settings. They are raised on the local stack, and must be set for each hosted project. CAPTCHA is not set up yet and is required before real messages are sent.
 
 Supabase's own default is 30 SMS messages per hour for the whole project, so it must be raised deliberately before launch. SOS is never blocked by a limit; repeated presses update the same incident.
 
-## 5. Secrets and keys
+## 5. Driver documents
+
+- Only operations and super admin, with MFA, can open a photo. Each opened side is written to `audit_log`, and so is each view of a driver's page. Drivers can't open a photo after sending it.
+- The app draws every photo again before sending it, which removes the location and other data that the camera wrote in the file. The server doesn't check this, so a modified app could still send it.
+- The copy that the camera or the photo picker leaves on the phone is deleted after use. Android blocks screenshots and the recent-apps preview on the document screens.
+- The admin site accepts only `image/jpeg` from Storage, and serves it with a policy that lets it load and run nothing.
+- Signed links appear in the request logs of Storage and its gateway. A view link stops working after 60 seconds. An upload link lasts 2 hours, which Supabase fixes, but accepts one file and then nothing more.
+- The bucket checks the type that the sender declares, not the content. A file that isn't a photo simply doesn't display.
+- Replaced and unused files stay in Storage until Phase 9 adds their deletion.
+
+## 6. Secrets and keys
 
 - Apps contain only the Supabase publishable key and restricted Maps keys. Anything in an app can be extracted, so none of it is treated as secret.
 - The Android Maps key is limited to our package name, signing certificate and the Maps SDK. The server key is limited to Routes and Places and is stored only in Edge Function secrets.
@@ -70,7 +85,7 @@ Supabase's own default is 30 SMS messages per hour for the whole project, so it 
 - CI uses separate, limited credentials for staging and production, and scans every change for secrets.
 - A leaked key is revoked first and investigated second.
 
-## 6. Privacy and retention
+## 7. Privacy and retention
 
 **Collected:** phone, name, photo, trip details, location during use, chat, ratings, saved places, names and phone numbers of trusted contacts, device push token. Drivers also provide their full name, date of birth, area, identity, licence, vehicle and criminal record documents.
 
@@ -97,11 +112,11 @@ You chose to delete trails after 30 days. News coverage of Law 87 of 2018 report
 4. Trip and money records that must be kept lose the user's identity where the law allows. Outstanding debt doesn't block deletion.
 5. The privacy policy lists what is kept and why.
 
-## 7. Public trip sharing
+## 8. Public trip sharing
 
 The link contains a random 256-bit token, and only its hash is stored. The page shows the driver's first name, vehicle, plate, trip status and live position. It never shows the rider's name, phone or exact pickup address. It expires when the trip ends, can be revoked, and tells search engines not to index it. It runs separately from the admin site and shares no session with it.
 
-## 8. OWASP API Security Top 10 (2023)
+## 9. OWASP API Security Top 10 (2023)
 
 | Risk | Control |
 |---|---|
@@ -116,7 +131,7 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 | API9 Inventory | One exposed schema; CI compares it with an approved list |
 | API10 Third-party APIs | Validate, time out and limit Google and provider responses |
 
-## 9. OWASP MASVS
+## 10. OWASP MASVS
 
 | Group | Control |
 |---|---|
@@ -129,13 +144,13 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 | RESILIENCE | Release obfuscation. Play Integrity is considered for production |
 | PRIVACY | Minimal permissions, clear explanations, deletion, matching store forms |
 
-## 10. Pipeline checks
+## 11. Pipeline checks
 
 Secret scan, dependency scan, Dart and TypeScript analysis, Supabase advisors, RLS tests, and a check that no `app` table is missing RLS. A high or critical finding fails CI, and nothing is merged unless all checks pass. Exceptions need a written reason and an expiry date.
 
 The dependency scan reads `pubspec.lock` and `pnpm-lock.yaml`. It doesn't cover Android's Gradle dependencies or the Edge Function's `deno.lock` yet, and it fails on any known vulnerability, whatever its severity.
 
-## 11. Incidents
+## 12. Incidents
 
 1. Contain: revoke keys or sessions, disable the feature.
 2. Preserve logs and the audit trail.
@@ -143,7 +158,7 @@ The dependency scan reads `pubspec.lock` and `pnpm-lock.yaml`. It doesn't cover 
 4. Notify regulators and users within the legal deadline, which the lawyer must confirm.
 5. Fix, add a regression test, and write a review.
 
-## 12. Sources
+## 13. Sources
 
 - [Law 87 of 2018, news coverage](https://www.arabnews.com/node/1298436/amp); [PDPL executive regulations, CMS summary](https://cms.law/en/are/legal-updates/egypt-s-pdpl-executive-regulations-issued-one-year-compliance-countdown-begins)
 - [Google Play account deletion](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en); [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)

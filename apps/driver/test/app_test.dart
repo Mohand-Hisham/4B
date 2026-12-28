@@ -1,6 +1,7 @@
 // T-UI-1 for the driver home, account and settings screens: RTL, LTR, light, dark, 200%
 // text and screen reader labels.
 import 'package:driver/app/app.dart';
+import 'package:driver/features/onboarding/application/driver_setup_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fourb_account/fourb_account.dart';
@@ -38,6 +39,7 @@ void main() {
           accountRepositoryProvider.overrideWithValue(
             FakeAccountRepository.ready(),
           ),
+          driverRepositoryProvider.overrideWithValue(FakeDriverRepository()),
         ],
         child: DriverApp(environment: environment),
       ),

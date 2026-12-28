@@ -15,7 +15,28 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_get_driver: { Args: { user_id: string }; Returns: Json };
       admin_get_me: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_list_drivers: {
+        Args: { filter: string; page: number; search: string };
+        Returns: Json;
+      };
+      admin_open_document: {
+        Args: { document_id: string; side: string };
+        Returns: Json;
+      };
+      admin_review_document: {
+        Args: { decision: string; document_id: string; reason: string };
+        Returns: undefined;
+      };
+      admin_review_driver: {
+        Args: { decision: string; reason: string; user_id: string };
+        Returns: undefined;
+      };
+      admin_review_vehicle: {
+        Args: { decision: string; reason: string; vehicle_id: string };
+        Returns: undefined;
+      };
       admin_save_staff: {
         Args: {
           active: boolean;
@@ -38,6 +59,7 @@ export type Database = {
         Returns: undefined;
       };
       get_account: { Args: Record<PropertyKey, never>; Returns: Json };
+      get_driver_setup: { Args: Record<PropertyKey, never>; Returns: Json };
       issue_login_code: {
         Args: { phone: string; test_code: string; token: string };
         Returns: string;
@@ -56,6 +78,31 @@ export type Database = {
         };
         Returns: Json;
       };
+      save_document: {
+        Args: {
+          back_path: string;
+          document_date: string;
+          front_path: string;
+          kind: string;
+        };
+        Returns: Json;
+      };
+      save_driver_details: {
+        Args: { area: string; date_of_birth: string; full_name: string };
+        Returns: Json;
+      };
+      save_vehicle: {
+        Args: {
+          colour: string;
+          make_model: string;
+          plate: string;
+          type: string;
+          year: number;
+        };
+        Returns: Json;
+      };
+      start_document_upload: { Args: { kind: string }; Returns: Json };
+      submit_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       [_ in never]: never;

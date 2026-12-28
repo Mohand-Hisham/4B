@@ -84,7 +84,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacySaved => 'بنسجّل إيه';
 
   @override
-  String get privacySavedBody => 'رقم موبايلك واسمك وموافقتك.';
+  String get privacySavedBody =>
+      'رقم موبايلك واسمك وموافقتك. ولو إنت كابتن، كمان تاريخ ميلادك ومنطقتك وعربيتك وأوراقك.';
 
   @override
   String get privacyUse => 'بنستخدمه في إيه';
@@ -252,4 +253,474 @@ class AppLocalizationsAr extends AppLocalizations {
   String greeting(String name) {
     return 'أهلًا $name';
   }
+
+  @override
+  String get setupTitle => 'سجّل كابتن';
+
+  @override
+  String get setupHeading => 'تلات خطوات وتبدأ أول رحلة';
+
+  @override
+  String get setupBody => 'بنحفظ اللي عملته، فتقدر توقف وترجع تكمّل.';
+
+  @override
+  String get setupNotice => 'فريقنا بيراجع كل حاجة قبل ما تقدر تستقبل رحلات.';
+
+  @override
+  String setupReturned(String reason) {
+    return 'رجّعنالك الطلب: $reason';
+  }
+
+  @override
+  String get stepDone => 'خلصت';
+
+  @override
+  String stepMinutes(int minutes) {
+    return '$minutes دقايق';
+  }
+
+  @override
+  String get setupContinue => 'كمّل';
+
+  @override
+  String get finishLater => 'أكمّل بعدين';
+
+  @override
+  String get detailsTitle => 'بياناتك';
+
+  @override
+  String get fullNameLabel => 'الاسم بالكامل زي البطاقة';
+
+  @override
+  String get fullNameInvalid => 'اكتب اسمك بالكامل، اسمين على الأقل.';
+
+  @override
+  String get birthDateLabel => 'تاريخ الميلاد';
+
+  @override
+  String birthDateHelper(int age) {
+    return 'لازم سن الكابتن يكون $age سنة أو أكتر.';
+  }
+
+  @override
+  String get areaLabel => 'المدينة أو الحي';
+
+  @override
+  String get areaPlaceholder => 'اختار منطقتك';
+
+  @override
+  String get areaMissing => 'اختار المنطقة اللي ساكن فيها.';
+
+  @override
+  String get chooseDate => 'اختار التاريخ';
+
+  @override
+  String get dateMissing => 'اختار التاريخ.';
+
+  @override
+  String get saveAndContinue => 'حفظ ومتابعة';
+
+  @override
+  String get areaAinShams => 'عين شمس';
+
+  @override
+  String get areaDokki => 'الدقي';
+
+  @override
+  String get areaDowntown => 'وسط البلد';
+
+  @override
+  String get areaFaisal => 'فيصل';
+
+  @override
+  String get areaGiza => 'الجيزة';
+
+  @override
+  String get areaHaram => 'الهرم';
+
+  @override
+  String get areaHeliopolis => 'مصر الجديدة';
+
+  @override
+  String get areaHelwan => 'حلوان';
+
+  @override
+  String get areaMaadi => 'المعادي';
+
+  @override
+  String get areaMohandessin => 'المهندسين';
+
+  @override
+  String get areaMokattam => 'المقطم';
+
+  @override
+  String get areaNasrCity => 'مدينة نصر';
+
+  @override
+  String get areaNewCairo => 'القاهرة الجديدة';
+
+  @override
+  String get areaObour => 'العبور';
+
+  @override
+  String get areaOctober => '6 أكتوبر';
+
+  @override
+  String get areaSheikhZayed => 'الشيخ زايد';
+
+  @override
+  String get areaShorouk => 'الشروق';
+
+  @override
+  String get areaShubra => 'شبرا';
+
+  @override
+  String get areaZamalek => 'الزمالك';
+
+  @override
+  String get areaOther => 'منطقة تانية';
+
+  @override
+  String get vehicleTitle => 'عربيتك';
+
+  @override
+  String get editVehicleTitle => 'تعديل العربية';
+
+  @override
+  String get editVehicleNotice =>
+      'فريقنا بيراجع أي تعديل. مش هتقدر تستقبل رحلات لحد ما يتقبل.';
+
+  @override
+  String get vehicleTypeLabel => 'نوع العربية';
+
+  @override
+  String get vehicleEconomy => 'عربية اقتصادية';
+
+  @override
+  String get vehicleEconomyBody => '4 كراسي';
+
+  @override
+  String get vehicleComfort => 'عربية مريحة';
+
+  @override
+  String get vehicleComfortBody => '4 كراسي، موديل أحدث';
+
+  @override
+  String get vehicleMotorbike => 'موتوسيكل';
+
+  @override
+  String get vehicleMotorbikeBody => 'راكب واحد';
+
+  @override
+  String get makeModelLabel => 'الماركة والموديل';
+
+  @override
+  String get makeModelInvalid => 'اكتب الماركة والموديل.';
+
+  @override
+  String get yearLabel => 'سنة الصنع';
+
+  @override
+  String yearInvalid(String last) {
+    return 'اكتب سنة من 1990 لـ $last.';
+  }
+
+  @override
+  String get colourLabel => 'اللون';
+
+  @override
+  String get colourInvalid => 'اكتب اللون.';
+
+  @override
+  String get plateLabel => 'رقم اللوحة';
+
+  @override
+  String get plateInvalid => 'اكتب حروف وأرقام اللوحة، زي ⁧س ن ق 4826⁩.';
+
+  @override
+  String get plateHelper => 'لو اللوحة اتغيّرت، هتحتاج رخصة عربية جديدة.';
+
+  @override
+  String vehicleSummary(String colour, String makeModel) {
+    return '$makeModel $colour';
+  }
+
+  @override
+  String get sendForReview => 'ابعت للمراجعة';
+
+  @override
+  String get yourDocumentsTitle => 'أوراقك';
+
+  @override
+  String get documentsTitle => 'الأوراق';
+
+  @override
+  String get documentsNotice => 'صوّر الورق بوضوح والأربع زوايا باينين.';
+
+  @override
+  String get documentNationalId => 'البطاقة';
+
+  @override
+  String get documentDrivingLicence => 'رخصة القيادة';
+
+  @override
+  String get documentVehicleLicence => 'رخصة العربية';
+
+  @override
+  String get documentCriminalRecord => 'الفيش الجنائي';
+
+  @override
+  String get documentPhoto => 'صورتك';
+
+  @override
+  String get bothSides => 'الوش والضهر';
+
+  @override
+  String get certificate => 'الشهادة';
+
+  @override
+  String get faceAndShoulders => 'الوش والكتاف';
+
+  @override
+  String get statusApproved => 'مقبولة';
+
+  @override
+  String get statusInReview => 'بتتراجع';
+
+  @override
+  String get statusRejected => 'مرفوضة';
+
+  @override
+  String get statusExpiring => 'قربت تنتهي';
+
+  @override
+  String get statusExpired => 'انتهت';
+
+  @override
+  String get statusAdded => 'اتضافت';
+
+  @override
+  String get addPhoto => 'ضيف صورة';
+
+  @override
+  String get sentToday => 'اتبعتت النهارده';
+
+  @override
+  String sentOn(String date) {
+    return 'اتبعتت $date';
+  }
+
+  @override
+  String get checkedToday => 'اتراجعت النهارده';
+
+  @override
+  String checkedOn(String date) {
+    return 'اتراجعت $date';
+  }
+
+  @override
+  String get readyToSend => 'جاهزة تتبعت';
+
+  @override
+  String validUntil(String date) {
+    return 'لحد $date';
+  }
+
+  @override
+  String endsOn(String date) {
+    return 'بتنتهي $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'انتهت $date';
+  }
+
+  @override
+  String replaceBefore(String document, String date) {
+    return 'جدّد $document قبل $date عشان تفضل تستقبل رحلات.';
+  }
+
+  @override
+  String replaceExpired(String document) {
+    return '$document: التاريخ انتهى. مش هتقدر تستقبل رحلات لحد ما نقبل واحدة جديدة.';
+  }
+
+  @override
+  String replaceDocument(String document) {
+    return 'تجديد $document';
+  }
+
+  @override
+  String documentEndsIn(String document, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$document: باقي $days يوم',
+      many: '$document: باقي $days يوم',
+      few: '$document: باقي $days أيام',
+      two: '$document: باقي يومين',
+      one: '$document: باقي يوم',
+      zero: '$document: آخر يوم النهارده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentsAttention => 'محتاجة منك حاجة';
+
+  @override
+  String rejectedBecause(String reason) {
+    return 'اترفضت: $reason';
+  }
+
+  @override
+  String get frontSide => 'الوش';
+
+  @override
+  String get backSide => 'الضهر';
+
+  @override
+  String get frontSideAdded => 'الوش اتضاف';
+
+  @override
+  String get backSideAdded => 'الضهر اتضاف';
+
+  @override
+  String get photoAdded => 'الصورة اتضافت';
+
+  @override
+  String get certificatePhoto => 'صورة الشهادة';
+
+  @override
+  String get newPhoto => 'صوّر صورة جديدة';
+
+  @override
+  String get photoHint => 'صوّرها أو اختار صورة';
+
+  @override
+  String get photoHintRejected => 'صوّر في نور كويس وثبّت إيدك';
+
+  @override
+  String get photoHintChange => 'دوس عشان تغيّرها';
+
+  @override
+  String get photoFromCamera => 'صوّر بالكاميرا';
+
+  @override
+  String get photoFromGallery => 'اختار من الموبايل';
+
+  @override
+  String get photoPreparing => 'بنجهّز الصورة';
+
+  @override
+  String get photoUnreadable => 'ماعرفناش نفتح الصورة. جرّب صورة تانية.';
+
+  @override
+  String get photoCameraOff =>
+      'ماعرفناش نفتح الكاميرا. اختار صورة من الموبايل.';
+
+  @override
+  String get expiryDateLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get issueDateLabel => 'تاريخ الإصدار';
+
+  @override
+  String issueDateHelper(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'لازم تكون طالعة من أقل من $months شهر.',
+      many: 'لازم تكون طالعة من أقل من $months شهر.',
+      few: 'لازم تكون طالعة من أقل من $months شهور.',
+      two: 'لازم تكون طالعة من أقل من شهرين.',
+      one: 'لازم تكون طالعة من أقل من شهر.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentsPrivate => 'فريق المراجعة بس اللي يقدر يفتح أوراقك.';
+
+  @override
+  String get photoPrivate => 'فريقنا بيراجع صورتك. الراكب بيشوفها وقت المشوار.';
+
+  @override
+  String get saveDocument => 'احفظ الورقة';
+
+  @override
+  String get sendAgain => 'ابعت تاني';
+
+  @override
+  String get sending => 'بنبعت…';
+
+  @override
+  String get inReviewTitle => 'بنراجع أوراقك';
+
+  @override
+  String get inReviewBody => 'تقدر تقفل التطبيق وترجع تشوف النتيجة بعدين.';
+
+  @override
+  String get documentInReviewBody => 'مش هتقدر تستقبل رحلات لحد ما نقبلها.';
+
+  @override
+  String get vehicleInReviewTitle => 'بنراجع عربيتك';
+
+  @override
+  String get vehicleInReviewBody => 'مش هتقدر تستقبل رحلات لحد ما نقبلها.';
+
+  @override
+  String get vehicleRejectedTitle => 'مقدرناش نقبل عربيتك';
+
+  @override
+  String get documentProblemTitle => 'في ورقة محتاجة منك حاجة';
+
+  @override
+  String get documentProblemBody => 'افتح أوراقك وشوف إيه اللي ناقص.';
+
+  @override
+  String get seeMyDocuments => 'شوف أوراقي';
+
+  @override
+  String approvedTitle(String name) {
+    return 'اتقبلت يا $name';
+  }
+
+  @override
+  String get approvedBody => 'الرحلات لسه ما بدأتش. هتظهر هنا لما تبدأ.';
+
+  @override
+  String get applicationRejectedTitle => 'مقدرناش نقبل طلبك';
+
+  @override
+  String applicationRejectedBody(String reason) {
+    return '$reason\nلو شايف إن ده غلط، كلّم الدعم.';
+  }
+
+  @override
+  String get vehicleRow => 'العربية';
+
+  @override
+  String get setupLoading => 'بنحمّل طلبك';
+
+  @override
+  String get setupErrorTitle => 'ماعرفناش نحمّل طلبك';
+
+  @override
+  String get errorDocumentExpired =>
+      'الورقة دي تاريخها انتهى. ابعت واحدة أحدث.';
+
+  @override
+  String get errorDateInvalid => 'راجع التاريخ وجرّب تاني.';
+
+  @override
+  String get errorFileMissing => 'الصور ما وصلتش. ضيفها تاني.';
+
+  @override
+  String get errorSetupIncomplete =>
+      'لسه في حاجة ناقصة. راجع العربية والأوراق.';
+
+  @override
+  String get errorOutOfDate => 'طلبك اتغيّر. ارجع وراجعه.';
 }
