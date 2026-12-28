@@ -2,7 +2,7 @@
 
 Status: approved on 2026-12-26. These are planned controls. Nothing here is legal advice.
 
-**Added in Phase 4:** trips that change only through one state machine, one winner for each trip, idempotency keys, a limit on trip requests, a block for riders who cancel often, offers without exact places or anything about the rider, and first names only between a rider and a driver.
+**Added in Phase 4:** trips that change only through one state machine, one winner for each trip, idempotency keys, a limit on trip requests, a block for riders who cancel often, offers without exact places or anything about the rider, and first names only between a rider and a driver. The addresses on a trip are text from the rider's app: they are cleaned of invisible and direction characters, but a modified app could send a wrong one, so the driver navigates to the point.
 
 **Added in Phase 3:** fares worked out only in the database, quotes that last 5 minutes and work once, limits on search, prices and saved places, a map service key that only the server has, and saved places that no staff role can read.
 
@@ -101,7 +101,7 @@ Supabase's own default is 30 SMS messages per hour for the whole project, so it 
 
 - Rider app: only while the app is in use.
 - Driver app: while online, with a permanent notification. Used by the server for matching.
-- Riders see a driver's position only during their own active trip. Drivers see the pickup point, never the rider's live position.
+- Riders see a driver's position only during their own active trip. Drivers see the pickup point and address only after accepting a trip, and never the rider's live position. An offer says how far the pickup is and names the district of the destination.
 - The rider app asks for the location when the rider chooses to share it, and works without it. The position is used for the map, as a suggested pickup and to put nearby search results first. It isn't stored, except as the start of a trip that the rider asks a price for or as a place they save. The server reuses map answers from memory for 10 minutes. They hold the search text and points, but not who asked.
 - Trails are recorded only during trips. Retention periods are in [DATABASE.md](DATABASE.md#8-retention).
 

@@ -102,7 +102,12 @@ export type Database = {
       };
       reject_offer: { Args: { offer_id: string }; Returns: Json };
       request_trip: {
-        Args: { idempotency_key: string; quote_id: string };
+        Args: {
+          destination_address: string;
+          idempotency_key: string;
+          pickup_address: string;
+          quote_id: string;
+        };
         Returns: Json;
       };
       save_account: {

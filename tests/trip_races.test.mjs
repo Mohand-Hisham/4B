@@ -91,6 +91,8 @@ async function newTrip(rider) {
     rider,
     "request_trip",
     await newQuote(rider),
+    null,
+    null,
     randomUUID(),
   );
   assert.equal(answer.status, "searching", JSON.stringify(answer));
@@ -278,6 +280,8 @@ describe("races", { timeout: 300_000 }, () => {
           rider,
           "request_trip",
           quotes[i],
+          null,
+          null,
           randomUUID(),
         ]),
       );
@@ -341,7 +345,14 @@ describe("races", { timeout: 300_000 }, () => {
       const quote = await newQuote(rider);
       const key = randomUUID();
       const answers = await atOnce(
-        Array.from({ length: 20 }, () => [rider, "request_trip", quote, key]),
+        Array.from({ length: 20 }, () => [
+          rider,
+          "request_trip",
+          quote,
+          null,
+          null,
+          key,
+        ]),
       );
       assert.equal(new Set(answers.map((a) => a.trip_id)).size, 1);
       assert.equal(count(answers, "status", "searching"), 20);
@@ -361,7 +372,14 @@ describe("races", { timeout: 300_000 }, () => {
         Array.from({ length: 20 }, () => newQuote(rider)),
       );
       const answers = await atOnce(
-        quotes.map((quote) => [rider, "request_trip", quote, randomUUID()]),
+        quotes.map((quote) => [
+          rider,
+          "request_trip",
+          quote,
+          null,
+          null,
+          randomUUID(),
+        ]),
       );
       assert.deepEqual(
         [
@@ -506,6 +524,8 @@ describe("races", { timeout: 300_000 }, () => {
           id,
           "request_trip",
           await newQuote(id),
+          null,
+          null,
           randomUUID(),
         );
         await new Promise((next) => setTimeout(next, Math.random() * 300));

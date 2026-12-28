@@ -19,6 +19,9 @@ const _streetZoom = 15.5;
 
 const _source = 'fourb';
 
+/// The map is light in both themes, because streets are easier to read there.
+const _colors = FourBColors.onMap;
+
 /// The style is the same on every screen, so it is loaded once.
 final _styles = MapStyleLoader();
 
@@ -41,7 +44,6 @@ class FourBMap extends StatefulWidget {
 
 class _FourBMapState extends State<FourBMap> {
   MapLibreMapController? _controller;
-  FourBColors? _colors;
   String? _language;
   String? _style;
 
@@ -66,10 +68,8 @@ class _FourBMapState extends State<FourBMap> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final colors = FourBColors.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    if (colors == _colors && language == _language) return;
-    _colors = colors;
+    if (language == _language) return;
     _language = language;
     unawaited(_loadStyle());
   }
@@ -77,12 +77,9 @@ class _FourBMapState extends State<FourBMap> {
   Future<void> _loadStyle() async {
     final load = ++_loads;
     _retry?.cancel();
-    final style = await _styles.load(
-      colors: _colors!,
-      languageCode: _language!,
-    );
+    final style = await _styles.load(colors: _colors, languageCode: _language!);
     if (!mounted || load != _loads) return;
-    final next = style ?? MapStyleLoader.empty(_colors!);
+    final next = style ?? MapStyleLoader.empty(_colors);
     if (next != _style) {
       setState(() {
         _style = next;
@@ -110,14 +107,13 @@ class _FourBMapState extends State<FourBMap> {
 
   Future<void> _styleLoaded() async {
     final controller = _controller;
-    final colors = _colors!;
     if (controller == null) return;
     final scale = MediaQuery.devicePixelRatioOf(context);
     try {
       for (final marker in MapMarker.values) {
         await controller.addImage(
           marker.name,
-          await marker.toPng(colors, scale),
+          await marker.toPng(_colors, scale),
           false,
           // Without it, some platforms draw one point for each pixel.
           scale,
@@ -128,7 +124,7 @@ class _FourBMapState extends State<FourBMap> {
         _source,
         'fourb-route',
         LineLayerProperties(
-          lineColor: hexColor(colors.mapRoute),
+          lineColor: hexColor(_colors.mapRoute),
           lineWidth: 6,
           lineCap: 'round',
           lineJoin: 'round',
@@ -272,7 +268,7 @@ class _FourBMapState extends State<FourBMap> {
       image: true,
       excludeSemantics: true,
       child: ColoredBox(
-        color: FourBColors.of(context).mapLand,
+        color: _colors.mapLand,
         child: style == null
             ? const SizedBox.expand()
             : Listener(

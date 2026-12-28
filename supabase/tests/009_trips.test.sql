@@ -81,7 +81,7 @@ returns void language sql as $$
 $$;
 create function pg_temp.request(n int, quote uuid, key uuid default gen_random_uuid()) returns text
 language sql as $$
-  select pg_temp.run(n, format('api.request_trip(%L, %L)', quote, key))
+  select pg_temp.run(n, format('api.request_trip(%L, null, null, %L)', quote, key))
 $$;
 create function pg_temp.offered(trip uuid) returns text language sql as $$
   select coalesce(string_agg(right(driver_id::text, 2) || ':' || status, ' ' order by round, pickup_distance_m), '')
@@ -447,7 +447,7 @@ select is(
   pg_temp.run(5, $$api.get_active_trip('rider') -> 'trip'$$)::jsonb - 'id' - 'accepted_at' - 'arrived_at',
   '{"status": "accepted", "assignment_no": 1, "redispatch_count": 0, "vehicle_type": "economy", "distance_m": 9000,
     "fare": "85.00", "waiting_fee": "0.00", "discount": "0.00", "total_due": "85.00", "search_seconds_left": null,
-    "pickup": {"lat": 10.5, "lon": 11.5}, "destination": {"lat": 10.55, "lon": 11.55},
+    "pickup": {"lat": 10.5, "lon": 11.5, "address": null}, "destination": {"lat": 10.55, "lon": 11.55, "address": null},
     "driver": {"name": "Person13", "rating": null,
       "vehicle": {"make_model": "Test car", "colour": "White", "plate": "test 13"}}}'::jsonb,
   'the rider sees a first name and the car, and no phone, id or commission');
@@ -455,7 +455,7 @@ select is(
   pg_temp.run(13, $$api.get_active_trip('driver') -> 'trip'$$)::jsonb - 'id' - 'accepted_at' - 'arrived_at',
   '{"status": "accepted", "assignment_no": 1, "redispatch_count": 0, "vehicle_type": "economy", "distance_m": 9000,
     "fare": "85.00", "waiting_fee": "0.00", "discount": "0.00", "total_due": "85.00", "commission_rate": "0.1000",
-    "driver_net": "76.50", "pickup": {"lat": 10.5, "lon": 11.5}, "destination": {"lat": 10.55, "lon": 11.55},
+    "driver_net": "76.50", "pickup": {"lat": 10.5, "lon": 11.5, "address": null}, "destination": {"lat": 10.55, "lon": 11.55, "address": null},
     "rider": {"name": "Person5", "rating": null}}'::jsonb,
   'the driver sees a first name and the places');
 select is(pg_temp.run(14, $$api.get_active_trip('driver') -> 'trip'$$), 'null', 'other drivers see nothing');

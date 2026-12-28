@@ -15,6 +15,7 @@ import {
 } from "./trip_helpers.mjs";
 
 describe("trips", () => {
+  const started = new Date().toISOString();
   let rider, driver, staff;
   before(async () => {
     [rider, driver] = await Promise.all([
@@ -29,6 +30,9 @@ describe("trips", () => {
     const { trip_id, offer, seen, end } = await simulateTrip({ rider, driver });
     assert.equal(offer.fare, "86.00");
     assert.equal(offer.driver_net, "77.40");
+    assert.equal(offer.destination_area.en, "Downtown");
+    assert.ok(!JSON.stringify(offer).includes("Road 9"));
+    assert.equal(seen.pickup.address, "Road 9, Maadi");
     assert.equal(seen.driver.name, "Karim");
     assert.deepEqual(end, {
       trip_id,
@@ -77,7 +81,7 @@ describe("trips", () => {
     });
     const { stdout, stderr } = spawnSync(
       "docker",
-      ["logs", "--since", "2m", "supabase_db_fourb"],
+      ["logs", "--since", started, "supabase_db_fourb"],
       { encoding: "utf8", maxBuffer: 1 << 28 },
     );
     const log = stdout + stderr;
@@ -86,7 +90,11 @@ describe("trips", () => {
         `invalid_transition trip=${first.trip_id} from=accepted to=in_progress role=driver`,
       ),
     );
-    assert.doesNotMatch(log, /29\.960|31\.256|30\.044/, "logged a place");
+    assert.doesNotMatch(
+      log,
+      /29\.960|31\.256|30\.044|Road 9|Tahrir/,
+      "logged a place",
+    );
 
     const staffCall = (name, token) =>
       rpc(
@@ -115,7 +123,12 @@ describe("trips", () => {
   });
 
   it("can't be reached without an account, by the server key, or as a table", async () => {
-    const args = { quote_id: randomUUID(), idempotency_key: randomUUID() };
+    const args = {
+      quote_id: randomUUID(),
+      pickup_address: null,
+      destination_address: null,
+      idempotency_key: randomUUID(),
+    };
     assert.equal((await rpc("request_trip", args)).status, 401);
     assert.ok(
       [401, 403].includes(

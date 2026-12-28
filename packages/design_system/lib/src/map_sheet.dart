@@ -41,11 +41,11 @@ class MapSheetView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FourBColors.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // There is no app bar to pick status icons that show on the map.
-      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
-          .copyWith(statusBarColor: Colors.transparent),
+      // There is no app bar to pick status icons, and the map is always light.
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
       child: Scaffold(
         body: CustomMultiChildLayout(
           delegate: _MapSheetLayout(),

@@ -77,7 +77,7 @@ Each feature has `presentation`, `application` and `domain` folders. Dependencie
 
 **Maps:** two places know which company 4B uses, so a change stays there.
 
-- `packages/maps` is the only package that imports the map library and the location plugin. A screen gives it a `MapScene` with a position, a pickup, a destination and a route. The app downloads OpenFreeMap's Liberty style, gives it the 4B colours and the app's language, and leaves out shops, buildings and road shields. Without a connection it shows a plain background, still with the route and the pins, and tries again every 10 seconds. The rider app sets `maplibre_gl.playServicesLocation=false`, because the map never reads the location itself. `geolocator` does, and it uses Google Play services where the phone has them.
+- `packages/maps` is the only package that imports the map library and the location plugin. A screen gives it a `MapScene` with a position, a pickup, a destination and a route. The app downloads OpenFreeMap's Liberty style and keeps its light colours in both themes, with buildings, shops and stations. It writes names in the app's language, larger and darker, gives small streets a clearer edge, and leaves out the relief, 3D buildings and road shields. Without a connection it shows a plain background, still with the route and the pins, and tries again every 10 seconds. The rider app sets `maplibre_gl.playServicesLocation=false`, because the map never reads the location itself. `geolocator` does, and it uses Google Play services where the phone has them.
 - `supabase/functions/_shared` has the `MapsProvider` interface: `autocomplete`, `geocode`, `reverseGeocode` and `route`. Geoapify implements it. Nothing calls `geocode` yet. Tests use a fake one with made-up places, chosen with `MAPS_PROVIDER=fake`. `pnpm db:start` also chooses it when `supabase/functions/.env` has neither setting. Without that setting or a key, the functions fail instead of falling back to the fake.
 
 Every map names OpenStreetMap, OpenMapTiles, OpenFreeMap and Geoapify, with links, as their licences ask. The admin site has no map until Phase 8, which will use the same tiles through `maplibre-gl`.
@@ -129,7 +129,7 @@ Lock order is always trip, then driver, then balance, which prevents deadlocks b
 
 ## 5. Matching
 
-1. The rider submits a quote ID. The server checks the quote, active trips, blocks and rate limits, creates the trip and sends the first batch, all in one transaction.
+1. The rider submits a quote ID, and the two addresses that the app got from `places-search`. The addresses are only shown to people; the points in the quote decide the route and the fare. The server checks the quote, active trips, blocks and rate limits, creates the trip and sends the first batch, all in one transaction.
 2. Eligible drivers are approved, online, seen in the last 60 seconds, within the radius, using the right vehicle type, below the debt limit, free of other trips and live offers, and not already tried for this trip. If the driver who won a trip cancels, the drivers whose offers were `superseded` can be asked again, because they never refused. The driver who cancelled, and those who rejected or didn't answer, can't. Nobody is offered their own trip. The debt limit joins in Phase 6.
 3. Drivers are ranked by straight-line distance using a PostGIS index. This avoids a paid routing call per driver.
 4. A cron job runs every 5 seconds, expires old offers and sends the next batch. If everyone rejects, the next batch goes out immediately. Each round widens the radius, also when it found nobody. An offer never lasts longer than the search. A trip that is locked, or that fails, is left for the next run and doesn't stop the others. The job commits after each trip, so nobody waits for the whole run.
@@ -161,9 +161,9 @@ driver net = gross − commission
 
 **Changing destination:** the server prices the route from pickup, through the car's current position, to the new destination. The new fare applies only when the rider accepts it.
 
-**Finding places:** `places-search` finds places by name, and says what is at a point. It counts each question, asks the map service, then asks the database which answers are inside the service area. It puts up to five answers around Cairo first, then up to two from the rest of Egypt, so the app can say that 4B doesn't go there. The rider's position is rounded to about 1 km before it is sent for a search. If only the search of the rest of Egypt fails, the places around Cairo still show. Each worker reuses complete answers from memory for 10 minutes. It doesn't keep failures or partial answers. The app waits for a pause in typing and at least three letters.
+**Finding places:** `places-search` finds places by name, and says what is at a point. It counts each question, asks the map service, then asks the database which answers are inside the service area. It shows up to eight answers around Cairo, then up to two from the rest of Egypt, so the app can say that 4B doesn't go there. Names that match come first, and the nearest of those first, so the closest branch of a chain is on top. That takes two requests to Geoapify. With fewer than three matching names it also uses the complete search and, in Arabic, the other common spelling (ي or ى, ة or ه): up to four requests, of the 3,000 a day on the free plan. The rider's position is rounded to about 1 km before it is sent for a search. If only the first request, for places around Cairo, succeeds, its places still show. Each worker reuses complete answers from memory for 10 minutes. It doesn't keep failures or partial answers. The app waits for a pause in typing and at least three letters.
 
-Search by a single Arabic word is weak: "المعادي" finds Cairo but not Maadi. The rider can add a word, search in English or move the pin.
+Search only finds what OpenStreetMap has, under the names it has there. "سعودي ماركت" finds nothing, because the map has it only as "Seoudi Market". The rider can use the other language or move the pin.
 
 ## 7. Payments and driver balance
 
@@ -248,7 +248,7 @@ Clients can reach only the `api` schema.
 | `document-url` | Creates signed upload and view links, and logs staff views |
 | `account-deletion` | Handles the public deletion page and the deletion job |
 
-**Built in Phase 4:** `request_trip`, `cancel_trip`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `get_active_trip` and the two staff functions. Each one that changes a trip takes an idempotency key, a UUID made by the app; `reject_offer` doesn't, because rejecting twice changes nothing. Their answers hold only IDs, statuses and amounts. `get_active_trip` takes `rider` or `driver` and returns that app's trip, and for a driver the live offer.
+**Built in Phase 4:** `request_trip`, `cancel_trip`, `accept_offer`, `reject_offer`, `mark_arrived`, `start_trip`, `complete_trip`, `driver_cancel_trip`, `get_active_trip` and the two staff functions. Each one that changes a trip takes an idempotency key, a UUID made by the app; `reject_offer` doesn't, because rejecting twice changes nothing. Their answers hold only IDs, statuses and amounts. `get_active_trip` takes `rider` or `driver` and returns that app's trip, and for a driver the live offer. An offer names the district of the destination and the distance to the pickup, and never the pickup itself. The driver sees both addresses after accepting.
 
 Errors have a stable code, such as `invalid_transition`, `quote_expired`, `trip_active`, `rider_blocked`, `debt_limit_reached` or `rate_limited`. Apps translate codes into Arabic or English.
 

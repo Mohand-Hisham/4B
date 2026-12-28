@@ -44,6 +44,8 @@ insert into app.rate_limits (subject, action) values ('x', 'test');
 insert into app.service_areas (id, name_ar, name_en, boundary, active) values
   ('00000000-0000-4000-a000-000000000001', 'a', 'Active', 'SRID=4326;MULTIPOLYGON(((1 1, 2 1, 2 2, 1 1)))', true),
   ('00000000-0000-4000-a000-000000000002', 'c', 'Closed', 'SRID=4326;MULTIPOLYGON(((1 1, 2 1, 2 2, 1 1)))', false);
+insert into app.districts (service_area_id, name_ar, name_en, centre)
+values ('00000000-0000-4000-a000-000000000001', 'a', 'Test', 'SRID=4326;POINT(1 1)');
 insert into app.pricing_rules (id, service_area_id, vehicle_type, base, per_km, per_min, minimum,
   waiting_per_min, commission_rate, effective_from)
 values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000001', 'economy',
@@ -80,6 +82,7 @@ insert into expected values
   ('app_settings', null,       'none', 'none', 'all',  'all',  'all',  'all'),
   ('audit_log',    'staff_id', 'none', 'none', 'none', 'none', 'none', 'all'),
   ('consents',     'user_id',  'own',  'own',  'none', 'all',  'none', 'all'),
+  ('districts',    null,       'none', 'none', 'all',  'all',  'all',  'all'),
   ('driver_documents', 'driver_id', 'none', 'own', 'all', 'none', 'none', 'all'),
   ('driver_presence', 'driver_id', 'none', 'own', 'all', 'none', 'none', 'all'),
   ('drivers',      'user_id',  'none', 'own',  'all',  'all',  'all',  'all'),

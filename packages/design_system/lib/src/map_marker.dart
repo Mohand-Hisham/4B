@@ -77,7 +77,7 @@ class MapMarkerView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(marker.size),
-    painter: _MarkerPainter(marker, FourBColors.of(context)),
+    painter: _MarkerPainter(marker, FourBColors.onMap),
   );
 }
 

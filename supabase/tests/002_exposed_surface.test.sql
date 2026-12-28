@@ -10,7 +10,7 @@ select is(
   (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
    from pg_class c
    where c.relnamespace = 'app'::regnamespace and c.relkind in ('r', 'p')),
-  array['app_settings', 'audit_log', 'consents', 'driver_documents', 'driver_presence', 'drivers',
+  array['app_settings', 'audit_log', 'consents', 'districts', 'driver_documents', 'driver_presence', 'drivers',
         'fare_quotes', 'idempotency_keys', 'login_codes', 'pricing_rules', 'profiles', 'rate_limits',
         'riders', 'saved_places', 'service_areas', 'staff', 'trip_events', 'trip_offers', 'trips',
         'vehicles'],
@@ -49,7 +49,7 @@ select is(
     'api.points_in_area(jsonb)',
     'api.redeem_login_code(text,text)',
     'api.reject_offer(uuid)',
-    'api.request_trip(uuid,uuid)',
+    'api.request_trip(uuid,text,text,uuid)',
     'api.save_account(text,text,text,text,text)',
     'api.save_document(text,text,text,date)',
     'api.save_driver_details(text,date,text)',

@@ -123,7 +123,7 @@ Phases 0 and 1 were built before the design existed. This phase brings their mob
 
 | Check | Result |
 |---|---|
-| Database tests, on a database built from zero | 1,905 passed, 856 of them new |
+| Database tests, on a database built from zero | 1,959 passed, 910 of them new |
 | API and race tests | 60 passed, 15 of them new |
 | T-CONC-1: 50 drivers, 100 times | one winner each time |
 | Everybody acting at once for 12 seconds | no deadlock, no wrong step |
@@ -144,6 +144,8 @@ The apps didn't change, so nothing was run on a phone.
 **Decided on 2026-12-28, after the first report**
 - The waiting fee is limited to 10 paid minutes. The length was picked during the build and is a setting.
 - If the driver who won a trip cancels, the drivers who lost it are asked again. Those who rejected it or didn't answer aren't.
+- An offer doesn't show the pickup address or point, although D19 does. The driver sees them after accepting.
+- A trip stores both addresses, and Cairo has districts, so an offer says "Downtown" and not "Greater Cairo". The 19 districts are samples with approximate centres.
 
 ## Phase 5: Live trip
 
@@ -197,7 +199,7 @@ No real passengers until every item is complete:
 - [ ] WhatsApp and SMS accounts, delivery tested on Egyptian networks, spending cap set
 - [ ] Real support contact in place of the placeholder
 - [ ] Test numbers off: `OTP_TEST_*` on the server and `TEST_*` on the admin site are not set
-- [ ] Real prices and the real service area approved and loaded, without the samples in `supabase/seed`
+- [ ] Real prices, the real service area and its districts approved and loaded, without the samples in `supabase/seed`
 - [ ] Map service: `MAPS_PROVIDER` not set, a production `GEOAPIFY_KEY`, a plan with enough credits, and an alert on usage. The free plan has 3,000 credits a day and 5 requests a second
 - [ ] Map tiles: decide whether OpenFreeMap, which has no guarantee, is good enough or 4B needs its own or paid tiles
 - [ ] SOS staffed, emergency numbers verified, response rehearsed

@@ -92,6 +92,8 @@ export class SimulatedRider extends Person {
   request(quote, key = randomUUID()) {
     return this.call("request_trip", {
       quote_id: quote.id,
+      pickup_address: "Road 9, Maadi",
+      destination_address: "Tahrir Square, Downtown",
       idempotency_key: key,
     });
   }
@@ -151,7 +153,7 @@ export async function simulateTrip({ rider, driver, say = () => {} }) {
   const offer = await driver.waitForOffer();
   say(
     "driver",
-    `gets an offer: ${offer.pickup_distance_m} m away, keeps EGP ${offer.driver_net}, ${offer.seconds_left} s to answer`,
+    `gets an offer: ${offer.pickup_distance_m} m away, to ${offer.destination_area.en}, keeps EGP ${offer.driver_net}, ${offer.seconds_left} s to answer`,
   );
   await driver.act("accept_offer", { offer_id: offer.id });
   const seen = await rider.trip();

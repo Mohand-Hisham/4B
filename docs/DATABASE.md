@@ -1,6 +1,6 @@
 # 4B: Database
 
-Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. Phase 2 created `vehicles`, `driver_documents` and `rate_limits`. Phase 3 created `service_areas`, `pricing_rules`, `fare_quotes` and `saved_places`. Phase 4 created `trips`, `trip_events`, `trip_offers`, `driver_presence` and `idempotency_keys`. The other tables are still planned. Column lists show the important fields, not every timestamp.
+Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `consents`, `drivers`, `login_codes`, `profiles`, `riders` and `staff`. Phase 2 created `vehicles`, `driver_documents` and `rate_limits`. Phase 3 created `service_areas`, `pricing_rules`, `fare_quotes` and `saved_places`. Phase 4 created `trips`, `trip_events`, `trip_offers`, `driver_presence`, `idempotency_keys` and `districts`. The other tables are still planned. Column lists show the important fields, not every timestamp.
 
 ## 1. Schemas
 
@@ -50,6 +50,7 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 | Table | Key fields and rules |
 |---|---|
 | `service_areas` | `name_ar`, `name_en`, `boundary`, `active`. Riders can't read it; `points_in_area` answers for given points |
+| `districts` | `service_area_id`, `name_ar`, `name_en`, `centre`. A place belongs to the nearest centre of its area, within 8 km (`district_within_m`). There are no borders, so a name near an edge is approximate |
 | `pricing_rules` | `service_area_id`, `vehicle_type`, `base`, `per_km`, `per_min`, `minimum`, `waiting_per_min`, `commission_rate`, `effective_from`, `effective_to`. Versions can't overlap. Nothing in a version can change except its end, which can't be set in the past. A version that has ended can't be extended or reopened; add a new one |
 | `app_settings` | `key`, `value`, `updated_by`. Holds the limits listed in the PRD |
 | `promo_codes` | `code` (unique, case-insensitive), `kind` (`percent`, `fixed`), `value`, `max_discount`, `starts_at`, `ends_at`, `total_limit`, `per_rider_limit`, `active` |
@@ -59,7 +60,7 @@ Status: approved on 2026-12-26. Phase 1 created `app_settings`, `audit_log`, `co
 | Table | Key fields and rules |
 |---|---|
 | `fare_quotes` | `rider_id`, `vehicle_type`, pickup, destination, distance, duration, `fare`, `pricing_rule_id`, `expires_at`, `used_at`. Nothing in it can change except `used_at`, once. Phase 5 adds `purpose` and `trip_id` for destination changes |
-| `trips` | `rider_id`, `driver_id`, `vehicle_id`, `quote_id`, `status`, `assignment_no`, `redispatch_count`, `search_round`, `searching_since`, pickup, destination, `pickup_area_id`, `destination_area_id`, distance, duration, `fare`, `waiting_per_min`, `waiting_fee`, `discount`, `commission_rate`, `commission`, `total_due`, one time per status, `cancelled_by` (`rider`, `driver`, `admin`), `cancel_reason`, `flags` (`arrived_far`, `completed_far`). `total_due` is worked out by the database. The amounts are fixed once the trip ends |
+| `trips` | `rider_id`, `driver_id`, `vehicle_id`, `quote_id`, `status`, `assignment_no`, `redispatch_count`, `search_round`, `searching_since`, pickup, destination, `pickup_area_id`, `destination_area_id`, `pickup_district_id`, `destination_district_id` (null when none is near), `pickup_address`, `destination_address` (null for a pin without one), distance, duration, `fare`, `waiting_per_min`, `waiting_fee`, `discount`, `commission_rate`, `commission`, `total_due`, one time per status, `cancelled_by` (`rider`, `driver`, `admin`), `cancel_reason`, `flags` (`arrived_far`, `completed_far`). `total_due` is worked out by the database. The amounts are fixed once the trip ends |
 | `trip_events` | `trip_id`, `from_status`, `to_status`, `actor_id`, `actor_role`, `reason`, `created_at`. Append-only |
 | `trip_offers` | `trip_id`, `driver_id`, `round`, `pickup_distance_m`, `status` (`pending`, `accepted`, `rejected`, `expired`, `superseded`), `expires_at` |
 | `driver_presence` | `driver_id`, `is_online`, `location`, `heading`, `accuracy_m`, `seen_at`. Latest position only. Phase 5 adds the functions that write it |
@@ -140,7 +141,7 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 - Saving home or work again replaces it. Saving a place locks the rider's row, so the limit of 20 can't be passed by saving many at once.
 - The route line goes to the app and isn't stored.
 - `quote_valid_seconds` is a setting, 300 by default.
-- The seed has one sample area and sample prices. A database without an active area and prices answers `pickup_outside_area` or `no_prices`.
+- The seed has one sample area, 19 sample districts and sample prices. A database without an active area and prices answers `pickup_outside_area` or `no_prices`.
 
 **Trips and offers** (Phase 4)
 
@@ -167,6 +168,7 @@ create unique index ledger_once_per_trip on app.driver_ledger_entries (trip_id, 
 | `consents` | R own | R own | — | R | — |
 | `deletion_requests` | R own | R own | — | R | — |
 | `service_areas` | — | — | R | R | R |
+| `districts` | — | — | R | R | R |
 | `pricing_rules` | — | — | R | R | R |
 | `app_settings` | — | — | R | R | R |
 | `promo_codes` | — | — | — | R | R |
@@ -222,7 +224,7 @@ Private buckets are `driver-documents` and `profile-photos`. Files are stored as
 |---|---|
 | `trip_locations` | 30 days, or until a dispute closes. **Subject to the legal check below** |
 | `fare_quotes` | 30 days. `trips.quote_id` then becomes null; the trip keeps its own fare figures |
-| Exact pickup and destination on `trips` | 30 days, then reduced to the service area |
+| Exact pickup and destination on `trips`, and their addresses | 30 days, then reduced to the district, or the service area without one |
 | `chat_messages` | 90 days, or until a dispute closes |
 | `driver_presence` | Location cleared when the driver goes offline |
 | `idempotency_keys`, `rate_limits` | 24 hours |

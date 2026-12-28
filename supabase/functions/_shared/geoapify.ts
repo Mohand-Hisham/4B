@@ -3,16 +3,27 @@ import {
   incomplete,
   type Language,
   type MapsProvider,
+  metersBetween,
   type Point,
   type Route,
 } from "./maps.ts";
 
 const host = "https://api.geoapify.com/v1";
 /** Greater Cairo, a little wider than the service area. */
+const [west, south, east, north] = [30.75, 29.7, 31.85, 30.35];
 const cairo = "rect:30.75,29.70,31.85,30.35";
+const inCairo = ({ lat, lon }: Point) => lat >= south && lat <= north && lon >= west && lon <= east;
 const center = { lat: 30.04, lon: 31.24 };
-const mostNearby = 5;
+/** Enough answers to find the nearest branches of a chain among them. */
+const mostAsked = 20;
+const mostNearby = 8;
 const mostElsewhere = 2;
+/** With fewer names that match, it is worth asking in other ways. */
+const enoughMatches = 3;
+/** How much further away an exact name may be than one that only starts the same. */
+const exactNameM = 3000;
+/** Two places with one name this close together are the same place. */
+const samePlaceM = 200;
 /** An address further away than this doesn't describe the point. */
 const nearbyM = 250;
 
@@ -27,7 +38,8 @@ const tidy = (value: unknown) =>
 
 function readPlace(json: Json, language: Language): FoundPlace | null {
   const { lat, lon } = json;
-  const name = tidy(json.address_line1).slice(0, 120);
+  // For a district, the first line of the address is the city and not the district.
+  const name = (tidy(json.name) || tidy(json.address_line1)).slice(0, 120);
   if (typeof lat !== "number" || typeof lon !== "number" || !name) return null;
   // The service's own second line ends with a postcode and the country, which say nothing here.
   const parts = [json.name ? json.street : null, json.suburb, json.city]
@@ -41,6 +53,50 @@ function readPlace(json: Json, language: Language): FoundPlace | null {
     lat,
     lon,
   };
+}
+
+/** Words without what people often leave out or write differently, in both languages. */
+const words = (text: string) =>
+  text.normalize("NFKD").replace(/[\p{M}'’`]/gu, "").toLowerCase()
+    .replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .split(/[^\p{L}\p{N}]+/u)
+    .map((word) => word.replace(/^ال(?=.{3})/, ""))
+    .filter((word) => word && word !== "el" && word !== "al");
+
+const endings: Record<string, string> = { "ى": "ي", "ي": "ى", "ة": "ه", "ه": "ة" };
+/** The other common way to write Arabic words that end in one of these letters. */
+const otherSpelling = (text: string) =>
+  text.replace(/[ىيةه](?!\p{L})/gu, (letter) => endings[letter]);
+
+/** How well a place fits the text: 0 is best, and 3 means only the service sees a link. */
+function fit(place: FoundPlace, asked: string[]): number {
+  const name = words(place.name);
+  if (name.join("").startsWith(asked.join(""))) return 0;
+  const has = (text: string) => asked.every((word) => text.includes(word));
+  if (has(name.join(" "))) return 1;
+  return has([...name, ...words(place.address)].join(" ")) ? 2 : 3;
+}
+
+/** Names that match first, and the nearest of those first. Each place once. */
+function rank(places: FoundPlace[], asked: string[], near: Point): FoundPlace[] {
+  const exact = asked.join("");
+  const kept: { place: FoundPlace; name: string }[] = [];
+  const ordered = places.map((place) => {
+    const step = fit(place, asked);
+    const bonus = words(place.name).join("") === exact ? exactNameM : 0;
+    // Without a match, only the order of the service says anything.
+    return { place, step, distance: step === 3 ? 0 : metersBetween(place, near) - bonus };
+  }).sort((a, b) => a.step - b.step || a.distance - b.distance);
+  for (const { place } of ordered) {
+    const name = words(place.name).join(" ") || place.name;
+    const known = kept.some((other) =>
+      other.name === name &&
+      (other.place.address === place.address ||
+        metersBetween(other.place, place) < samePlaceM)
+    );
+    if (!known) kept.push({ place, name });
+  }
+  return kept.map(({ place }) => place);
 }
 
 /**
@@ -75,18 +131,18 @@ export function createGeoapify(
   }
 
   async function search(
+    path: "autocomplete" | "search",
     text: string,
     language: Language,
     filter: string,
     near: Point,
-    limit: number,
   ): Promise<FoundPlace[]> {
-    const { results } = await get("geocode/autocomplete", {
+    const { results } = await get(`geocode/${path}`, {
       text,
       lang: language,
       filter,
       bias: `proximity:${near.lon},${near.lat}`,
-      limit: `${limit}`,
+      limit: `${mostAsked}`,
     });
     return results
       // Nobody can be driven to a whole country, region or postcode.
@@ -98,20 +154,33 @@ export function createGeoapify(
     // Two questions, because one for all of Egypt puts villages before streets in Cairo, and
     // one for Cairo hides the places that 4B should say it doesn't reach.
     async autocomplete(text, language, near = center) {
-      const [nearby, elsewhere] = await Promise.all([
-        search(text, language, cairo, near, mostNearby),
-        search(text, language, "countrycode:eg", near, mostNearby).catch(() => null),
+      let failed = false;
+      const orNothing = (places: Promise<FoundPlace[]>) =>
+        places.catch(() => {
+          failed = true;
+          return [];
+        });
+      const asked = words(text);
+      const [nearby, everywhere] = await Promise.all([
+        search("autocomplete", text, language, cairo, near),
+        orNothing(search("autocomplete", text, language, "countrycode:eg", near)),
       ]);
-      const seen = new Set<string>();
-      const isNew = (p: FoundPlace) => {
-        const label = `${p.name}|${p.address}`;
-        return !seen.has(label) && seen.add(label);
-      };
+      const found = [...nearby, ...everywhere.filter(inCairo)];
+      // Suggestions miss names that the complete search or another spelling finds. Those also
+      // bring places that have nothing to do with the text, so only matches count.
+      if (rank(found, asked, near).filter((p) => fit(p, asked) < 2).length < enoughMatches) {
+        const other = otherSpelling(text);
+        const more = await Promise.all([
+          orNothing(search("search", text, language, cairo, near)),
+          other === text ? [] : orNothing(search("autocomplete", other, language, cairo, near)),
+        ]);
+        found.push(...more.flat().filter((p) => fit(p, asked) < 3));
+      }
       const places = [
-        ...nearby.filter(isNew),
-        ...(elsewhere ?? []).filter(isNew).slice(0, mostElsewhere),
+        ...rank(found, asked, near).slice(0, mostNearby),
+        ...rank(everywhere.filter((p) => !inCairo(p)), asked, near).slice(0, mostElsewhere),
       ];
-      if (!elsewhere) incomplete.add(places);
+      if (failed) incomplete.add(places);
       return places;
     },
 

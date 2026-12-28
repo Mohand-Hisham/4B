@@ -54,6 +54,7 @@ Hibiscus is the brand colour. No map feature uses it, so the route always stands
 | `status/rating` | saffron/500 | saffron/300 |
 | `map/land` | ink/100 | ink/950 |
 | `map/road` | ink/0 | ink/700 |
+| `map/road-edge` | ink/400 | ink/400 |
 | `map/water` | blue/100 | blue/900 |
 | `map/park` | green/100 | green/900 |
 | `map/route` | hibiscus/600 | hibiscus/300 |
@@ -191,7 +192,7 @@ A row, button or sentence for something that isn't built yet is left out, not sh
 
 ### Differences from the frames in Phase 3
 
-- **All maps:** these are real maps in the map roles, so they show more streets and names than the frames. They leave out shops, buildings and road shields. A line at the lower edge names the sources of the map, which their licences require. It opens a list with links. However long the sheet is, room for the back button and the credits stays free above it, and the sheet scrolls.
+- **All maps:** these are real maps, so they show more streets and names than the frames. They are light in both themes and keep the colours of OpenFreeMap's Liberty style, with buildings and landmarks. You decided this on 2026-12-28, because roads in the map roles have a contrast of only 1.67:1 in dark and 1.16:1 in light. The pins and the route use the light roles there. `map/road-edge` isn't in Figma: it outlines small streets. The other map roles still colour the drawn map on the welcome screen and the background without a connection. A line at the lower edge names the sources of the map, which their licences require. It opens a list with links. However long the sheet is, room for the back button and the credits stays free above it, and the sheet scrolls.
 - **Location permission:** appears until the rider answers once, and has no navigation bar.
 - **Home:** the navigation bar has no Trips tab until Phase 5. The sheet shows up to three saved places, and none until some are saved.
 - **Plan your ride:** saved places show as quick choices before anything is typed. The pickup has a "Use my location" row. "See prices" appears once both places are set. Every result has the pin icon, because recent places aren't kept yet.
@@ -234,8 +235,8 @@ These were not in the PRD before the design. They are now requirements.
 | 7 | D33 offers "The rider paid part of it". Payments have no partial state yet. How should 4B record it? | Phase 6 |
 | 8 | Help and Promo codes in Account have no screen behind them | Phase 6 |
 | 9 | Does the criminal record certificate show an expiry date, or only an issue date? If only an issue date, how long does 4B accept it? **Answered 2026-12-26:** an issue date, accepted for 3 months | Phase 2 |
-| 10 | D19 shows a driver the pickup address and the route before accepting. DRV-4 lists only the pickup distance, destination area, fare and earnings, so the server sends only those. Keep it that way? | Phase 5 |
-| 11 | The trip screens show addresses, and D19 a district such as Downtown. A trip stores only points, and the only area so far is all of Cairo. Should 4B store the addresses with the trip, and add districts? | Phase 5 |
+| 10 | D19 shows a driver the pickup address and the route before accepting. DRV-4 lists only the pickup distance, destination area, fare and earnings, so the server sends only those. Keep it that way? **Answered 2026-12-28: yes.** D19 is built without the pickup address, the pickup point and the route | Phase 5 |
+| 11 | The trip screens show addresses, and D19 a district such as Downtown. A trip stores only points, and the only area so far is all of Cairo. Should 4B store the addresses with the trip, and add districts? **Answered 2026-12-28: yes, both.** The driver sees the addresses after accepting | Phase 5 |
 
 **States without a frame**, designed or approved before their phase:
 
