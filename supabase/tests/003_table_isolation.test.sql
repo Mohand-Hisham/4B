@@ -41,6 +41,19 @@ select id, 'economy', 'Test car', 2020, 'White', name from people where name lik
 insert into app.driver_documents (driver_id, kind, storage_path)
 select id, 'photo', id || '/photo' from people where name like 'driver%';
 insert into app.rate_limits (subject, action) values ('x', 'test');
+insert into app.service_areas (id, name_ar, name_en, boundary, active) values
+  ('00000000-0000-4000-a000-000000000001', 'a', 'Active', 'SRID=4326;MULTIPOLYGON(((1 1, 2 1, 2 2, 1 1)))', true),
+  ('00000000-0000-4000-a000-000000000002', 'c', 'Closed', 'SRID=4326;MULTIPOLYGON(((1 1, 2 1, 2 2, 1 1)))', false);
+insert into app.pricing_rules (id, service_area_id, vehicle_type, base, per_km, per_min, minimum,
+  waiting_per_min, commission_rate, effective_from)
+values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000001', 'economy',
+  1, 1, 1, 1, 1, 0.1, now());
+insert into app.saved_places (rider_id, kind, address, location)
+select id, 'home', 'Test', 'SRID=4326;POINT(1 1)' from people where name like 'rider%';
+insert into app.fare_quotes (rider_id, vehicle_type, pickup, destination, distance_m, duration_s, fare,
+  pricing_rule_id, expires_at)
+select id, 'economy', 'SRID=4326;POINT(1 1)', 'SRID=4326;POINT(1 2)', 1, 1, 1,
+  '00000000-0000-4000-b000-000000000001', now() from people where name like 'rider%';
 
 -- What each person must see. docs/DATABASE.md section 5 is the source.
 create temp table expected (
@@ -53,10 +66,14 @@ insert into expected values
   ('consents',     'user_id',  'own',  'own',  'none', 'all',  'none', 'all'),
   ('driver_documents', 'driver_id', 'none', 'own', 'all', 'none', 'none', 'all'),
   ('drivers',      'user_id',  'none', 'own',  'all',  'all',  'all',  'all'),
+  ('fare_quotes',  'rider_id', 'own',  'none', 'none', 'all',  'none', 'all'),
   ('login_codes',  null,       'none', 'none', 'none', 'none', 'none', 'none'),
+  ('pricing_rules', null,      'none', 'none', 'all',  'all',  'all',  'all'),
   ('profiles',     'id',       'own',  'own',  'all',  'all',  'none', 'all'),
   ('rate_limits',  null,       'none', 'none', 'none', 'none', 'none', 'none'),
   ('riders',       'user_id',  'own',  'none', 'all',  'all',  'none', 'all'),
+  ('saved_places', 'rider_id', 'own',  'none', 'none', 'none', 'none', 'none'),
+  ('service_areas', null,      'none', 'none', 'all',  'all',  'all',  'all'),
   ('staff',        'user_id',  'none', 'none', 'own',  'own',  'own',  'all'),
   ('vehicles',     'driver_id', 'none', 'own', 'all',  'all',  'none', 'all');
 

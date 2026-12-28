@@ -42,6 +42,12 @@ class Money implements Comparable<Money> {
   @override
   int get hashCode => _value.hashCode;
 
+  /// For people: no decimal places when the amount is whole, as fares are.
+  String get display {
+    final text = toString();
+    return text.endsWith('.00') ? text.substring(0, text.length - 3) : text;
+  }
+
   /// The API format, always with two decimal places.
   @override
   String toString() => _value.toStringAsFixed(2);

@@ -1,12 +1,8 @@
-export type Result = { data: unknown } | { error: string };
-export interface Caller {
-  authorization: string;
-  apikey: string;
-}
+import type { CallAsUser } from "../_shared/database.ts";
 
 export interface Dependencies {
   /** Calls an `api` function as the person who asked, so the database decides. */
-  callAsUser(name: string, parameters: Record<string, string>, caller: Caller): Promise<Result>;
+  callAsUser: CallAsUser;
   /** Returns a token that accepts one new file at this path. */
   signUpload(bucket: string, path: string): Promise<string>;
   /** Returns an address, relative to Storage, that shows this file for a minute. */

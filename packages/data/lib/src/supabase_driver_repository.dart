@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:fourb_domain/fourb_domain.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'server_call.dart';
+
 class SupabaseDriverRepository implements DriverRepository {
   SupabaseDriverRepository(
     this._client, {
@@ -81,53 +83,8 @@ class SupabaseDriverRepository implements DriverRepository {
     ),
   );
 
-  /// Turns every error into a [DriverFailure], and never keeps the original
-  /// text, which can contain an address, a path or a token.
-  Future<T> _guard<T>(Future<T> Function() action) async {
-    final DriverFailure failure;
-    try {
-      return await action().timeout(patience);
-    } on PostgrestException catch (error) {
-      // PGRST3xx: the access token was refused.
-      failure = error.code?.startsWith('PGRST3') ?? false
-          ? DriverFailure.sessionEnded
-          : _failure(error.message);
-    } on FunctionException catch (error) {
-      failure = switch (error) {
-        FunctionsFetchException() => DriverFailure.network,
-        FunctionException(status: 401) => DriverFailure.sessionEnded,
-        FunctionException(details: {'error': final String code}) => _failure(
-          code,
-        ),
-        _ => DriverFailure.unknown,
-      };
-    } on StorageException catch (error) {
-      // Without a numeric status, no answer arrived at all.
-      failure = int.tryParse(error.statusCode ?? '') == null
-          ? DriverFailure.network
-          : DriverFailure.unknown;
-    } on AuthRetryableFetchException {
-      failure = DriverFailure.network;
-    } on AuthException {
-      failure = DriverFailure.sessionEnded;
-    } on FormatException {
-      failure = DriverFailure.unknown;
-    } on Exception {
-      failure = DriverFailure.network;
-      // ignore: avoid_catching_errors, an answer with another shape than expected
-    } on Error {
-      failure = DriverFailure.unknown;
-    }
-    if (failure == DriverFailure.sessionEnded) {
-      try {
-        // The app then shows the sign-in screen.
-        await _client.auth.signOut();
-      } on AuthException {
-        // Already ended. This device is signed out either way.
-      }
-    }
-    throw failure;
-  }
+  Future<T> _guard<T>(Future<T> Function() action) =>
+      callServer(_client, action, patience: patience, failure: _failure);
 
   static DriverFailure _failure(String code) => switch (code) {
     'invalid_name' => DriverFailure.nameInvalid,
@@ -142,6 +99,7 @@ class SupabaseDriverRepository implements DriverRepository {
     'rate_limited' => DriverFailure.rateLimited,
     'account_suspended' => DriverFailure.suspended,
     'not_authenticated' => DriverFailure.sessionEnded,
+    'network' => DriverFailure.network,
     _ => DriverFailure.unknown,
   };
 

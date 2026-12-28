@@ -103,6 +103,19 @@ String? parseLoginCode(String text) {
 String? tidyDisplayName(String text) =>
     tidyText(text, minLength: 2, maxLength: 60);
 
+/// The name to greet someone with. Arabic names that start with a word such as
+/// Abd or Abu need the next word too.
+String firstName(String displayName) {
+  final words = displayName.trim().split(RegExp(r'\s+'));
+  const joined = {
+    'abd', 'abdel', 'abdul', 'abd-el', 'abu', 'abo', //
+    'عبد', 'أبو', 'ابو',
+  };
+  return words.length > 1 && joined.contains(words.first.toLowerCase())
+      ? '${words[0]} ${words[1]}'
+      : words.first;
+}
+
 /// Tidies the spaces in [text]. Returns null if the length is wrong, if it has
 /// no letter, or if it holds a hidden character that could disguise it.
 String? tidyText(

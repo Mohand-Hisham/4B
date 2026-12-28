@@ -10,8 +10,9 @@ select is(
   (select coalesce(array_agg(c.relname::text order by c.relname), '{}')
    from pg_class c
    where c.relnamespace = 'app'::regnamespace and c.relkind in ('r', 'p')),
-  array['app_settings', 'audit_log', 'consents', 'driver_documents', 'drivers', 'login_codes',
-        'profiles', 'rate_limits', 'riders', 'staff', 'vehicles'],
+  array['app_settings', 'audit_log', 'consents', 'driver_documents', 'drivers', 'fare_quotes',
+        'login_codes', 'pricing_rules', 'profiles', 'rate_limits', 'riders', 'saved_places',
+        'service_areas', 'staff', 'vehicles'],
   'app contains exactly the listed tables'
 );
 
@@ -30,16 +31,23 @@ select is(
     'api.admin_save_staff(uuid,text,boolean,text)',
     'api.admin_set_driver_status(uuid,text,text)',
     'api.admin_set_rider_status(uuid,text,text)',
+    'api.delete_place(uuid)',
     'api.discard_login_code(text,text)',
     'api.get_account()',
     'api.get_driver_setup()',
+    'api.get_saved_places()',
     'api.issue_login_code(text,text,text)',
+    'api.points_in_area(jsonb)',
     'api.redeem_login_code(text,text)',
     'api.save_account(text,text,text,text,text)',
     'api.save_document(text,text,text,date)',
     'api.save_driver_details(text,date,text)',
+    'api.save_place(uuid,text,text,text,text,double precision,double precision)',
+    'api.save_quotes(uuid,double precision,double precision,double precision,double precision,integer,integer)',
     'api.save_vehicle(text,text,integer,text,text)',
     'api.start_document_upload(text)',
+    'api.start_place_search()',
+    'api.start_quote(double precision,double precision,double precision,double precision)',
     'api.submit_onboarding()'
   ],
   'api contains exactly the listed functions'
@@ -93,8 +101,8 @@ select is(
    from pg_proc p
    where p.pronamespace = 'api'::regnamespace
      and has_function_privilege('service_role', p.oid, 'execute')),
-  array['discard_login_code', 'issue_login_code'],
-  'service_role can call only the two send-otp functions'
+  array['discard_login_code', 'issue_login_code', 'save_quotes'],
+  'service_role can call only the functions that Edge Functions need'
 );
 
 select is(
@@ -104,9 +112,10 @@ select is(
      and has_function_privilege('authenticated', p.oid, 'execute')),
   array['admin_get_driver', 'admin_get_me', 'admin_list_drivers', 'admin_open_document',
         'admin_review_document', 'admin_review_driver', 'admin_review_vehicle', 'admin_save_staff',
-        'admin_set_driver_status', 'admin_set_rider_status', 'get_account', 'get_driver_setup',
-        'save_account', 'save_document', 'save_driver_details', 'save_vehicle',
-        'start_document_upload', 'submit_onboarding'],
+        'admin_set_driver_status', 'admin_set_rider_status', 'delete_place', 'get_account',
+        'get_driver_setup', 'get_saved_places', 'points_in_area', 'save_account', 'save_document',
+        'save_driver_details', 'save_place', 'save_vehicle', 'start_document_upload',
+        'start_place_search', 'start_quote', 'submit_onboarding'],
   'authenticated can call exactly the listed functions'
 );
 

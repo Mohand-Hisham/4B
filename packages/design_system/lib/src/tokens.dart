@@ -84,6 +84,7 @@ class FourBColors {
     required this.mapPark,
     required this.mapRoute,
     required this.mapPickup,
+    required this.cardShadow,
     required this.sheetShadow,
   });
 
@@ -124,6 +125,8 @@ class FourBColors {
     mapPark: FourBPalette.green100,
     mapRoute: FourBPalette.hibiscus600,
     mapPickup: FourBPalette.ink900,
+    // ink/900 at 8%, matched by eye
+    cardShadow: Color(0x141C1921),
     // ink/900 at 12%, matched by eye
     sheetShadow: Color(0x1F1C1921),
   );
@@ -165,6 +168,8 @@ class FourBColors {
     mapPark: FourBPalette.green900,
     mapRoute: FourBPalette.hibiscus300,
     mapPickup: FourBPalette.ink0,
+    // black at 30%, matched by eye
+    cardShadow: Color(0x4D000000),
     // black at 50%, matched by eye
     sheetShadow: Color(0x80000000),
   );
@@ -208,6 +213,7 @@ class FourBColors {
   final Color mapPark;
   final Color mapRoute;
   final Color mapPickup;
+  final Color cardShadow;
   final Color sheetShadow;
 }
 

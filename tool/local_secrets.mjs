@@ -2,7 +2,12 @@
 // supabase/functions/.env for Edge Functions. Git ignores both files, and hosted
 // projects have their own secrets.
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const at = (path) =>
@@ -25,3 +30,20 @@ OTP_TEST_PREFIX=2010000
 OTP_TEST_CODE=123456
 `,
 );
+
+// Files from before Phase 3 have no map setting.
+if (
+  !/^(MAPS_PROVIDER|GEOAPIFY_KEY)=/m.test(
+    readFileSync(at("functions/.env"), "utf8"),
+  )
+) {
+  appendFileSync(
+    at("functions/.env"),
+    `
+# Made-up places and routes. For real ones, delete this line and add GEOAPIFY_KEY=your key.
+# Never in production: every price would be wrong.
+MAPS_PROVIDER=fake
+`,
+  );
+  console.log("Added MAPS_PROVIDER to supabase/functions/.env");
+}

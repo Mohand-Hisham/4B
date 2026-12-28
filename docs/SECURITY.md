@@ -2,6 +2,8 @@
 
 Status: approved on 2026-12-26. These are planned controls. Nothing here is legal advice.
 
+**Added in Phase 3:** fares worked out only in the database, quotes that last 5 minutes and work once, limits on search, prices and saved places, a map service key that only the server has, and saved places that no staff role can read.
+
 **Added in Phase 2:** private buckets that no client can reach directly, single-path upload links, logged document views, limits on uploads and vehicle changes, photos without camera data, and document screens that can't be captured.
 
 **Added in Phase 1:** phone sign-in with limited codes, staff roles with MFA, immediate session revocation, RLS with isolation tests, the audit log, secure session storage, and script nonces on the admin site.
@@ -54,14 +56,17 @@ Live and past locations, identity documents, phone numbers, chat, driver balance
 | Action | Limit |
 |---|---|
 | Request a code | 1 per 60 s and 5 per hour for each phone, plus IP and project limits |
-| Fare quote | 20 per 10 min per user |
-| Place search | 60 per 10 min per user |
+| Fare quote | 20 per 10 min and 100 per day per user |
+| Place search, and the address of a pin | 60 per 10 min and 300 per day per user, together |
+| Saving a place | 60 per hour per user |
 | Trip request | 5 per 10 min per user |
 | Chat | 20 per min per user |
 | Position report | 1 per 2 s per driver |
 | Share page | 60 per min per IP |
 | Upload link for a document | 40 per hour per driver |
 | Vehicle change | 20 per hour per driver |
+
+A request that the database refuses at the start, such as a price for a trip outside the area, doesn't count towards its limit and never reaches the map service. A request that fails later, because there is no route, no price or no answer from the map service, does count.
 
 Phase 1 enforces the code limits for each phone in the database. The IP and project limits are Supabase Auth settings. They are raised on the local stack, and must be set for each hosted project. CAPTCHA is not set up yet and is required before real messages are sent.
 
@@ -79,8 +84,9 @@ Supabase's own default is 30 SMS messages per hour for the whole project, so it 
 
 ## 6. Secrets and keys
 
-- Apps contain only the Supabase publishable key and restricted Maps keys. Anything in an app can be extracted, so none of it is treated as secret.
-- The Android Maps key is limited to our package name, signing certificate and the Maps SDK. The server key is limited to Routes and Places and is stored only in Edge Function secrets.
+- Apps contain only the Supabase address and publishable key. The map needs no key. Anything in an app can be extracted, so none of it is treated as secret.
+- `GEOAPIFY_KEY` is stored only in Edge Function secrets. Geoapify wants it in the address of each request, so an error from the map service is replaced by one that names only the step that failed.
+- `MAPS_PROVIDER=fake` makes places and routes up, so every price would be wrong. It must never be set in production, and neither may the sample area and prices in `supabase/seed` be loaded there.
 - Supabase secret keys, FCM credentials, provider keys and signing files are stored in the relevant secret store, never in git.
 - CI uses separate, limited credentials for staging and production, and scans every change for secrets.
 - A leaked key is revoked first and investigated second.
@@ -94,7 +100,15 @@ Supabase's own default is 30 SMS messages per hour for the whole project, so it 
 - Rider app: only while the app is in use.
 - Driver app: while online, with a permanent notification. Used by the server for matching.
 - Riders see a driver's position only during their own active trip. Drivers see the pickup point, never the rider's live position.
+- The rider app asks for the location when the rider chooses to share it, and works without it. The position is used for the map, as a suggested pickup and to put nearby search results first. It isn't stored, except as the start of a trip that the rider asks a price for or as a place they save. The server reuses map answers from memory for 10 minutes. They hold the search text and points, but not who asked.
 - Trails are recorded only during trips. Retention periods are in [DATABASE.md](DATABASE.md#8-retention).
+
+**What other companies receive**
+
+- **Geoapify** gets the search text, a position rounded to about 1 km, the exact point whose address is needed, and both ends of a trip to price. Our server asks, so it doesn't get the rider's identity or IP address.
+- **OpenFreeMap** gets the IP address of the phone and the part of the map on screen, because the app downloads the tiles directly.
+
+The final privacy policy must name both.
 
 **Conflict to resolve before launch**
 
@@ -123,13 +137,13 @@ The link contains a random 256-bit token, and only its hash is stored. The page 
 | API1 Object-level authorization | RLS and ownership checks in every function |
 | API2 Authentication | Limited codes, short tokens, staff MFA |
 | API3 Property-level authorization | Views with chosen columns; functions accept named inputs only |
-| API4 Resource consumption | Limits, page sizes, upload sizes, Maps quotas |
+| API4 Resource consumption | Limits, page sizes, upload sizes, cached map answers |
 | API5 Function-level authorization | Explicit grants and role checks; tests for each role |
 | API6 Sensitive business flows | Trip, promo and code limits; cancellation blocks |
 | API7 Server-side request forgery | Functions call a fixed list of hosts; no user-supplied URLs |
 | API8 Misconfiguration | Advisors in CI, revoked default privileges, web security headers. The admin site uses script nonces; styles still allow inline code. The share site still allows inline scripts and must change before it shows trip data |
 | API9 Inventory | One exposed schema; CI compares it with an approved list |
-| API10 Third-party APIs | Validate, time out and limit Google and provider responses |
+| API10 Third-party APIs | Validate, time out and limit map service and provider responses. Hidden characters are removed from place names |
 
 ## 10. OWASP MASVS
 

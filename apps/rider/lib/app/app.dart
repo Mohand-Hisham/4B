@@ -6,6 +6,8 @@ import 'package:fourb_l10n/fourb_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/home/presentation/home_screen.dart';
+import '../features/places/presentation/saved_places_page.dart';
+import 'routes.dart';
 
 class RiderApp extends ConsumerStatefulWidget {
   const RiderApp({required this.environment, super.key});
@@ -20,6 +22,9 @@ class _RiderAppState extends ConsumerState<RiderApp> {
   late final _router = createAccountRouter(
     environment: widget.environment,
     home: const HomeScreen(),
+    homeFillsScreen: homeFillsScreen,
+    accountRows: const [SavedPlacesRow()],
+    routes: riderRoutes,
   );
 
   @override

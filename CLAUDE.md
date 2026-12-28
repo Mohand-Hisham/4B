@@ -1,6 +1,6 @@
 # 4B
 
-Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and approved, but not merged. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and approved, but not merged. Phase 2 (driver onboarding) is built on `phase-2-driver-onboarding` and approved, but not merged. Phase 3 has not started; wait for the go-ahead.
+Ride-hailing platform for Cairo: Flutter rider and driver apps, Next.js admin, Supabase backend. Status: Phase 1 (identity) is built on `phase-1-identity` and approved, but not merged. Phase 1.5 (the Figma design on the Phase 0 and 1 screens) is built on `phase-1-5-design` and approved, but not merged. Phase 2 (driver onboarding) is built on `phase-2-driver-onboarding` and approved, but not merged. Phase 3 (maps and fares) is built on `phase-3-maps-and-fares` and waits for approval. Phase 4 has not started; wait for the go-ahead.
 
 Read before working: [PRD](docs/PRD.md), [DESIGN](docs/DESIGN.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DATABASE](docs/DATABASE.md), [SECURITY](docs/SECURITY.md), [TEST_PLAN](docs/TEST_PLAN.md), [ROADMAP](docs/ROADMAP.md).
 
@@ -40,6 +40,7 @@ Read before working: [PRD](docs/PRD.md), [DESIGN](docs/DESIGN.md), [ARCHITECTURE
 
 ## Code
 
+- Maps don't use Google. Only `packages/maps` knows the map library, and only `supabase/functions/_shared` knows the map service, whose key stays on the server.
 - Feature-first: `presentation`, `application`, `domain`. `domain` imports neither Flutter nor Supabase.
 - Riverpod for state, go_router for navigation.
 - All user-facing text goes in `packages/l10n`, in Arabic and English. Use start/end, not left/right.
@@ -48,7 +49,7 @@ Read before working: [PRD](docs/PRD.md), [DESIGN](docs/DESIGN.md), [ARCHITECTURE
 
 ## Versions
 
-Check the current docs before using Supabase, Google Maps or store APIs. Supabase CLI v3 targets the local stack unless given `--remote`.
+Check the current docs before using Supabase, MapLibre, Geoapify or store APIs. Supabase CLI v3 targets the local stack unless given `--remote`.
 
 ## Commands
 
@@ -62,4 +63,4 @@ Run from the repository root. Setup and app commands are in [README](README.md).
 - Device tests use a real phone, not an emulator: see [README](README.md).
 - New migration: `pnpm supabase migration new <name> < /dev/null` in Bash. Without the redirect it waits for input.
 - Web: `pnpm web:check`, `pnpm web:test`, `pnpm web:build`, `pnpm web:smoke`. With the local stack up: `pnpm admin:test`.
-- Scans: `sh tool/scan.sh secrets`, `sh tool/scan.sh dependencies`.
+- Scans: `sh tool/scan.sh secrets`, `sh tool/scan.sh dependencies`, `sh tool/scan.sh app <file.apk>`.

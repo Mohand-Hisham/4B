@@ -14,6 +14,10 @@ class FourBTextField extends StatelessWidget {
     this.error,
     this.hint,
     this.prefix,
+    this.icon,
+    this.iconColor,
+    this.focusNode,
+    this.autofocus = false,
     this.alwaysLeftToRight = false,
     this.keyboardType,
     this.textInputAction,
@@ -33,6 +37,14 @@ class FourBTextField extends StatelessWidget {
 
   /// Fixed text at the start of the field, such as a country code.
   final String? prefix;
+
+  /// An icon at the start of the field, when there is no [prefix].
+  final IconData? icon;
+
+  /// `textPrimary` when null.
+  final Color? iconColor;
+  final FocusNode? focusNode;
+  final bool autofocus;
 
   /// For phone numbers, which read left to right in Arabic too.
   final bool alwaysLeftToRight;
@@ -56,6 +68,8 @@ class FourBTextField extends StatelessWidget {
 
     final field = TextField(
       controller: controller,
+      focusNode: focusNode,
+      autofocus: autofocus,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
@@ -77,6 +91,14 @@ class FourBTextField extends StatelessWidget {
         hintStyle: text.bodyLarge?.copyWith(color: colors.textPlaceholder),
         prefixIconConstraints: const BoxConstraints(),
         prefixIcon: switch (prefix) {
+          null when icon != null => Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: FourBSpacing.s16,
+              // The field adds 4 more after an icon.
+              end: FourBSpacing.s8,
+            ),
+            child: Icon(icon, size: 20, color: iconColor ?? colors.textPrimary),
+          ),
           null => null,
           final prefix => Padding(
             padding: const EdgeInsetsDirectional.only(start: FourBSpacing.s16),

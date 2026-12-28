@@ -78,8 +78,8 @@
 
     "seed": {
       // If enabled, seeds the database after migrations during a db reset.
-      // Off until a phase adds sample data to supabase/seed.
-      "enabled": false,
+      // Sample data only. Never push it to production.
+      "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
       "sql_paths": ["./seed/*.sql"]
@@ -489,6 +489,14 @@
   "functions": {
     "document-url": {
       // Signed-in people only. The database then checks who may upload or open what.
+      "verify_jwt": true
+    },
+    "places-search": {
+      // Signed-in people only. The database then checks that they are riders, and the limit.
+      "verify_jwt": true
+    },
+    "quote-fare": {
+      // The same as places-search.
       "verify_jwt": true
     },
     "send-otp": {

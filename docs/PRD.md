@@ -116,7 +116,7 @@ Branding, copy and design are original. The brand colour is hibiscus, with round
 | ID | Requirement |
 |---|---|
 | SEC-1 | Row Level Security on every table, with tests proving isolation. |
-| SEC-2 | No secrets in apps or git. Maps keys are restricted. Tokens use secure device storage. |
+| SEC-2 | No secrets in apps or git. The key of the map service stays on the server. Tokens use secure device storage. |
 | SEC-3 | Rate-limit codes, quotes and trip requests. Validate all input on the server. |
 | SEC-4 | Driver documents are in private storage and opened through short-lived signed URLs. |
 | SEC-5 | Riders see a driver's location only during their own active trip. |
@@ -145,7 +145,9 @@ Branding, copy and design are original. The brand colour is hibiscus, with round
 | Driver cancels before pickup | The rider sees "finding another driver"; that driver isn't offered the trip again |
 | Rider doesn't show up | After 10 minutes the driver can cancel as a no-show |
 | Rider refuses to pay | The driver reports it, a dispute opens and staff review the commission |
-| Quote expires | The app fetches a new price and asks the rider to confirm it |
+| Quote expires | The app says that the time ran out and gets new prices when the rider asks. From Phase 5, the rider also confirms a changed price before the request is sent |
+| Pickup or destination outside the service area | The app says so when the place is checked on the map, and offers to choose another. The phone's own position, and a pin whose address couldn't be looked up, are checked when the price is asked for, before any price shows |
+| Search or prices unavailable | The app says why. Prices have a "Try again" button; a search runs again when the rider types or presses search. The app never guesses a price |
 | Document expires while online | A trip in progress finishes, then the driver goes offline |
 
 ## 6. Success measures
@@ -171,7 +173,7 @@ These are my choices, not yours. All numbers are settings that can be changed wi
 | Driver navigation | Opens the Google Maps app |
 | Minimum age | 18 for riders and 21 for drivers, pending legal review |
 
-Prices per km and per minute are not set. Staging will use sample values clearly marked as such.
+Real prices are not set. The local database uses sample prices and a sample service area, clearly marked as such, and staging will too. The rider app says that they are test prices.
 
 ## 8. Open issues
 

@@ -1,5 +1,6 @@
 // Runs on an Android device against the local stack: sign in with a test number,
-// register, restart, switch language, and sign out. Also T-AUTH-2 on the device.
+// register, see prices with a pickup typed by hand, restart, switch language, and
+// sign out. Also T-AUTH-2 on the device, and T-FARE-1 through the app.
 // Needs `pnpm db:start`, `adb reverse tcp:54321 tcp:54321` and
 // --dart-define-from-file=../../.env.dev.json.
 import 'dart:convert';
@@ -11,11 +12,12 @@ import 'package:fourb_data/fourb_data.dart';
 import 'package:fourb_design_system/fourb_design_system.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rider/features/places/presentation/place_suggestions.dart';
 import 'package:rider/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _arabicTitle = 'أهلًا Test Person';
-const _englishTitle = 'Hi Test Person';
+const _arabicTitle = 'على فين يا Test؟';
+const _englishTitle = 'Where are you going, Test?';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -76,8 +78,27 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
+  /// Searches in one of the two fields, and takes the first answer.
+  Future<void> choosePlace(
+    WidgetTester tester,
+    int field,
+    String name,
+    String button,
+  ) async {
+    await tester.enterText(find.byType(TextField).at(field), name);
+    final result = find.descendant(
+      of: find.byType(PlaceSuggestions),
+      matching: find.textContaining(name),
+    );
+    await waitFor(tester, result);
+    await tapOn(tester, result.first);
+    await waitFor(tester, find.text(button));
+    await tapText(tester, button);
+    await tester.pump(const Duration(seconds: 1));
+  }
+
   void expectDirection(WidgetTester tester, TextDirection direction) => expect(
-    Directionality.of(tester.element(find.byType(StatusView))),
+    Directionality.of(tester.element(find.byType(MapSheetView))),
     direction,
   );
 
@@ -106,6 +127,23 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Test Person');
     await tapOn(tester, find.byType(Checkbox));
     await tapText(tester, 'Start');
+
+    // Without the phone's location: every place is typed.
+    await waitFor(tester, find.text('Enter pickup myself'));
+    await tapText(tester, 'Enter pickup myself');
+    await waitFor(tester, find.text('Plan your ride'));
+    await choosePlace(tester, 0, 'City Stars', 'Set pickup');
+    await waitFor(tester, find.text('Plan your ride'));
+    await choosePlace(tester, 1, 'Tahrir Square', 'Set destination');
+    await waitFor(tester, find.text('Choose a ride'));
+    await waitFor(tester, find.byType(VehicleOption));
+    expect(find.byType(VehicleOption), findsNWidgets(3));
+    expect(find.textContaining('EGP '), findsNWidgets(3));
+    // The real map draws the route.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.byTooltip('Back'));
+    await waitFor(tester, find.text('See prices'));
+    await tester.tap(find.byTooltip('Back'));
     await waitFor(tester, find.text(_englishTitle));
     expectDirection(tester, TextDirection.ltr);
 
@@ -162,7 +200,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Other Person');
     await tapOn(tester, find.byType(Checkbox));
     await tapText(tester, 'Start');
-    await waitFor(tester, find.text('Hi Other Person'));
+    await waitFor(tester, find.text('Where are you going, Other?'));
     await tapText(tester, 'Account');
     await waitFor(tester, find.text('Sign out'));
     await tapText(tester, 'Sign out');

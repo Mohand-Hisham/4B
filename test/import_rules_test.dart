@@ -52,6 +52,17 @@ void main() {
     allows('packages/data/lib/src/client.dart', supabase);
   });
 
+  test('only packages/maps imports the map and location libraries', () {
+    for (final library in [
+      'package:maplibre_gl/maplibre_gl.dart',
+      'package:geolocator/geolocator.dart',
+    ]) {
+      rejects('$feature/presentation/screen.dart', library);
+      rejects('packages/data/lib/src/client.dart', library);
+      allows('packages/maps/lib/src/map_view.dart', library);
+    }
+  });
+
   test('packages with layers follow the same direction', () {
     const layers = 'packages/account/lib/src';
     rejects('$layers/application/c.dart', '../presentation/screen.dart');
